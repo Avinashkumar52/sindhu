@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#FFFFFF"/>
+  <!-- Left dark grey 6A/16A socket plate -->
+  <g filter="url(#shadow1)">
+    <rect x="28" y="48" width="124" height="114" rx="10" fill="#2D3748" stroke="#1A202C" stroke-width="2"/>
+    <rect x="38" y="58" width="104" height="94" rx="6" fill="#374151" stroke="#4A5568" stroke-width="1"/>
+    <!-- 3-pin socket -->
+    <circle cx="90" cy="84" r="5" fill="#111827"/>
+    <circle cx="72" cy="116" r="4.5" fill="#111827"/>
+    <circle cx="108" cy="116" r="4.5" fill="#111827"/>
+    <circle cx="90" cy="105" r="28" stroke="#4B5563" stroke-width="1.5" stroke-dasharray="3 2"/>
+  </g>
+  <!-- Right white 2-gang modular switch plate -->
+  <g filter="url(#shadow2)">
+    <rect x="148" y="80" width="144" height="112" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="160" y="92" width="120" height="88" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <!-- Switch 1 -->
+    <rect x="174" y="106" width="40" height="60" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="188" y="150" width="12" height="3.5" rx="1.5" fill="#0D3B7A"/>
+    <!-- Switch 2 -->
+    <rect x="226" y="106" width="40" height="60" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="240" y="150" width="12" height="3.5" rx="1.5" fill="#F5C518"/>
+  </g>
+  <defs>
+    <filter id="shadow1" x="20" y="42" width="140" height="130" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadow2" x="140" y="74" width="160" height="128" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+</svg>
