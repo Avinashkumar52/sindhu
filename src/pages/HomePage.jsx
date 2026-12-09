@@ -16,7 +16,7 @@ const HERO_SLIDES = [
     title: 'Electrical Products &\nPower Solutions',
     segments: ['Residential', 'Commercial', 'Industrial'],
     ctaText: 'Explore Products',
-    ctaLink: '/categories',
+    ctaLink: '/collection',
   },
   {
     eyebrow: 'Energy-Efficient',

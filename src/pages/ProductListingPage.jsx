@@ -305,7 +305,7 @@ export function ProductListingPage() {
   const bannerTitle =
     routeSubcategory?.name ||
     routeCategory?.name ||
-    (selectedCategories.length === 1 ? selectedCategories[0] : 'Electrical Products & Solutions');
+    (selectedCategories.length === 1 ? selectedCategories[0] : 'All Products & Categories');
   const bannerImage =
     routeCategory?.image ||
     CATEGORY_BANNER_IMG[selectedCategories[0]] ||

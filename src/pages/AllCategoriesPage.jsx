@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
-import { CATEGORIES } from '../data/catalogue';
+import { ChevronRight, ArrowRight } from 'lucide-react';
+import { CATEGORIES, PRODUCTS } from '../data/catalogue';
 
 export function AllCategoriesPage() {
   return (
@@ -13,8 +13,18 @@ export function AllCategoriesPage() {
           <span className="current">All categories</span>
         </nav>
 
-        <h1 className="page-title">All categories</h1>
-        <p className="page-subtitle">Browse the complete electrical and power solutions catalogue</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 22 }}>
+          <div>
+            <h1 className="page-title">All categories</h1>
+            <p className="page-subtitle" style={{ marginBottom: 0 }}>
+              Browse all 9 categories or view all {PRODUCTS.length} products in one place
+            </p>
+          </div>
+          <Link to="/collection" className="btn-primary">
+            <span>View All {PRODUCTS.length} Products</span>
+            <ArrowRight size={16} />
+          </Link>
+        </div>
 
         <div className="cards-grid-3">
           {CATEGORIES.map((cat) => (

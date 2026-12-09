@@ -226,6 +226,10 @@ export function Layout({ children }) {
                 Home
               </NavLink>
 
+              <NavLink to="/collection" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
+                All Products
+              </NavLink>
+
               {[
                 { key: 'fans', label: 'Fans', to: '/collection?category=Fans' },
                 { key: 'lights', label: 'Lights', to: '/collection?category=Lights' },
@@ -422,6 +426,9 @@ export function Layout({ children }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <NavLink to="/" end className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Home
+              </NavLink>
+              <NavLink to="/collection" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+                All Products
               </NavLink>
               <NavLink to="/collection?category=Fans" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Fans
