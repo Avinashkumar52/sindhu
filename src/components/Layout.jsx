@@ -226,31 +226,18 @@ export function Layout({ children }) {
                 Home
               </NavLink>
 
-              <NavLink to="/collection" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
-                All Products
-              </NavLink>
-
-              {[
-                { key: 'fans', label: 'Fans', to: '/collection?category=Fans' },
-                { key: 'lights', label: 'Lights', to: '/collection?category=Lights' },
-                { key: 'home-wires', label: 'Home Wires', to: '/collection?category=Home+Wires' },
-                { key: 'switch-gears', label: 'Switch Gears', to: '/collection?category=Switch+Gears' },
-                { key: 'water-heater', label: 'Water Heater', to: '/collection?category=Water+Heater' },
-              ].map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={`nav-link ${activeMega === item.key ? 'active' : ''}`}
-                  onMouseEnter={() => setActiveMega(item.key)}
-                  onClick={() => {
-                    closeMega();
-                    navigate(item.to);
-                  }}
-                >
-                  <span>{item.label}</span>
-                  <ChevronDown size={14} />
-                </button>
-              ))}
+              <button
+                type="button"
+                className={`nav-link ${activeMega === 'all-categories' ? 'active' : ''}`}
+                onMouseEnter={() => setActiveMega('all-categories')}
+                onClick={() => {
+                  closeMega();
+                  navigate('/collection');
+                }}
+              >
+                <span>All Categories</span>
+                <ChevronDown size={14} />
+              </button>
 
               <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
                 Company
@@ -326,85 +313,86 @@ export function Layout({ children }) {
           </div>
         </div>
 
-        {/* Interactive Mega Menu Dropdown */}
-        {activeMega && MEGA_MENUS[activeMega] && (
+        {/* Interactive Mega Menu Dropdown for All Categories */}
+        {activeMega === 'all-categories' && (
           <div className="mega-menu-panel">
             <div className="container">
-              {MEGA_MENUS[activeMega].isHomeWires ? (
-                <div className="mega-wires-grid">
-                  {MEGA_MENUS[activeMega].wireTypes.map((wireType) => (
-                    <div key={wireType} className="mega-col">
-                      <Link
-                        to={`/collection?category=Home+Wires&type=${encodeURIComponent(wireType)}`}
-                        className="mega-col-title"
-                        onClick={closeMega}
-                      >
-                        {wireType}
-                      </Link>
-                      <ul className="mega-col-list">
-                        {MEGA_MENUS[activeMega].lengths.map((len) => (
-                          <li key={len}>
-                            <Link
-                              to={`/collection?category=Home+Wires&type=${encodeURIComponent(wireType)}&length=${encodeURIComponent(len)}`}
-                              onClick={closeMega}
-                            >
-                              {wireType} — {len}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                  <div className="mega-col">
-                    <div className="mega-col-title">By Cable Size</div>
-                    <ul className="mega-col-list">
-                      {MEGA_MENUS[activeMega].sizes.map((sz) => (
-                        <li key={sz}>
-                          <Link
-                            to={`/collection?category=Home+Wires&size=${encodeURIComponent(sz)}`}
-                            onClick={closeMega}
-                          >
-                            {sz} Copper Wire
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+              <div className="mega-wires-grid">
+                <div className="mega-col">
+                  <Link to="/collection?category=Fans" className="mega-col-title" onClick={closeMega}>
+                    Fans
+                  </Link>
+                  <ul className="mega-col-list">
+                    <li><Link to="/categories/fans/ceiling-fans" onClick={closeMega}>Ceiling Fans</Link></li>
+                    <li><Link to="/categories/fans/bldc-fans" onClick={closeMega}>BLDC Fans</Link></li>
+                    <li><Link to="/categories/fans/designer-fans" onClick={closeMega}>Designer Fans</Link></li>
+                    <li><Link to="/categories/fans/table-fans" onClick={closeMega}>Table &amp; Pedestal Fans</Link></li>
+                    <li><Link to="/categories/fans/exhaust-fans" onClick={closeMega}>Exhaust &amp; Industrial Fans</Link></li>
+                  </ul>
                 </div>
-              ) : (
-                <div className="mega-standard-grid">
-                  {MEGA_MENUS[activeMega].columns.map((col) => (
-                    <div key={col.heading} className="mega-col">
-                      <div className="mega-col-title">{col.heading}</div>
-                      <ul className="mega-col-list">
-                        {col.items.map((link) => (
-                          <li key={link.to}>
-                            <Link to={link.to} onClick={closeMega}>
-                              {link.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                  <div className="mega-promo-box">
-                    <div style={{ fontWeight: 800, fontSize: 16, color: '#0B356E', marginBottom: 6 }}>
-                      {MEGA_MENUS[activeMega].title} Collection
-                    </div>
-                    <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px' }}>
-                      Explore specifications, variants, and submit product enquiries directly.
-                    </p>
-                    <Link
-                      to={MEGA_MENUS[activeMega].to}
-                      className="btn-primary"
-                      style={{ padding: '8px 16px', fontSize: 13 }}
-                      onClick={closeMega}
-                    >
-                      View All {MEGA_MENUS[activeMega].title}
-                    </Link>
-                  </div>
+
+                <div className="mega-col">
+                  <Link to="/collection?category=Lights" className="mega-col-title" onClick={closeMega}>
+                    Lights
+                  </Link>
+                  <ul className="mega-col-list">
+                    <li><Link to="/categories/led-lighting/led-bulbs" onClick={closeMega}>LED Bulbs &amp; Battens</Link></li>
+                    <li><Link to="/categories/led-lighting/led-panel-lights" onClick={closeMega}>Panel &amp; Downlights</Link></li>
+                    <li><Link to="/categories/led-lighting/cob-lights" onClick={closeMega}>COB &amp; Track Lights</Link></li>
+                    <li><Link to="/categories/decorative-lighting/chandeliers" onClick={closeMega}>Decorative &amp; Chandeliers</Link></li>
+                    <li><Link to="/categories/outdoor-industrial-lighting/floodlights" onClick={closeMega}>Outdoor &amp; Street Lights</Link></li>
+                  </ul>
                 </div>
-              )}
+
+                <div className="mega-col">
+                  <Link to="/collection?category=Home+Wires" className="mega-col-title" onClick={closeMega}>
+                    Home Wires
+                  </Link>
+                  <ul className="mega-col-list">
+                    {MEGA_MENUS['home-wires'].wireTypes.map((wt) => (
+                      <li key={wt}>
+                        <Link to={`/collection?category=Home+Wires&type=${encodeURIComponent(wt)}`} onClick={closeMega}>
+                          {wt} (45 / 90 / 180 MTR)
+                        </Link>
+                      </li>
+                    ))}
+                    <li><Link to="/collection?category=Home+Wires" onClick={closeMega}>All Sizes (1.00–6.00 SQMM)</Link></li>
+                  </ul>
+                </div>
+
+                <div className="mega-col">
+                  <Link to="/collection?category=Switch+Gears" className="mega-col-title" onClick={closeMega}>
+                    Switch Gears
+                  </Link>
+                  <ul className="mega-col-list">
+                    <li><Link to="/categories/switchgear-protection/mcb" onClick={closeMega}>MCB &amp; MCCB</Link></li>
+                    <li><Link to="/categories/switchgear-protection/rccb" onClick={closeMega}>RCCB &amp; RCBO</Link></li>
+                    <li><Link to="/categories/switchgear-protection/distribution-boards" onClick={closeMega}>Distribution Boards</Link></li>
+                    <li><Link to="/categories/switches-fittings/modular-switches" onClick={closeMega}>Modular &amp; Smart Switches</Link></li>
+                    <li><Link to="/categories/switches-fittings/sockets" onClick={closeMega}>Sockets &amp; Regulators</Link></li>
+                  </ul>
+                </div>
+
+                <div className="mega-col">
+                  <Link to="/collection?category=Water+Heater" className="mega-col-title" onClick={closeMega}>
+                    Water Heater &amp; Appliances
+                  </Link>
+                  <ul className="mega-col-list">
+                    <li><Link to="/categories/home-appliances/instant-water-heaters" onClick={closeMega}>Instant Water Heaters</Link></li>
+                    <li><Link to="/categories/home-appliances/storage-water-heaters" onClick={closeMega}>Storage Water Heaters</Link></li>
+                    <li><Link to="/categories/home-appliances/air-coolers" onClick={closeMega}>Air Coolers &amp; ACs</Link></li>
+                    <li><Link to="/categories/home-appliances/voltage-stabilizers" onClick={closeMega}>Voltage Stabilizers</Link></li>
+                  </ul>
+                  <Link
+                    to="/collection"
+                    className="btn-primary"
+                    style={{ marginTop: 12, padding: '8px 14px', fontSize: 12.5, width: '100%', justifyContent: 'center' }}
+                    onClick={closeMega}
+                  >
+                    View All Products
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         )}
