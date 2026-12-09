@@ -239,19 +239,6 @@ export function Layout({ children }) {
                 <ChevronDown size={14} />
               </button>
 
-              <button
-                type="button"
-                className={`nav-link ${activeMega === 'fans-mega' ? 'active' : ''}`}
-                onMouseEnter={() => setActiveMega('fans-mega')}
-                onClick={() => {
-                  closeMega();
-                  navigate('/fans');
-                }}
-              >
-                <span>Fans</span>
-                <ChevronDown size={14} />
-              </button>
-
               <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
                 Company
               </NavLink>
@@ -326,101 +313,22 @@ export function Layout({ children }) {
           </div>
         </div>
 
-        {/* Fans 8-Section Mega Menu */}
-        {activeMega === 'fans-mega' && (
-          <div className="mega-menu-panel">
-            <div className="container">
-              <div className="mega-fans-grid">
-                <div className="mega-col">
-                  <Link to="/fans?segment=New+Launch" className="mega-col-title" onClick={closeMega}>
-                    New Launch
-                  </Link>
-                  <ul className="mega-col-list">
-                    <li><Link to="/fans?segment=New+Launch" onClick={closeMega}>New Launch Fans</Link></li>
-                    <li><Link to="/fans?feature=5+Blades" onClick={closeMega}>5-Blade Silent BLDC</Link></li>
-                  </ul>
-
-                  <div className="mega-col-title" style={{ marginTop: 14 }}>By Technology</div>
-                  <ul className="mega-col-list">
-                    <li><Link to="/fans?motor=BLDC" onClick={closeMega}>BLDC Fans</Link></li>
-                    <li><Link to="/fans?motor=Regular" onClick={closeMega}>Standard / Regular</Link></li>
-                  </ul>
-                </div>
-
-                <div className="mega-col">
-                  <div className="mega-col-title">By Type</div>
-                  <ul className="mega-col-list">
-                    <li><Link to="/fans?type=Ceiling+Fans" onClick={closeMega}>Ceiling Fans</Link></li>
-                    <li><Link to="/fans?type=Table+Fans" onClick={closeMega}>Table Fans</Link></li>
-                    <li><Link to="/fans?type=Wall+Fans" onClick={closeMega}>Wall Fans</Link></li>
-                    <li><Link to="/fans?type=Pedestal+Fans" onClick={closeMega}>Pedestal Fans</Link></li>
-                    <li><Link to="/fans?type=Exhaust+Fans" onClick={closeMega}>Exhaust Fans</Link></li>
-                  </ul>
-                </div>
-
-                <div className="mega-col">
-                  <div className="mega-col-title">By Use</div>
-                  <ul className="mega-col-list">
-                    <li><Link to="/fans?use=Multipurpose" onClick={closeMega}>Multipurpose</Link></li>
-                    <li><Link to="/fans?use=Personal" onClick={closeMega}>Personal</Link></li>
-                    <li><Link to="/fans?use=Cabin" onClick={closeMega}>Cabin</Link></li>
-                  </ul>
-
-                  <div className="mega-col-title" style={{ marginTop: 14 }}>By Finish</div>
-                  <ul className="mega-col-list">
-                    <li><Link to="/fans?finishGroup=Wooden" onClick={closeMega}>Wooden Finish</Link></li>
-                    <li><Link to="/fans?finishGroup=Metallic" onClick={closeMega}>Metallic Finish</Link></li>
-                  </ul>
-                </div>
-
-                <div className="mega-col">
-                  <div className="mega-col-title">By Segment</div>
-                  <ul className="mega-col-list">
-                    <li><Link to="/fans?segment=Super+Premium" onClick={closeMega}>Super Premium</Link></li>
-                    <li><Link to="/fans?segment=Designer" onClick={closeMega}>Designer</Link></li>
-                    <li><Link to="/fans?segment=Sleek" onClick={closeMega}>Sleek</Link></li>
-                    <li><Link to="/fans?segment=Decorative" onClick={closeMega}>Decorative</Link></li>
-                    <li><Link to="/fans?segment=Economy" onClick={closeMega}>Economy</Link></li>
-                  </ul>
-                </div>
-
-                <div className="mega-col">
-                  <div className="mega-col-title">By Design &amp; Features</div>
-                  <ul className="mega-col-list">
-                    <li><Link to="/fans?feature=Remote" onClick={closeMega}>Remote Control</Link></li>
-                    <li><Link to="/fans?feature=Regulator" onClick={closeMega}>Regulator Operated</Link></li>
-                    <li><Link to="/fans?feature=ABS+Blades" onClick={closeMega}>ABS Blades</Link></li>
-                    <li><Link to="/fans?feature=5+Blades" onClick={closeMega}>5 Blades</Link></li>
-                  </ul>
-                  <Link
-                    to="/fans"
-                    className="btn-primary"
-                    style={{ marginTop: 12, padding: '8px 14px', fontSize: 12.5, width: '100%', justifyContent: 'center' }}
-                    onClick={closeMega}
-                  >
-                    Explore All Fans
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Interactive Mega Menu Dropdown for All Categories */}
         {activeMega === 'all-categories' && (
           <div className="mega-menu-panel">
             <div className="container">
               <div className="mega-wires-grid">
                 <div className="mega-col">
-                  <Link to="/collection?category=Fans" className="mega-col-title" onClick={closeMega}>
+                  <Link to="/fans" className="mega-col-title" onClick={closeMega}>
                     Fans
                   </Link>
                   <ul className="mega-col-list">
-                    <li><Link to="/categories/fans/ceiling-fans" onClick={closeMega}>Ceiling Fans</Link></li>
-                    <li><Link to="/categories/fans/bldc-fans" onClick={closeMega}>BLDC Fans</Link></li>
-                    <li><Link to="/categories/fans/designer-fans" onClick={closeMega}>Designer Fans</Link></li>
-                    <li><Link to="/categories/fans/table-fans" onClick={closeMega}>Table &amp; Pedestal Fans</Link></li>
-                    <li><Link to="/categories/fans/exhaust-fans" onClick={closeMega}>Exhaust &amp; Industrial Fans</Link></li>
+                    <li><Link to="/fans?segment=New+Launch" onClick={closeMega}>New Launch Fans</Link></li>
+                    <li><Link to="/fans?motor=BLDC" onClick={closeMega}>BLDC &amp; Smart Fans</Link></li>
+                    <li><Link to="/fans?type=Ceiling+Fans" onClick={closeMega}>Ceiling, Designer &amp; Sleek</Link></li>
+                    <li><Link to="/fans?type=Table+Fans" onClick={closeMega}>Table, Pedestal &amp; Wall</Link></li>
+                    <li><Link to="/fans?finishGroup=Wooden" onClick={closeMega}>Wooden &amp; Metallic Finish</Link></li>
+                    <li><Link to="/fans?feature=Remote" onClick={closeMega}>Remote, ABS &amp; 5 Blades</Link></li>
                   </ul>
                 </div>
 
