@@ -1635,6 +1635,7 @@ select {
   inset: 0;
   z-index: 100;
   background: rgba(8, 41, 84, 0.38);
+  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   display: flex;
   justify-content: flex-end;
