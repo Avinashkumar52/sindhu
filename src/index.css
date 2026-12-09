@@ -2639,3 +2639,15 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+.mega-fans-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1080px) {
+  .mega-fans-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
