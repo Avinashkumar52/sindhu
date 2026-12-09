@@ -362,15 +362,15 @@ export function Layout({ children }) {
                 </div>
 
                 <div className="mega-col">
-                  <Link to="/collection?category=Switch+Gears" className="mega-col-title" onClick={closeMega}>
+                  <Link to="/switch-gears" className="mega-col-title" onClick={closeMega}>
                     Switch Gears
                   </Link>
                   <ul className="mega-col-list">
+                    <li><Link to="/switch-gears" onClick={closeMega}>All Switch Gears &amp; DBs</Link></li>
                     <li><Link to="/categories/switchgear-protection/mcb" onClick={closeMega}>MCB &amp; MCCB</Link></li>
                     <li><Link to="/categories/switchgear-protection/rccb" onClick={closeMega}>RCCB &amp; RCBO</Link></li>
-                    <li><Link to="/categories/switchgear-protection/distribution-boards" onClick={closeMega}>Distribution Boards</Link></li>
+                    <li><Link to="/categories/switchgear-protection/distribution-boards" onClick={closeMega}>Distribution Boards (DB)</Link></li>
                     <li><Link to="/categories/switches-fittings/modular-switches" onClick={closeMega}>Modular &amp; Smart Switches</Link></li>
-                    <li><Link to="/categories/switches-fittings/sockets" onClick={closeMega}>Sockets &amp; Regulators</Link></li>
                   </ul>
                 </div>
 

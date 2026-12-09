@@ -951,7 +951,124 @@ const SUB_TO_LIGHTING_TYPE = {
   'track-lights': 'Spotlight',
 };
 
-export const PRODUCTS = [...EXTRA_LIGHT_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
+const EXTRA_SWITCHGEAR_PRODUCTS = [
+  {
+    id: 'sg-db-8way-spn',
+    name: '8-Way SP&N Double Door Distribution Board',
+    modelNumber: 'SIN-SG-DB08',
+    categoryId: 'switchgear-protection',
+    subcategoryId: 'distribution-boards',
+    collectionCategory: 'Switch Gears',
+    sgProductType: 'Distribution Board (DB)',
+    wayConfig: '8',
+    poleType: 'SP&N',
+    phase: 'Single Phase',
+    ratedVoltage: '240V AC',
+    ratedCurrent: '63–100A',
+    shortCircuitCapacity: '10 kA',
+    price: 2450,
+    inStock: true,
+    rating: 4.8,
+    bestSeller: true,
+    createdAt: 20261208,
+    image: '/images/sub/distribution-boards.jpg',
+    images: ['/images/sub/distribution-boards.jpg', '/images/cat-switchgear.jpg', '/images/sub/mcb.jpg'],
+    wattage: '63–100A',
+    wattageOptions: '8 Way • SP&N • 240V AC',
+    powerConsumption: 'Rated Current: 63–100A @ 240V AC',
+    dimensions: '280 mm × 220 mm × 95 mm',
+    warranty: '5 Years Manufacturer Warranty',
+    variants: ['8 Way SP&N', '12 Way SP&N'],
+    standards: 'IS 8623 • IP43',
+    shape: 'Flush / Surface Enclosure',
+    mountingType: 'Wall Recessed / Surface',
+    beamAngle: '10 kA Short-Circuit Withstand',
+    application: 'Residential Apartments & Villas',
+    overview: 'Powder-coated 8-way SP&N double-door distribution board with neutral & earth links and 10 kA withstand capacity.',
+  },
+  {
+    id: 'sg-manual-phase-selector-12way',
+    name: '12-Way Manual Phase Selector Distribution Board',
+    modelNumber: 'SIN-SG-MPS12',
+    categoryId: 'switchgear-protection',
+    subcategoryId: 'changeover-switches',
+    collectionCategory: 'Switch Gears',
+    sgProductType: 'Manual Phase Selector Distribution Board',
+    wayConfig: '12',
+    poleType: 'Distribution Board (DB)',
+    phase: 'Three Phase + Neutral',
+    ratedVoltage: '415V AC',
+    ratedCurrent: '100A',
+    shortCircuitCapacity: '15 kA',
+    price: 5890,
+    inStock: true,
+    rating: 4.9,
+    bestSeller: true,
+    createdAt: 20261209,
+    image: '/images/sub/changeover-switches.jpg',
+    images: ['/images/sub/changeover-switches.jpg', '/images/sub/distribution-boards.jpg', '/images/cat-switchgear.jpg'],
+    wattage: '100A',
+    wattageOptions: '12 Way • Phase Selector • 415V AC',
+    powerConsumption: 'Rated Current: 100A @ 415V AC',
+    dimensions: '420 mm × 340 mm × 110 mm',
+    warranty: '5 Years Manufacturer Warranty',
+    variants: ['8 Way', '12 Way', '16 Way'],
+    standards: 'IS 8623 • IEC 61439',
+    shape: 'Heavy-Duty Steel Enclosure',
+    mountingType: 'Surface / Flush Wall',
+    beamAngle: '15 kA Short-Circuit Withstand',
+    application: 'Commercial Floors & Multi-Phase Homes',
+    overview: '3-phase manual phase selector distribution board enabling balanced load switching across R-Y-B phases.',
+  },
+  {
+    id: 'sg-tpn-db-6way',
+    name: '6-Way TP&N Vertical Distribution Board',
+    modelNumber: 'SIN-SG-TPN06',
+    categoryId: 'switchgear-protection',
+    subcategoryId: 'distribution-boards',
+    collectionCategory: 'Switch Gears',
+    sgProductType: 'TP&N',
+    wayConfig: '6',
+    poleType: 'TP&N',
+    phase: 'Three Phase',
+    ratedVoltage: '415V AC',
+    ratedCurrent: '100 A',
+    shortCircuitCapacity: '25 kA',
+    price: 4650,
+    inStock: true,
+    rating: 4.7,
+    bestSeller: false,
+    createdAt: 20261205,
+    image: '/images/sub/mccb.jpg',
+    images: ['/images/sub/mccb.jpg', '/images/sub/distribution-boards.jpg', '/images/cat-switchgear.jpg'],
+    wattage: '100 A',
+    wattageOptions: '6 Way • TP&N • 415V AC',
+    powerConsumption: 'Rated Current: 100 A @ 415V AC',
+    dimensions: '380 mm × 310 mm × 105 mm',
+    warranty: '5 Years Manufacturer Warranty',
+    variants: ['4 Way TP&N', '6 Way TP&N', '8 Way TP&N'],
+    standards: 'IEC 61439-3 • IP54',
+    shape: 'TP&N Enclosure',
+    mountingType: 'DIN Rail / Wall Mounted',
+    beamAngle: '25 kA Short-Circuit Withstand',
+    application: 'Industrial Panels & Commercial Buildings',
+    overview: '6-way TP&N three-phase distribution board with 25 kA short-circuit withstand capacity and copper busbar.',
+  },
+];
+
+export const SWITCHGEAR_PRODUCT_TYPES = [
+  'Distribution Board (DB)',
+  'Manual Phase Selector Distribution Board',
+  'TP&N',
+];
+export const SWITCHGEAR_WAYS = ['4', '6', '8', '12', '16'];
+export const SWITCHGEAR_POLES = ['4 poles', '6 poles', 'Distribution Board (DB)', 'SP&N', 'TP&N'];
+export const SWITCHGEAR_PHASES = ['Single Phase', 'Three Phase', 'Three Phase + Neutral'];
+export const SWITCHGEAR_VOLTAGES = ['240V AC', '415V AC'];
+export const SWITCHGEAR_CURRENTS = ['63–100A', '100A', '100 A'];
+export const SWITCHGEAR_SHORT_CIRCUIT = ['6 kA', '10 kA', '15 kA', '25 kA'];
+
+export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
   (prod, idx) => {
     const cat = CATEGORIES.find((c) => c.id === prod.categoryId);
     const collectionCategory =
@@ -959,12 +1076,21 @@ export const PRODUCTS = [...EXTRA_LIGHT_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...HOME
     const isWire = collectionCategory === 'Home Wires';
     const isFan = collectionCategory === 'Fans';
     const isLight = collectionCategory === 'Lights';
+    const isSg = collectionCategory === 'Switch Gears';
     const isOutdoor = prod.categoryId === 'outdoor-industrial-lighting';
 
     return {
       ...prod,
       collectionCategory,
       inStock: typeof prod.inStock === 'boolean' ? prod.inStock : idx % 9 !== 8,
+      price: prod.price || (isSg ? 950 + (idx % 12) * 450 : undefined),
+      sgProductType: prod.sgProductType || (isSg ? SWITCHGEAR_PRODUCT_TYPES[idx % SWITCHGEAR_PRODUCT_TYPES.length] : undefined),
+      wayConfig: prod.wayConfig || (isSg ? SWITCHGEAR_WAYS[idx % SWITCHGEAR_WAYS.length] : undefined),
+      poleType: prod.poleType || (isSg ? SWITCHGEAR_POLES[idx % SWITCHGEAR_POLES.length] : undefined),
+      phase: prod.phase || (isSg ? SWITCHGEAR_PHASES[idx % SWITCHGEAR_PHASES.length] : undefined),
+      ratedVoltage: prod.ratedVoltage || (isSg ? SWITCHGEAR_VOLTAGES[idx % SWITCHGEAR_VOLTAGES.length] : undefined),
+      ratedCurrent: prod.ratedCurrent || (isSg ? SWITCHGEAR_CURRENTS[idx % SWITCHGEAR_CURRENTS.length] : undefined),
+      shortCircuitCapacity: prod.shortCircuitCapacity || (isSg ? SWITCHGEAR_SHORT_CIRCUIT[idx % SWITCHGEAR_SHORT_CIRCUIT.length] : undefined),
       color: prod.color || PALETTE_COLORS[idx % PALETTE_COLORS.length],
       cableSize: prod.cableSize || (isWire ? WIRE_SIZES[idx % WIRE_SIZES.length] : undefined),
       cableLength: prod.cableLength || (isWire ? WIRE_LENGTHS[idx % WIRE_LENGTHS.length] : undefined),

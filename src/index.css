@@ -2667,3 +2667,32 @@ select {
 .show-more-btn:hover {
   color: #b91c1c;
 }
+
+/* Switch Gears Sidebar Large Checkboxes, Range Inputs & Thin Dividers */
+.sg-sidebar .filter-group {
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+}
+
+.sg-check-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: #dc2626;
+  cursor: pointer;
+}
+
+.sg-range-input {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 13px;
+  color: #0f172a;
+  outline: none;
+}
+
+.sg-range-input:focus {
+  border-color: #dc2626;
+}
