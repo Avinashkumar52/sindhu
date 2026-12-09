@@ -333,15 +333,15 @@ export function Layout({ children }) {
                 </div>
 
                 <div className="mega-col">
-                  <Link to="/collection?category=Lights" className="mega-col-title" onClick={closeMega}>
+                  <Link to="/lights" className="mega-col-title" onClick={closeMega}>
                     Lights
                   </Link>
                   <ul className="mega-col-list">
-                    <li><Link to="/categories/led-lighting/led-bulbs" onClick={closeMega}>LED Bulbs &amp; Battens</Link></li>
-                    <li><Link to="/categories/led-lighting/led-panel-lights" onClick={closeMega}>Panel &amp; Downlights</Link></li>
-                    <li><Link to="/categories/led-lighting/cob-lights" onClick={closeMega}>COB &amp; Track Lights</Link></li>
-                    <li><Link to="/categories/decorative-lighting/chandeliers" onClick={closeMega}>Decorative &amp; Chandeliers</Link></li>
-                    <li><Link to="/categories/outdoor-industrial-lighting/floodlights" onClick={closeMega}>Outdoor &amp; Street Lights</Link></li>
+                    <li><Link to="/lights?type=Bulb" onClick={closeMega}>Bulbs &amp; Candle Bulbs</Link></li>
+                    <li><Link to="/lights?type=Spotlight" onClick={closeMega}>Spotlights, COB &amp; Track</Link></li>
+                    <li><Link to="/lights?type=Flood+Light" onClick={closeMega}>Flood, High Bay &amp; Low Bay</Link></li>
+                    <li><Link to="/lights?type=Solar+Street+Light" onClick={closeMega}>Solar Street, Post &amp; Wall</Link></li>
+                    <li><Link to="/lights?app=Indoor" onClick={closeMega}>Indoor &amp; Outdoor Lights</Link></li>
                   </ul>
                 </div>
 

@@ -21,6 +21,7 @@ const ComparePage = lazy(() => import('./pages/ComparePage').then((m) => ({ defa
 const DownloadCentrePage = lazy(() => import('./pages/DownloadCentrePage').then((m) => ({ default: m.DownloadCentrePage })));
 const RfqPage = lazy(() => import('./pages/RfqPage').then((m) => ({ default: m.RfqPage })));
 const FansCollectionPage = lazy(() => import('./pages/FansCollectionPage').then((m) => ({ default: m.FansCollectionPage })));
+const LightsCollectionPage = lazy(() => import('./pages/LightsCollectionPage').then((m) => ({ default: m.LightsCollectionPage })));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -56,6 +57,7 @@ export default function App() {
                         <Routes>
                           <Route path="/" element={<HomePage />} />
                           <Route path="/fans" element={<FansCollectionPage />} />
+                          <Route path="/lights" element={<LightsCollectionPage />} />
                           <Route path="/collection" element={<ProductListingPage />} />
                           <Route path="/categories" element={<AllCategoriesPage />} />
                           <Route path="/categories/:categoryId" element={<CategoryDetailPage />} />

@@ -2651,3 +2651,19 @@ select {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+.show-more-btn {
+  margin-top: 6px;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  color: #dc2626;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.show-more-btn:hover {
+  color: #b91c1c;
+}
