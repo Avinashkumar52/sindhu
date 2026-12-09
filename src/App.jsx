@@ -2,6 +2,7 @@ import React, { useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CompareProvider } from './context/CompareContext';
 import { RfqProvider } from './context/RfqContext';
+import { WishlistProvider } from './context/WishlistContext';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
 
@@ -40,40 +41,43 @@ export default function App() {
   return (
     <CompareProvider>
       <RfqProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/mobile" element={<MobilePreviewPage />} />
-              <Route
-                path="*"
-                element={
-                  <Layout>
-                    <Suspense fallback={<PageLoader />}>
-                      <Routes>
-                        <Route path="/" element={<HomePage />} />
-                        <Route path="/categories" element={<AllCategoriesPage />} />
-                        <Route path="/categories/:categoryId" element={<CategoryDetailPage />} />
-                        <Route path="/categories/:categoryId/:subcategoryId" element={<ProductListingPage />} />
-                        <Route path="/product/:productId" element={<ProductDetailPage />} />
-                        <Route path="/brands" element={<BrandsPage />} />
-                        <Route path="/brands/:brandId" element={<BrandDetailPage />} />
-                        <Route path="/compare" element={<ComparePage />} />
-                        <Route path="/downloads" element={<DownloadCentrePage />} />
-                        <Route path="/rfq" element={<RfqPage />} />
-                        <Route path="/about" element={<AboutPage />} />
-                        <Route path="/contact" element={<ContactPage />} />
-                        <Route path="/enquiry" element={<EnquiryPage />} />
-                        <Route path="/search" element={<SearchResultsPage />} />
-                        <Route path="*" element={<HomePage />} />
-                      </Routes>
-                    </Suspense>
-                  </Layout>
-                }
-              />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
+        <WishlistProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/mobile" element={<MobilePreviewPage />} />
+                <Route
+                  path="*"
+                  element={
+                    <Layout>
+                      <Suspense fallback={<PageLoader />}>
+                        <Routes>
+                          <Route path="/" element={<HomePage />} />
+                          <Route path="/collection" element={<ProductListingPage />} />
+                          <Route path="/categories" element={<AllCategoriesPage />} />
+                          <Route path="/categories/:categoryId" element={<CategoryDetailPage />} />
+                          <Route path="/categories/:categoryId/:subcategoryId" element={<ProductListingPage />} />
+                          <Route path="/product/:productId" element={<ProductDetailPage />} />
+                          <Route path="/brands" element={<BrandsPage />} />
+                          <Route path="/brands/:brandId" element={<BrandDetailPage />} />
+                          <Route path="/compare" element={<ComparePage />} />
+                          <Route path="/downloads" element={<DownloadCentrePage />} />
+                          <Route path="/rfq" element={<RfqPage />} />
+                          <Route path="/about" element={<AboutPage />} />
+                          <Route path="/contact" element={<ContactPage />} />
+                          <Route path="/enquiry" element={<EnquiryPage />} />
+                          <Route path="/search" element={<SearchResultsPage />} />
+                          <Route path="*" element={<HomePage />} />
+                        </Routes>
+                      </Suspense>
+                    </Layout>
+                  }
+                />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </WishlistProvider>
       </RfqProvider>
     </CompareProvider>
   );

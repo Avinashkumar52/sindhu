@@ -1,264 +1,716 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ChevronRight, SlidersHorizontal, ArrowUpDown, Scale, Check, ShoppingCart } from 'lucide-react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import {
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  SlidersHorizontal,
+  Heart,
+  Eye,
+  ShoppingCart,
+  Scale,
+  Check,
+  Star,
+  Truck,
+  RotateCcw,
+  ShieldCheck,
+  LayoutGrid,
+  List,
+  X,
+} from 'lucide-react';
 import { CATEGORIES, PRODUCTS } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
+import { useWishlist } from '../context/WishlistContext';
+import { QuickViewModal } from '../components/QuickViewModal';
+
+const FILTER_OPTIONS = {
+  availability: ['In Stock', 'Out of Stock'],
+  color: ['Black', 'Blue', 'Gray', 'Green', 'Grey', 'Red', 'White', 'Yellow'],
+  category: ['Fans', 'Lights', 'Home Wires', 'Switch Gears', 'Water Heater'],
+  cableSize: ['1.00 SQMM', '1.50 SQMM', '2.50 SQMM', '4.00 SQMM', '6.00 SQMM'],
+  cableLength: ['45 MTR', '90 MTR', '180 MTR'],
+  productType: ['Fire Zero+', 'Eco Green+', 'Fire Zero', 'Eco Green'],
+};
+
+const COLOR_SWATCHES = {
+  Black: '#111827',
+  Blue: '#2563EB',
+  Gray: '#6B7280',
+  Green: '#16A34A',
+  Grey: '#9CA3AF',
+  Red: '#DC2626',
+  White: '#F8FAFC',
+  Yellow: '#FACC15',
+};
+
+const CATEGORY_BANNER_IMG = {
+  Fans: '/images/cat-fans.jpg',
+  Lights: '/images/cat-led.jpg',
+  'Home Wires': '/images/cat-wires.jpg',
+  'Switch Gears': '/images/cat-switchgear.jpg',
+  'Water Heater': '/images/cat-appliances.jpg',
+};
+
+function ProductGridCard({ product, viewMode, onQuickView }) {
+  const [imgIdx, setImgIdx] = useState(0);
+  const { compareIds, toggleCompare } = useCompare();
+  const { rfqItems, addRfqItem } = useRfq();
+  const { wishlistIds, toggleWishlist } = useWishlist();
+
+  const images = product.images && product.images.length > 0 ? product.images : [product.image];
+  const isCompared = compareIds.includes(product.id);
+  const inRfq = rfqItems.some((i) => i.product.id === product.id);
+  const isWishlisted = wishlistIds.includes(product.id);
+
+  return (
+    <div className={`collection-card ${viewMode === 'list' ? 'list-mode' : ''}`}>
+      <div className="collection-card-media">
+        <button
+          type="button"
+          className={`wishlist-heart-btn ${isWishlisted ? 'active' : ''}`}
+          onClick={() => toggleWishlist(product.id)}
+          aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+        >
+          <Heart size={16} fill={isWishlisted ? '#DC2626' : 'none'} color={isWishlisted ? '#DC2626' : '#475569'} />
+        </button>
+
+        <span className={`stock-badge-corner ${product.inStock ? 'in' : 'out'}`}>
+          {product.inStock ? 'In Stock' : 'Out of Stock'}
+        </span>
+
+        <Link to={`/product/${product.id}`} className="collection-card-img-link">
+          <img src={images[imgIdx]} alt={product.name} loading="lazy" />
+        </Link>
+
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              className="card-slider-btn prev"
+              onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
+              aria-label="Previous product image"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              className="card-slider-btn next"
+              onClick={() => setImgIdx((i) => (i + 1) % images.length)}
+              aria-label="Next product image"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="collection-card-body">
+        <div className="collection-card-topmeta">
+          <span className="collection-cat-tag">{product.collectionCategory}</span>
+          {product.rating && (
+            <span className="rating-pill">
+              <Star size={11} fill="#F59E0B" color="#F59E0B" />
+              <span>{product.rating}</span>
+            </span>
+          )}
+        </div>
+
+        <Link to={`/product/${product.id}`} className="collection-card-title">
+          {product.name}
+        </Link>
+
+        <div className="collection-card-specs">
+          {product.cableSize && <span>Size: {product.cableSize}</span>}
+          {product.cableLength && <span>Length: {product.cableLength}</span>}
+          <span>Color: {product.color}</span>
+          {!product.cableSize && <span>{product.wattageOptions}</span>}
+        </div>
+
+        <div className="collection-card-actions">
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ flex: 1, justifyContent: 'center', padding: '8px 10px', fontSize: 12.5 }}
+            onClick={() => addRfqItem(product.id, 1)}
+          >
+            <ShoppingCart size={14} />
+            <span>{inRfq ? '+1 Cart' : 'Add to Cart'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ padding: '8px 10px', fontSize: 12.5 }}
+            onClick={() => onQuickView(product)}
+            title="Quick View"
+          >
+            <Eye size={14} />
+            <span>Quick View</span>
+          </button>
+
+          <Link
+            to={`/product/${product.id}`}
+            className="btn-outline"
+            style={{ padding: '8px 10px', fontSize: 12.5 }}
+          >
+            View
+          </Link>
+
+          <button
+            type="button"
+            className={`btn-outline ${isCompared ? 'active' : ''}`}
+            onClick={() => toggleCompare(product.id)}
+            style={{ padding: '8px 9px' }}
+            title="Compare"
+            aria-label={`Compare ${product.name}`}
+          >
+            {isCompared ? <Check size={14} /> : <Scale size={14} />}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function ProductListingPage() {
   const { categoryId, subcategoryId } = useParams();
-  const category = CATEGORIES.find((c) => c.id === categoryId) || CATEGORIES[1];
-  const subcategory =
-    category.subcategories.find((s) => s.id === subcategoryId) || category.subcategories[0];
+  const [searchParams] = useSearchParams();
 
-  const baseProducts = useMemo(() => {
-    const subMatches = PRODUCTS.filter(
-      (p) => p.categoryId === category.id && p.subcategoryId === subcategory.id
-    );
-    if (subMatches.length > 0) return subMatches;
-    return PRODUCTS.filter((p) => p.categoryId === category.id);
-  }, [category.id, subcategory.id]);
+  const urlCat = searchParams.get('category');
+  const urlType = searchParams.get('type');
+  const urlLength = searchParams.get('length');
+  const urlSize = searchParams.get('size');
 
-  const [selectedTypes, setSelectedTypes] = useState([]);
-  const [selectedWattages, setSelectedWattages] = useState([]);
-  const [selectedShapes, setSelectedShapes] = useState([]);
-  const [selectedMountings, setSelectedMountings] = useState([]);
-  const [sortBy, setSortBy] = useState('default');
+  const routeCategory = categoryId ? CATEGORIES.find((c) => c.id === categoryId) : null;
+  const routeSubcategory =
+    routeCategory && subcategoryId
+      ? routeCategory.subcategories.find((s) => s.id === subcategoryId)
+      : null;
+
+  const [selectedAvailability, setSelectedAvailability] = useState([]);
+  const [selectedColors, setSelectedColors] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState(urlCat ? [urlCat] : []);
+  const [selectedSizes, setSelectedSizes] = useState(urlSize ? [urlSize] : []);
+  const [selectedLengths, setSelectedLengths] = useState(urlLength ? [urlLength] : []);
+  const [selectedTypes, setSelectedTypes] = useState(urlType ? [urlType] : []);
+
+  useEffect(() => {
+    setSelectedCategories(urlCat ? [urlCat] : []);
+    setSelectedTypes(urlType ? [urlType] : []);
+    setSelectedLengths(urlLength ? [urlLength] : []);
+    setSelectedSizes(urlSize ? [urlSize] : []);
+  }, [urlCat, urlType, urlLength, urlSize]);
+
+  const [openSections, setOpenSections] = useState({
+    availability: true,
+    color: true,
+    category: true,
+    cableSize: true,
+    cableLength: true,
+    productType: true,
+  });
+
+  const [viewCols, setViewCols] = useState(3);
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
+  const [sortBy, setSortBy] = useState('featured');
+  const [visibleCount, setVisibleCount] = useState(12);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const { compareIds, toggleCompare } = useCompare();
-  const { rfqItems, addRfqItem } = useRfq();
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
 
-  const uniqueValues = (key) => [...new Set(baseProducts.map((p) => p[key]).filter(Boolean))];
-  const typeOptions = uniqueValues('productType');
-  const wattageOptions = uniqueValues('wattage');
-  const shapeOptions = uniqueValues('shape');
-  const mountingOptions = uniqueValues('mountingType');
-
-  const toggleFilter = (setter, value) => {
-    setter((prev) =>
-      prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
-    );
+  const toggleSection = (key) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const toggleValue = (setter, value) => {
+    setter((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+    );
+    setVisibleCount(12);
+  };
+
+  const scopedBaseProducts = useMemo(() => {
+    if (routeSubcategory && routeCategory) {
+      const subMatches = PRODUCTS.filter(
+        (p) => p.categoryId === routeCategory.id && p.subcategoryId === routeSubcategory.id
+      );
+      if (subMatches.length > 0) return subMatches;
+      return PRODUCTS.filter((p) => p.categoryId === routeCategory.id);
+    }
+    if (routeCategory) {
+      return PRODUCTS.filter((p) => p.categoryId === routeCategory.id);
+    }
+    return PRODUCTS;
+  }, [routeCategory, routeSubcategory]);
+
   const filteredProducts = useMemo(() => {
-    let list = baseProducts.filter((p) => {
-      if (selectedTypes.length && !selectedTypes.includes(p.productType)) return false;
-      if (selectedWattages.length && !selectedWattages.includes(p.wattage)) return false;
-      if (selectedShapes.length && !selectedShapes.includes(p.shape)) return false;
-      if (selectedMountings.length && !selectedMountings.includes(p.mountingType)) return false;
+    let list = scopedBaseProducts.filter((p) => {
+      if (selectedAvailability.length) {
+        const label = p.inStock ? 'In Stock' : 'Out of Stock';
+        if (!selectedAvailability.includes(label)) return false;
+      }
+      if (selectedColors.length && !selectedColors.includes(p.color)) return false;
+      if (selectedCategories.length && !selectedCategories.includes(p.collectionCategory)) return false;
+      if (selectedSizes.length && !selectedSizes.includes(p.cableSize)) return false;
+      if (selectedLengths.length && !selectedLengths.includes(p.cableLength)) return false;
+      if (selectedTypes.length && !selectedTypes.includes(p.wireType)) return false;
       return true;
     });
 
-    if (sortBy === 'name-asc') {
+    if (sortBy === 'best-selling') {
+      list = [...list].sort((a, b) => Number(b.bestSeller) - Number(a.bestSeller));
+    } else if (sortBy === 'az') {
       list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    } else if (sortBy === 'name-desc') {
+    } else if (sortBy === 'za') {
       list = [...list].sort((a, b) => b.name.localeCompare(a.name));
+    } else if (sortBy === 'newest') {
+      list = [...list].sort((a, b) => b.createdAt - a.createdAt);
+    } else if (sortBy === 'oldest') {
+      list = [...list].sort((a, b) => a.createdAt - b.createdAt);
     }
     return list;
-  }, [baseProducts, selectedTypes, selectedWattages, selectedShapes, selectedMountings, sortBy]);
+  }, [
+    scopedBaseProducts,
+    selectedAvailability,
+    selectedColors,
+    selectedCategories,
+    selectedSizes,
+    selectedLengths,
+    selectedTypes,
+    sortBy,
+  ]);
 
-  const clearFilters = () => {
+  const activeChips = [
+    ...selectedAvailability.map((v) => ({ label: v, clear: () => toggleValue(setSelectedAvailability, v) })),
+    ...selectedColors.map((v) => ({ label: `Color: ${v}`, clear: () => toggleValue(setSelectedColors, v) })),
+    ...selectedCategories.map((v) => ({ label: v, clear: () => toggleValue(setSelectedCategories, v) })),
+    ...selectedSizes.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSizes, v) })),
+    ...selectedLengths.map((v) => ({ label: v, clear: () => toggleValue(setSelectedLengths, v) })),
+    ...selectedTypes.map((v) => ({ label: v, clear: () => toggleValue(setSelectedTypes, v) })),
+  ];
+
+  const clearAllFilters = () => {
+    setSelectedAvailability([]);
+    setSelectedColors([]);
+    setSelectedCategories([]);
+    setSelectedSizes([]);
+    setSelectedLengths([]);
     setSelectedTypes([]);
-    setSelectedWattages([]);
-    setSelectedShapes([]);
-    setSelectedMountings([]);
+    setVisibleCount(12);
   };
 
-  return (
-    <div className="page-container">
-      <div className="container">
-        <nav className="breadcrumb" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
-          <ChevronRight size={14} />
-          <Link to={`/categories/${category.id}`}>{category.name}</Link>
-          <ChevronRight size={14} />
-          <span className="current">{subcategory.name}</span>
-        </nav>
+  const countFor = (predicate) => scopedBaseProducts.filter(predicate).length;
 
+  const bannerTitle =
+    routeSubcategory?.name ||
+    routeCategory?.name ||
+    (selectedCategories.length === 1 ? selectedCategories[0] : 'Electrical Products & Solutions');
+  const bannerImage =
+    routeCategory?.image ||
+    CATEGORY_BANNER_IMG[selectedCategories[0]] ||
+    '/images/cat-wires.jpg';
+
+  const displayedProducts = filteredProducts.slice(0, visibleCount);
+
+  return (
+    <div className="page-container" style={{ paddingTop: 0 }}>
+      {/* 2. Dark Navy-Blue Collection Banner */}
+      <div className="collection-banner">
+        <div className="container collection-banner-inner">
+          <div>
+            <nav className="breadcrumb" style={{ color: '#CBD5E1', marginBottom: 10 }} aria-label="Breadcrumb">
+              <Link to="/" style={{ color: '#E2E8F0' }}>Home</Link>
+              <ChevronRight size={14} />
+              {routeCategory ? (
+                <>
+                  <Link to={`/categories/${routeCategory.id}`} style={{ color: '#E2E8F0' }}>
+                    {routeCategory.name}
+                  </Link>
+                  {routeSubcategory && (
+                    <>
+                      <ChevronRight size={14} />
+                      <span style={{ color: '#FFCF25', fontWeight: 700 }}>{routeSubcategory.name}</span>
+                    </>
+                  )}
+                </>
+              ) : (
+                <span style={{ color: '#FFCF25', fontWeight: 700 }}>{bannerTitle}</span>
+              )}
+            </nav>
+            <h1>{bannerTitle}</h1>
+            <p>
+              Explore certified electrical products engineered for residential, commercial, and
+              industrial reliability.
+            </p>
+          </div>
+          <div className="collection-banner-img-wrap">
+            <img src={bannerImage} alt={bannerTitle} />
+          </div>
+        </div>
+      </div>
+
+      <div className="container">
+        {/* 3. Service Benefits (3 Cards — Pan India Delivery Removed) */}
+        <div className="service-benefits-grid">
+          <div className="service-benefit-card">
+            <Truck size={24} className="service-benefit-icon" />
+            <div>
+              <div className="service-benefit-title">Free Delivery</div>
+              <div className="service-benefit-sub">On qualifying project &amp; bulk enquiries</div>
+            </div>
+          </div>
+
+          <div className="service-benefit-card">
+            <RotateCcw size={24} className="service-benefit-icon" />
+            <div>
+              <div className="service-benefit-title">Easy Return – 14 days</div>
+              <div className="service-benefit-sub">Hassle-free replacement support</div>
+            </div>
+          </div>
+
+          <div className="service-benefit-card">
+            <ShieldCheck size={24} className="service-benefit-icon" />
+            <div>
+              <div className="service-benefit-title">1-Year Warranty</div>
+              <div className="service-benefit-sub">Manufacturer-backed assurance</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Filter + Sort Controls */}
         <div className="mobile-filter-bar">
           <button
             type="button"
-            className="btn-primary"
-            style={{ flex: 1, justifyContent: 'center', background: '#FFFFFF', color: '#0B356E', border: '1px solid #CBD5E1' }}
-            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="btn-outline"
+            style={{ flex: 1, justifyContent: 'center' }}
+            onClick={() => setMobileFiltersOpen(true)}
           >
             <SlidersHorizontal size={16} />
-            <span>Filters</span>
+            <span>Filters {activeChips.length > 0 ? `(${activeChips.length})` : ''}</span>
           </button>
 
-          <button
-            type="button"
-            className="btn-primary"
-            style={{ flex: 1, justifyContent: 'center', background: '#FFFFFF', color: '#0B356E', border: '1px solid #CBD5E1' }}
-            onClick={() => setSortBy((prev) => (prev === 'name-asc' ? 'default' : 'name-asc'))}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort products"
+            style={{
+              flex: 1,
+              padding: '9px 12px',
+              borderRadius: 8,
+              border: '1px solid #CBD5E1',
+              background: '#FFFFFF',
+              fontSize: 13.5,
+            }}
           >
-            <ArrowUpDown size={16} />
-            <span>Sort</span>
-          </button>
+            <option value="featured">Featured</option>
+            <option value="best-selling">Best Selling</option>
+            <option value="az">Alphabetically A–Z</option>
+            <option value="za">Alphabetically Z–A</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+          </select>
         </div>
 
         <div className="listing-layout">
-          <aside className={`filters-sidebar ${mobileFiltersOpen ? 'open-mobile' : ''}`}>
+          {/* Mobile Backdrop for Slide-Out Filter Drawer */}
+          {mobileFiltersOpen && (
+            <div
+              className="filter-drawer-backdrop"
+              onClick={() => setMobileFiltersOpen(false)}
+              aria-hidden="true"
+            />
+          )}
+
+          {/* 5. Advanced Filter Sidebar */}
+          <aside className={`filters-sidebar ${mobileFiltersOpen ? 'open-mobile-drawer' : ''}`}>
             <div className="filters-header">
               <span>Filters</span>
-              <button
-                type="button"
-                onClick={clearFilters}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#0D3B7A',
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Reset
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#DC2626',
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Clear All
+                </button>
+                <button
+                  type="button"
+                  className="mobile-close-filter-btn"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  aria-label="Close filters"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
 
-            {typeOptions.length > 0 && (
-              <div className="filter-group">
-                <div className="filter-group-title">Product Type</div>
-                {typeOptions.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedTypes.includes(val)}
-                      onChange={() => toggleFilter(setSelectedTypes, val)}
-                    />
-                    <span>{val}</span>
-                  </label>
-                ))}
-              </div>
-            )}
+            {/* Availability */}
+            <div className="filter-group">
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('availability')}>
+                <span>Availability</span>
+                {openSections.availability ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openSections.availability &&
+                FILTER_OPTIONS.availability.map((val) => {
+                  const cnt = countFor((p) => (p.inStock ? 'In Stock' : 'Out of Stock') === val);
+                  return (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedAvailability.includes(val)}
+                        onChange={() => toggleValue(setSelectedAvailability, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({cnt})</span>
+                    </label>
+                  );
+                })}
+            </div>
 
-            {wattageOptions.length > 0 && (
-              <div className="filter-group">
-                <div className="filter-group-title">Wattage / Rating</div>
-                {wattageOptions.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedWattages.includes(val)}
-                      onChange={() => toggleFilter(setSelectedWattages, val)}
-                    />
-                    <span>{val}</span>
-                  </label>
-                ))}
-              </div>
-            )}
+            {/* Color */}
+            <div className="filter-group">
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('color')}>
+                <span>Color</span>
+                {openSections.color ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openSections.color &&
+                FILTER_OPTIONS.color.map((val) => {
+                  const cnt = countFor((p) => p.color === val);
+                  return (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedColors.includes(val)}
+                        onChange={() => toggleValue(setSelectedColors, val)}
+                      />
+                      <span
+                        className="color-dot"
+                        style={{ background: COLOR_SWATCHES[val] || '#CBD5E1' }}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({cnt})</span>
+                    </label>
+                  );
+                })}
+            </div>
 
-            {shapeOptions.length > 0 && (
-              <div className="filter-group">
-                <div className="filter-group-title">Shape / Size</div>
-                {shapeOptions.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedShapes.includes(val)}
-                      onChange={() => toggleFilter(setSelectedShapes, val)}
-                    />
-                    <span>{val}</span>
-                  </label>
-                ))}
-              </div>
-            )}
+            {/* Product Category */}
+            <div className="filter-group">
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('category')}>
+                <span>Product Category</span>
+                {openSections.category ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openSections.category &&
+                FILTER_OPTIONS.category.map((val) => {
+                  const cnt = countFor((p) => p.collectionCategory === val);
+                  return (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedCategories.includes(val)}
+                        onChange={() => toggleValue(setSelectedCategories, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({cnt})</span>
+                    </label>
+                  );
+                })}
+            </div>
 
-            {mountingOptions.length > 0 && (
-              <div className="filter-group">
-                <div className="filter-group-title">Mounting</div>
-                {mountingOptions.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedMountings.includes(val)}
-                      onChange={() => toggleFilter(setSelectedMountings, val)}
-                    />
-                    <span>{val}</span>
-                  </label>
-                ))}
-              </div>
-            )}
+            {/* Cable Size */}
+            <div className="filter-group">
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('cableSize')}>
+                <span>Cable Size</span>
+                {openSections.cableSize ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openSections.cableSize &&
+                FILTER_OPTIONS.cableSize.map((val) => {
+                  const cnt = countFor((p) => p.cableSize === val);
+                  return (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedSizes.includes(val)}
+                        onChange={() => toggleValue(setSelectedSizes, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({cnt})</span>
+                    </label>
+                  );
+                })}
+            </div>
+
+            {/* Cable Length */}
+            <div className="filter-group">
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('cableLength')}>
+                <span>Cable Length</span>
+                {openSections.cableLength ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openSections.cableLength &&
+                FILTER_OPTIONS.cableLength.map((val) => {
+                  const cnt = countFor((p) => p.cableLength === val);
+                  return (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedLengths.includes(val)}
+                        onChange={() => toggleValue(setSelectedLengths, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({cnt})</span>
+                    </label>
+                  );
+                })}
+            </div>
+
+            {/* Product Type */}
+            <div className="filter-group">
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('productType')}>
+                <span>Product Type</span>
+                {openSections.productType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openSections.productType &&
+                FILTER_OPTIONS.productType.map((val) => {
+                  const cnt = countFor((p) => p.wireType === val);
+                  return (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedTypes.includes(val)}
+                        onChange={() => toggleValue(setSelectedTypes, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({cnt})</span>
+                    </label>
+                  );
+                })}
+            </div>
           </aside>
 
+          {/* Right Column: Toolbar, Chips, Grid/List, Load More */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, flexWrap: 'wrap', gap: 12 }}>
-              <h1 className="page-title" style={{ margin: 0 }}>
-                {subcategory.name}{' '}
-                <span style={{ fontSize: 16, fontWeight: 500, color: '#64748B' }}>
-                  ({filteredProducts.length} Products)
-                </span>
-              </h1>
+            {/* 4. Product Toolbar */}
+            <div className="product-toolbar">
+              <div className="toolbar-count">
+                Showing <strong>{displayedProducts.length}</strong> of{' '}
+                <strong>{filteredProducts.length}</strong> Products
+              </div>
 
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Sort products"
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: 8,
-                  border: '1px solid #CBD5E1',
-                  background: '#FFFFFF',
-                  fontSize: 13.5,
-                  color: '#0F172A',
-                }}
-              >
-                <option value="default">Sort: Featured</option>
-                <option value="name-asc">Name: A to Z</option>
-                <option value="name-desc">Name: Z to A</option>
-              </select>
+              <div className="toolbar-controls">
+                <div className="view-switcher" role="group" aria-label="Grid and list view options">
+                  {[2, 3, 4].map((cols) => (
+                    <button
+                      key={cols}
+                      type="button"
+                      className={`view-btn ${viewMode === 'grid' && viewCols === cols ? 'active' : ''}`}
+                      onClick={() => {
+                        setViewMode('grid');
+                        setViewCols(cols);
+                      }}
+                      title={`${cols} Columns`}
+                    >
+                      <LayoutGrid size={14} />
+                      <span>{cols}</span>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                    onClick={() => setViewMode('list')}
+                    title="List View"
+                  >
+                    <List size={14} />
+                    <span>List</span>
+                  </button>
+                </div>
+
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Sort products"
+                  className="toolbar-sort-select"
+                >
+                  <option value="featured">Sort: Featured</option>
+                  <option value="best-selling">Best Selling</option>
+                  <option value="az">Alphabetically A–Z</option>
+                  <option value="za">Alphabetically Z–A</option>
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                </select>
+              </div>
             </div>
 
+            {/* Selected Filter Indicators */}
+            {activeChips.length > 0 && (
+              <div className="active-filters-bar">
+                {activeChips.map((chip) => (
+                  <button key={chip.label} type="button" className="active-filter-chip" onClick={chip.clear}>
+                    <span>{chip.label}</span>
+                    <X size={13} />
+                  </button>
+                ))}
+                <button type="button" className="clear-chips-btn" onClick={clearAllFilters}>
+                  Clear All Filters
+                </button>
+              </div>
+            )}
+
+            {/* 6. Product Grid / List */}
             {filteredProducts.length === 0 ? (
-              <div className="surface-panel" style={{ textAlign: 'center', padding: 40 }}>
-                <p style={{ margin: '0 0 12px', color: '#475569' }}>
-                  No products match the selected filters.
+              <div className="surface-panel" style={{ textAlign: 'center', padding: 48 }}>
+                <h3 style={{ color: '#0B356E', marginBottom: 8 }}>No Matching Products Found</h3>
+                <p style={{ margin: '0 0 18px', color: '#475569' }}>
+                  Try removing one or more filters to view available products.
                 </p>
-                <button type="button" className="btn-primary" onClick={clearFilters}>
-                  Clear Filters
+                <button type="button" className="btn-primary" onClick={clearAllFilters}>
+                  Clear All Filters
                 </button>
               </div>
             ) : (
-              <div className="cards-grid-3">
-                {filteredProducts.map((product) => {
-                  const isCompared = compareIds.includes(product.id);
-                  const inRfq = rfqItems.some((i) => i.product.id === product.id);
-                  return (
-                    <div key={product.id} className="catalogue-card" style={{ justifyContent: 'space-between', gap: 10 }}>
-                      <Link to={`/product/${product.id}`} style={{ width: '100%' }}>
-                        <img src={product.image} alt={product.name} className="catalogue-card-img" />
-                        <div className="catalogue-card-title">{product.name}</div>
-                        <div className="catalogue-card-meta">{product.wattageOptions}</div>
-                      </Link>
-                      <div style={{ display: 'flex', gap: 6, width: '100%', marginTop: 4 }}>
-                        <button
-                          type="button"
-                          className={`btn-outline ${isCompared ? 'active' : ''}`}
-                          onClick={() => toggleCompare(product.id)}
-                          style={{ flex: 1, justifyContent: 'center', padding: '7px 8px', fontSize: 12 }}
-                        >
-                          {isCompared ? <Check size={13} /> : <Scale size={13} />}
-                          <span>{isCompared ? 'Compared' : 'Compare'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className={`btn-outline ${inRfq ? 'active' : ''}`}
-                          onClick={() => addRfqItem(product.id, 1)}
-                          style={{ flex: 1, justifyContent: 'center', padding: '7px 8px', fontSize: 12 }}
-                        >
-                          <ShoppingCart size={13} />
-                          <span>{inRfq ? '+1 Cart' : 'Add to Cart'}</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <>
+                <div
+                  className={
+                    viewMode === 'list'
+                      ? 'collection-list-stack'
+                      : `collection-grid cols-${viewCols}`
+                  }
+                >
+                  {displayedProducts.map((product) => (
+                    <ProductGridCard
+                      key={product.id}
+                      product={product}
+                      viewMode={viewMode}
+                      onQuickView={setQuickViewProduct}
+                    />
+                  ))}
+                </div>
+
+                {visibleCount < filteredProducts.length && (
+                  <div style={{ textAlign: 'center', marginTop: 28 }}>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      onClick={() => setVisibleCount((c) => c + 12)}
+                    >
+                      Load More Products ({filteredProducts.length - visibleCount} remaining)
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
       </div>
+
+      <QuickViewModal product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
     </div>
   );
 }

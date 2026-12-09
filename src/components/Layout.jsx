@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Phone,
   MessageCircle,
@@ -8,108 +8,260 @@ import {
   ChevronDown,
   Menu,
   X,
-  Scale,
+  User,
+  Heart,
+  ShoppingCart,
+  Trash2,
 } from 'lucide-react';
 import { BrandLogo } from './Logo';
 import { SmartSearchBar } from './SmartSearchBar';
 import { EnquiryCartWidget } from './EnquiryCartWidget';
 import { CATEGORIES, CONTACT_INFO } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
+import { useRfq } from '../context/RfqContext';
+import { useWishlist } from '../context/WishlistContext';
+
+const MEGA_MENUS = {
+  fans: {
+    title: 'Fans',
+    to: '/collection?category=Fans',
+    columns: [
+      {
+        heading: 'Ceiling & Smart Fans',
+        items: [
+          { label: 'Ceiling Fans', to: '/categories/fans/ceiling-fans' },
+          { label: 'BLDC Fans', to: '/categories/fans/bldc-fans' },
+          { label: 'Designer Fans', to: '/categories/fans/designer-fans' },
+          { label: 'Smart Fans', to: '/categories/fans/smart-fans' },
+          { label: 'Remote Control Fans', to: '/categories/fans/remote-control-fans' },
+        ],
+      },
+      {
+        heading: 'Portable & Ventilation',
+        items: [
+          { label: 'Table Fans', to: '/categories/fans/table-fans' },
+          { label: 'Pedestal Fans', to: '/categories/fans/pedestal-fans' },
+          { label: 'Wall Fans', to: '/categories/fans/wall-fans' },
+          { label: 'Exhaust Fans', to: '/categories/fans/exhaust-fans' },
+          { label: 'Industrial Fans', to: '/categories/fans/industrial-fans' },
+        ],
+      },
+    ],
+  },
+  lights: {
+    title: 'Lights',
+    to: '/collection?category=Lights',
+    columns: [
+      {
+        heading: 'LED Lighting',
+        items: [
+          { label: 'LED Bulbs', to: '/categories/led-lighting/led-bulbs' },
+          { label: 'Panel Lights', to: '/categories/led-lighting/led-panel-lights' },
+          { label: 'Downlights', to: '/categories/led-lighting/downlights' },
+          { label: 'COB Lights', to: '/categories/led-lighting/cob-lights' },
+          { label: 'Track & Spotlights', to: '/categories/led-lighting/spot-lights' },
+        ],
+      },
+      {
+        heading: 'Decorative & Outdoor',
+        items: [
+          { label: 'Chandeliers', to: '/categories/decorative-lighting/chandeliers' },
+          { label: 'Pendant & Wall Lights', to: '/categories/decorative-lighting/pendant-lights' },
+          { label: 'Street & Flood Lights', to: '/categories/outdoor-industrial-lighting/floodlights' },
+          { label: 'High Bay Lights', to: '/categories/outdoor-industrial-lighting/highbay-lights' },
+          { label: 'Solar Lights', to: '/categories/outdoor-industrial-lighting/solar-street-lights' },
+        ],
+      },
+    ],
+  },
+  'home-wires': {
+    title: 'Home Wires',
+    to: '/collection?category=Home+Wires',
+    isHomeWires: true,
+    wireTypes: ['Fire Zero+', 'Eco Green+', 'Fire Zero', 'Eco Green'],
+    lengths: ['45 MTR', '90 MTR', '180 MTR'],
+    sizes: ['1.00 SQMM', '1.50 SQMM', '2.50 SQMM', '4.00 SQMM', '6.00 SQMM'],
+  },
+  'switch-gears': {
+    title: 'Switch Gears',
+    to: '/collection?category=Switch+Gears',
+    columns: [
+      {
+        heading: 'Circuit Protection',
+        items: [
+          { label: 'MCB', to: '/categories/switchgear-protection/mcb' },
+          { label: 'MCCB', to: '/categories/switchgear-protection/mccb' },
+          { label: 'RCCB & RCBO', to: '/categories/switchgear-protection/rccb' },
+          { label: 'Distribution Boards', to: '/categories/switchgear-protection/distribution-boards' },
+          { label: 'Surge Protectors', to: '/categories/switchgear-protection/surge-protectors' },
+        ],
+      },
+      {
+        heading: 'Switches & Fittings',
+        items: [
+          { label: 'Modular Switches', to: '/categories/switches-fittings/modular-switches' },
+          { label: 'Smart Switches', to: '/categories/switches-fittings/smart-switches' },
+          { label: 'Sockets & USB Outlets', to: '/categories/switches-fittings/sockets' },
+          { label: 'Fan Regulators', to: '/categories/switches-fittings/fan-regulators' },
+        ],
+      },
+    ],
+  },
+  'water-heater': {
+    title: 'Water Heater',
+    to: '/collection?category=Water+Heater',
+    columns: [
+      {
+        heading: 'Water Heating',
+        items: [
+          { label: 'Instant Water Heaters', to: '/categories/home-appliances/instant-water-heaters' },
+          { label: 'Storage Water Heaters', to: '/categories/home-appliances/storage-water-heaters' },
+          { label: 'Immersion Rods', to: '/categories/home-appliances/immersion-rods' },
+        ],
+      },
+      {
+        heading: 'Home Comfort',
+        items: [
+          { label: 'Air Coolers', to: '/categories/home-appliances/air-coolers' },
+          { label: 'Air Conditioners', to: '/categories/home-appliances/air-conditioners' },
+          { label: 'Voltage Stabilizers', to: '/categories/home-appliances/voltage-stabilizers' },
+        ],
+      },
+    ],
+  },
+};
 
 export function Layout({ children }) {
-  const [catMenuOpen, setCatMenuOpen] = useState(false);
+  const [activeMega, setActiveMega] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const { compareIds } = useCompare();
+  const { totalUnits, openDrawer, addRfqItem } = useRfq();
+  const { wishlistIds, wishlistProducts, isWishlistOpen, openWishlist, closeWishlist, removeWishlist } = useWishlist();
+  const navigate = useNavigate();
+
+  const closeMega = () => setActiveMega(null);
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header className="site-header">
+      <header
+        className="site-header"
+        onMouseLeave={closeMega}
+      >
         <div className="container">
-          {/* Desktop Top Bar */}
+          {/* Desktop Top Bar: Logo + Large Search + Account / Wishlist / Cart + Contacts */}
           <div className="header-top">
-            <Link to="/" aria-label="SINDHU Home">
+            <Link to="/" aria-label="SINDHU Home" onClick={closeMega}>
               <BrandLogo />
             </Link>
 
-            <div className="header-contacts">
-              <a href={`tel:${CONTACT_INFO.phone1.replace(/\s+/g, '')}`} className="contact-pill">
-                <span className="contact-icon-circle">
-                  <Phone size={13} />
-                </span>
-                <span>{CONTACT_INFO.phone1}</span>
-              </a>
-              <a
-                href={`https://wa.me/${CONTACT_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
-                target="_blank"
-                rel="noreferrer"
-                className="contact-pill"
-              >
-                <span className="contact-icon-circle whatsapp">
-                  <MessageCircle size={13} />
-                </span>
-                <span>{CONTACT_INFO.whatsapp}</span>
-              </a>
-              <a href={`mailto:${CONTACT_INFO.email}`} className="contact-pill">
-                <span className="contact-icon-circle">
-                  <Mail size={13} />
-                </span>
-                <span>{CONTACT_INFO.email}</span>
-              </a>
+            <div className="header-top-search">
+              <SmartSearchBar fullWidth />
+            </div>
+
+            <div className="header-actions-group">
+              <div className="header-contacts-compact">
+                <a href={`tel:${CONTACT_INFO.phone1.replace(/\s+/g, '')}`} className="contact-pill" title={CONTACT_INFO.phone1}>
+                  <span className="contact-icon-circle">
+                    <Phone size={13} />
+                  </span>
+                  <span>{CONTACT_INFO.phone1}</span>
+                </a>
+                <a
+                  href={`https://wa.me/${CONTACT_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="contact-pill"
+                  title={`WhatsApp ${CONTACT_INFO.whatsapp}`}
+                >
+                  <span className="contact-icon-circle whatsapp">
+                    <MessageCircle size={13} />
+                  </span>
+                </a>
+              </div>
+
+              <div className="header-icon-actions">
+                <Link
+                  to="/enquiry"
+                  className="header-action-btn"
+                  aria-label="User Account & Enquiries"
+                  title="Enquiry Account"
+                >
+                  <User size={20} />
+                </Link>
+
+                <button
+                  type="button"
+                  className="header-action-btn"
+                  onClick={openWishlist}
+                  aria-label={`Open wishlist (${wishlistIds.length})`}
+                  title="Wishlist"
+                >
+                  <Heart size={20} />
+                  {wishlistIds.length > 0 && (
+                    <span className="header-action-badge">{wishlistIds.length}</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  className="header-action-btn"
+                  onClick={openDrawer}
+                  aria-label={`Open enquiry cart (${totalUnits})`}
+                  title="Enquiry Cart"
+                >
+                  <ShoppingCart size={20} />
+                  {totalUnits > 0 && (
+                    <span className="header-action-badge yellow">{totalUnits}</span>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Desktop Navigation Row */}
+          {/* Desktop Sticky Navigation Row */}
           <div className="header-nav-row">
             <nav className="nav-links" aria-label="Main navigation">
-              <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
                 Home
               </NavLink>
 
-              <div
-                className="nav-dropdown-wrapper"
-                onMouseEnter={() => setCatMenuOpen(true)}
-                onMouseLeave={() => setCatMenuOpen(false)}
-              >
-                <NavLink
-                  to="/categories"
-                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              {[
+                { key: 'fans', label: 'Fans', to: '/collection?category=Fans' },
+                { key: 'lights', label: 'Lights', to: '/collection?category=Lights' },
+                { key: 'home-wires', label: 'Home Wires', to: '/collection?category=Home+Wires' },
+                { key: 'switch-gears', label: 'Switch Gears', to: '/collection?category=Switch+Gears' },
+                { key: 'water-heater', label: 'Water Heater', to: '/collection?category=Water+Heater' },
+              ].map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`nav-link ${activeMega === item.key ? 'active' : ''}`}
+                  onMouseEnter={() => setActiveMega(item.key)}
+                  onClick={() => {
+                    closeMega();
+                    navigate(item.to);
+                  }}
                 >
-                  <span>Categories</span>
-                  <ChevronDown size={15} />
-                </NavLink>
+                  <span>{item.label}</span>
+                  <ChevronDown size={14} />
+                </button>
+              ))}
 
-                {catMenuOpen && (
-                  <div className="nav-dropdown-menu">
-                    {CATEGORIES.map((cat) => (
-                      <Link
-                        key={cat.id}
-                        to={`/categories/${cat.id}`}
-                        className="nav-dropdown-item"
-                        onClick={() => setCatMenuOpen(false)}
-                      >
-                        <img src={cat.image} alt={cat.name} />
-                        <span>{cat.name}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
+                Company
+              </NavLink>
+
+              <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
+                Contact Us
+              </NavLink>
 
               {compareIds.length > 0 && (
-                <NavLink to="/compare" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                <NavLink to="/compare" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
                   Compare ({compareIds.length})
                 </NavLink>
               )}
-              <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                About Us
-              </NavLink>
-              <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                Contact Us
-              </NavLink>
             </nav>
-
-            <SmartSearchBar />
           </div>
 
           {/* Mobile Compact Header */}
@@ -131,13 +283,30 @@ export function Layout({ children }) {
             </Link>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <a
-                href={`tel:${CONTACT_INFO.phone1.replace(/\s+/g, '')}`}
+              <button
+                type="button"
                 className="mobile-icon-btn"
-                aria-label="Call SINDHU"
+                onClick={openWishlist}
+                aria-label="Wishlist"
+                style={{ position: 'relative' }}
               >
-                <Phone size={20} />
-              </a>
+                <Heart size={20} />
+                {wishlistIds.length > 0 && (
+                  <span className="header-action-badge">{wishlistIds.length}</span>
+                )}
+              </button>
+              <button
+                type="button"
+                className="mobile-icon-btn"
+                onClick={openDrawer}
+                aria-label="Cart"
+                style={{ position: 'relative' }}
+              >
+                <ShoppingCart size={20} />
+                {totalUnits > 0 && (
+                  <span className="header-action-badge yellow">{totalUnits}</span>
+                )}
+              </button>
               <button
                 type="button"
                 className="mobile-icon-btn"
@@ -152,6 +321,89 @@ export function Layout({ children }) {
             </div>
           </div>
         </div>
+
+        {/* Interactive Mega Menu Dropdown */}
+        {activeMega && MEGA_MENUS[activeMega] && (
+          <div className="mega-menu-panel">
+            <div className="container">
+              {MEGA_MENUS[activeMega].isHomeWires ? (
+                <div className="mega-wires-grid">
+                  {MEGA_MENUS[activeMega].wireTypes.map((wireType) => (
+                    <div key={wireType} className="mega-col">
+                      <Link
+                        to={`/collection?category=Home+Wires&type=${encodeURIComponent(wireType)}`}
+                        className="mega-col-title"
+                        onClick={closeMega}
+                      >
+                        {wireType}
+                      </Link>
+                      <ul className="mega-col-list">
+                        {MEGA_MENUS[activeMega].lengths.map((len) => (
+                          <li key={len}>
+                            <Link
+                              to={`/collection?category=Home+Wires&type=${encodeURIComponent(wireType)}&length=${encodeURIComponent(len)}`}
+                              onClick={closeMega}
+                            >
+                              {wireType} — {len}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                  <div className="mega-col">
+                    <div className="mega-col-title">By Cable Size</div>
+                    <ul className="mega-col-list">
+                      {MEGA_MENUS[activeMega].sizes.map((sz) => (
+                        <li key={sz}>
+                          <Link
+                            to={`/collection?category=Home+Wires&size=${encodeURIComponent(sz)}`}
+                            onClick={closeMega}
+                          >
+                            {sz} Copper Wire
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
+                <div className="mega-standard-grid">
+                  {MEGA_MENUS[activeMega].columns.map((col) => (
+                    <div key={col.heading} className="mega-col">
+                      <div className="mega-col-title">{col.heading}</div>
+                      <ul className="mega-col-list">
+                        {col.items.map((link) => (
+                          <li key={link.to}>
+                            <Link to={link.to} onClick={closeMega}>
+                              {link.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                  <div className="mega-promo-box">
+                    <div style={{ fontWeight: 800, fontSize: 16, color: '#0B356E', marginBottom: 6 }}>
+                      {MEGA_MENUS[activeMega].title} Collection
+                    </div>
+                    <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px' }}>
+                      Explore specifications, variants, and submit product enquiries directly.
+                    </p>
+                    <Link
+                      to={MEGA_MENUS[activeMega].to}
+                      className="btn-primary"
+                      style={{ padding: '8px 16px', fontSize: 13 }}
+                      onClick={closeMega}
+                    >
+                      View All {MEGA_MENUS[activeMega].title}
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Mobile Smart Search Bar */}
         {mobileSearchOpen && (
@@ -171,34 +423,123 @@ export function Layout({ children }) {
               <NavLink to="/" end className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Home
               </NavLink>
+              <NavLink to="/collection?category=Fans" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+                Fans
+              </NavLink>
+              <NavLink to="/collection?category=Lights" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+                Lights
+              </NavLink>
+              <NavLink to="/collection?category=Home+Wires" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+                Home Wires
+              </NavLink>
+              <NavLink to="/collection?category=Switch+Gears" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+                Switch Gears
+              </NavLink>
+              <NavLink to="/collection?category=Water+Heater" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+                Water Heater
+              </NavLink>
               <NavLink to="/categories" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 All Categories
               </NavLink>
               {compareIds.length > 0 && (
                 <NavLink to="/compare" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
-                  Product Comparison ({compareIds.length})
+                  Compare ({compareIds.length})
                 </NavLink>
               )}
               <NavLink to="/about" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
-                About Us
+                Company
               </NavLink>
               <NavLink to="/contact" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Contact Us
-              </NavLink>
-              <NavLink to="/enquiry" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
-                Product Enquiry
               </NavLink>
             </div>
           </div>
         )}
       </header>
 
+      {/* Dark Overlay behind Mega Menu */}
+      {activeMega && (
+        <div
+          className="mega-menu-backdrop"
+          onMouseEnter={closeMega}
+          onClick={closeMega}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Wishlist Slide-over Drawer */}
+      {isWishlistOpen && (
+        <div className="enquiry-drawer-backdrop" onClick={closeWishlist} role="presentation">
+          <aside
+            className="enquiry-drawer-panel"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Wishlist"
+          >
+            <div className="enquiry-drawer-handle" aria-hidden="true" />
+            <div className="enquiry-drawer-header">
+              <div>
+                <h2>Saved Wishlist</h2>
+                <p>{wishlistProducts.length} saved items</p>
+              </div>
+              <button type="button" className="enquiry-drawer-close" onClick={closeWishlist} aria-label="Close wishlist">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="enquiry-drawer-body">
+              {wishlistProducts.length === 0 ? (
+                <div className="enquiry-drawer-empty">
+                  <Heart size={36} color="#94A3B8" />
+                  <p>No products in your wishlist yet.</p>
+                  <button type="button" className="btn-primary" onClick={closeWishlist}>
+                    Explore Products
+                  </button>
+                </div>
+              ) : (
+                <div className="enquiry-drawer-list">
+                  {wishlistProducts.map((prod) => (
+                    <div key={prod.id} className="enquiry-drawer-item">
+                      <img src={prod.image} alt={prod.name} className="enquiry-drawer-item-img" />
+                      <div className="enquiry-drawer-item-info">
+                        <Link to={`/product/${prod.id}`} onClick={closeWishlist} className="enquiry-drawer-item-name">
+                          {prod.name}
+                        </Link>
+                        <div className="enquiry-drawer-item-meta">{prod.wattageOptions}</div>
+                        <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                          <button
+                            type="button"
+                            className="btn-primary"
+                            style={{ padding: '6px 12px', fontSize: 12 }}
+                            onClick={() => addRfqItem(prod.id, 1)}
+                          >
+                            Add to Cart
+                          </button>
+                          <button
+                            type="button"
+                            className="enquiry-drawer-remove"
+                            onClick={() => removeWishlist(prod.id)}
+                            aria-label={`Remove ${prod.name}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+
       <main style={{ flex: 1 }}>{children}</main>
 
       <div className="floating-actions-dock">
         {compareIds.length > 0 && (
           <Link to="/compare" className="floating-compare-bar" style={{ position: 'static' }}>
-            <Scale size={16} />
             <span>Compare ({compareIds.length})</span>
           </Link>
         )}
@@ -220,11 +561,12 @@ export function Layout({ children }) {
               <div className="footer-heading">Quick Links</div>
               <ul className="footer-links">
                 <li><Link to="/">Home</Link></li>
+                <li><Link to="/collection">All Collection</Link></li>
                 <li><Link to="/categories">All Categories</Link></li>
                 {compareIds.length > 0 && (
                   <li><Link to="/compare">Product Comparison ({compareIds.length})</Link></li>
                 )}
-                <li><Link to="/about">About Us</Link></li>
+                <li><Link to="/about">Company</Link></li>
                 <li><Link to="/contact">Contact Us</Link></li>
               </ul>
             </div>
@@ -232,11 +574,11 @@ export function Layout({ children }) {
             <div>
               <div className="footer-heading">Top Categories</div>
               <ul className="footer-links">
-                <li><Link to="/categories/fans">Fans</Link></li>
-                <li><Link to="/categories/led-lighting">LED Lighting</Link></li>
-                <li><Link to="/categories/wires">Wires &amp; Cables</Link></li>
-                <li><Link to="/categories/switchgear-protection">Switchgear &amp; Protection</Link></li>
-                <li><Link to="/categories/switches-fittings">Switches &amp; Fittings</Link></li>
+                <li><Link to="/collection?category=Fans">Fans</Link></li>
+                <li><Link to="/collection?category=Lights">Lights</Link></li>
+                <li><Link to="/collection?category=Home+Wires">Home Wires</Link></li>
+                <li><Link to="/collection?category=Switch+Gears">Switch Gears</Link></li>
+                <li><Link to="/collection?category=Water+Heater">Water Heater</Link></li>
               </ul>
             </div>
 
