@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SINDHU — Redirecting...</title>
+    <script>
+      // SPA fallback redirect for GitHub Pages / static hosts
+      (function () {
+        var l = window.location;
+        var base = l.pathname.split('/').slice(0, 2).join('/');
+        var redirect = l.protocol + '//' + l.host + (base === '/sindhu' ? '/sindhu/' : '/') +
+          '?p=' + encodeURIComponent(l.pathname + l.search + l.hash);
+        l.replace(redirect);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
