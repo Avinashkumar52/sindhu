@@ -11,7 +11,7 @@ import {
   Plus,
   Minus,
 } from 'lucide-react';
-import { CATEGORIES, PRODUCTS, DOWNLOADS, CONTACT_INFO } from '../data/catalogue';
+import { CATEGORIES, PRODUCTS, BRANDS, DOWNLOADS, CONTACT_INFO } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { downloadDocument } from '../utils/downloadHelper';
@@ -20,6 +20,7 @@ export function ProductDetailPage() {
   const { productId } = useParams();
   const product = PRODUCTS.find((p) => p.id === productId) || PRODUCTS[0];
   const category = CATEGORIES.find((c) => c.id === product.categoryId) || CATEGORIES[1];
+  const brand = BRANDS.find((b) => b.id === product.brandId);
   const subcategory =
     category.subcategories.find((s) => s.id === product.subcategoryId) || category.subcategories[0];
 
@@ -29,7 +30,10 @@ export function ProductDetailPage() {
   const inRfq = rfqItems.some((i) => i.product.id === product.id);
   const categoryDownload = DOWNLOADS.find((d) => d.categoryId === category.id);
 
-  const galleryImages = [product.image, category.image, product.image, category.image];
+  const galleryImages =
+    product.images && product.images.length > 0
+      ? product.images
+      : [product.image, category.image];
   const [activeThumb, setActiveThumb] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState(
     product.variants && product.variants.length > 0 ? product.variants[0] : 'Standard'
@@ -86,6 +90,9 @@ export function ProductDetailPage() {
               {product.modelNumber && (
                 <span className="compare-wattage-pill">Model: {product.modelNumber}</span>
               )}
+              {brand && (
+                <span className="compare-wattage-pill">Brand: {brand.name}</span>
+              )}
             </div>
             <div style={{ fontSize: 13.5, color: '#64748B', marginBottom: 16 }}>
               {category.name} / {subcategory.name}
@@ -125,6 +132,12 @@ export function ProductDetailPage() {
             </h2>
             <table className="specs-table">
               <tbody>
+                {brand && (
+                  <tr>
+                    <th>Brand</th>
+                    <td>{brand.name}</td>
+                  </tr>
+                )}
                 <tr>
                   <th>Product Type</th>
                   <td>{product.productType}</td>

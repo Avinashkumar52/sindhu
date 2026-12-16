@@ -19,7 +19,7 @@ import {
   List,
   X,
 } from 'lucide-react';
-import { CATEGORIES, PRODUCTS } from '../data/catalogue';
+import { CATEGORIES, PRODUCTS, BRANDS } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -108,7 +108,9 @@ function ProductGridCard({ product, viewMode, onQuickView }) {
 
       <div className="collection-card-body">
         <div className="collection-card-topmeta">
-          <span className="collection-cat-tag">{product.collectionCategory}</span>
+          <span className="collection-cat-tag">
+            {product.brandId === 'luker' ? `LUKER • ${product.collectionCategory}` : product.collectionCategory}
+          </span>
           {product.rating && (
             <span className="rating-pill">
               <Star size={11} fill="#F59E0B" color="#F59E0B" />

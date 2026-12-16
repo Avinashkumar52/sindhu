@@ -322,7 +322,7 @@ export const BRANDS = [
   { id: 'orient', name: 'Orient Electric', code: 'ORI', accent: '#E85A1B', tagline: 'Aero Series, BLDC Pro, Vintage, Decorative & Classic Fans', description: 'Aerodynamic BLDC, IoT voice-enabled, vintage, decorative, classic, TPW, exhaust, and industrial fans.', categories: ['fans'] },
   { id: 'schneider', name: 'Schneider Electric', code: 'SCH', accent: '#16A34A', tagline: 'Industrial Switchgear, MCBs & Modular Ranges', description: 'Precision energy management and circuit protection.', categories: ['switchgear-protection', 'switches-fittings'] },
   { id: 'philips', name: 'Philips Lighting', code: 'PHI', accent: '#0284C7', tagline: 'LED Bulbs, Panels, COB & Outdoor Luminaires', description: 'High-lumen architectural, commercial, and domestic LED lighting systems.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
-  { id: 'luker', name: 'LUKER USA', code: 'LUK', accent: '#0F4C81', tagline: 'Commercial & Architectural LED Lighting Systems', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'outdoor-industrial-lighting'] },
+  { id: 'luker', name: 'LUKER', code: 'LUK', accent: '#0F4C81', tagline: 'Commercial, Decorative & Architectural LED Lighting', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
 ];
 
 const CURATED_PRODUCTS = [
@@ -361,7 +361,7 @@ const GENERATED_PRODUCTS = CATEGORIES.filter((cat) => cat.id !== 'fans' && cat.i
       modelNumber: `SIN-${String(catIdx + 1).padStart(2, '0')}-${String(subIdx + 1).padStart(2, '0')}`,
       categoryId: cat.id,
       subcategoryId: sub.id,
-      brandId: BRANDS[(catIdx + subIdx) % BRANDS.length].id,
+      brandId: (cat.id === 'decorative-lighting' ? BRANDS.filter((b) => b.categories.includes(cat.id)) : BRANDS.filter((b) => b.id !== 'luker'))[(catIdx + subIdx) % (cat.id === 'decorative-lighting' ? BRANDS.filter((b) => b.categories.includes(cat.id)).length : BRANDS.filter((b) => b.id !== 'luker').length)].id,
       image: sub.image || cat.image,
       productType: sub.name,
       wattage: 'Standard Rating',

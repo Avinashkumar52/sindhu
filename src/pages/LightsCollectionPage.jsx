@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import {
   PRODUCTS,
+  BRANDS,
   LIGHTING_PRODUCT_TYPES,
   LIGHTING_WATTAGES,
   LIGHTING_IP_RATINGS,
@@ -86,7 +87,9 @@ function LightProductCard({ product, viewMode, onQuickView }) {
 
       <div className="collection-card-body">
         <div className="collection-card-topmeta">
-          <span className="collection-cat-tag">{product.lightingType}</span>
+          <span className="collection-cat-tag">
+            {product.brandId === 'luker' ? `LUKER • ${product.lightingType}` : product.lightingType}
+          </span>
           {product.rating && (
             <span className="rating-pill">
               <Star size={11} fill="#F59E0B" color="#F59E0B" />
