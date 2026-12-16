@@ -84,18 +84,18 @@ const RAW_CATEGORIES = [
     id: 'fans',
     name: 'Fans',
     shortName: 'Fans',
-    image: '/images/cat-fans.jpg',
+    image: '/images/fans/p07_1.jpg',
     description: 'Orient Electric Aero Series, Energy Efficient BLDC, Vintage, Decorative, Classic, TPW, Exhaust & Industrial Fans.',
     specsCollect: 'Sweep (mm), Air Delivery (CMM), RPM, Power (W), Motor Tech, Control, Finish, Warranty',
     subcategories: [
-      { id: 'aero-series', name: 'Aero Series', desc: 'Aerodynamic BLDC & whisper-quiet ceiling fans', image: '/images/cat-fans.jpg' },
-      { id: 'energy-efficient-bldc', name: 'Energy Efficient BLDC Fans', desc: 'Up to 50% energy saving across 120V–280V', image: '/images/cat-fans.jpg' },
-      { id: 'vintage-fans', name: 'Vintage Fans', desc: 'Wooden blades, glass shades & electroplated finishes', image: '/images/cat-fans.jpg' },
-      { id: 'decorative-fans', name: 'Decorative Fans', desc: 'Bold designs, anti-dust & wide-blade high-speed fans', image: '/images/cat-fans.jpg' },
-      { id: 'classic-fans', name: 'Classic Fans', desc: 'Time-tested high-speed & 100% copper motor fans', image: '/images/cat-fans.jpg' },
-      { id: 'tpw-fans', name: 'TPW Fans', desc: 'Table, Pedestal & Wall fans for versatile cooling', image: '/images/cat-fans.jpg' },
-      { id: 'exhaust-fans', name: 'Exhaust Fans', desc: 'Ventilation & stale indoor air extraction', image: '/images/cat-fans.jpg' },
-      { id: 'industrial-fans', name: 'Industrial Fans', desc: 'Heavy-duty industrial air circulators', image: '/images/cat-fans.jpg' },
+      { id: 'aero-series', name: 'Aero Series', desc: 'Aerodynamic BLDC & whisper-quiet ceiling fans', image: '/images/fans/p01_1.jpg' },
+      { id: 'energy-efficient-bldc', name: 'Energy Efficient BLDC Fans', desc: 'Up to 50% energy saving across 120V–280V', image: '/images/fans/p01_2.jpg' },
+      { id: 'vintage-fans', name: 'Vintage Fans', desc: 'Wooden blades, glass shades & electroplated finishes', image: '/images/fans/p01_3.jpg' },
+      { id: 'decorative-fans', name: 'Decorative Fans', desc: 'Bold designs, anti-dust & wide-blade high-speed fans', image: '/images/fans/p01_6.jpg' },
+      { id: 'classic-fans', name: 'Classic Fans', desc: 'Time-tested high-speed & 100% copper motor fans', image: '/images/fans/p01_7.jpg' },
+      { id: 'tpw-fans', name: 'TPW Fans', desc: 'Table, Pedestal & Wall fans for versatile cooling', image: '/images/fans/p01_4.jpg' },
+      { id: 'exhaust-fans', name: 'Exhaust Fans', desc: 'Ventilation & stale indoor air extraction', image: '/images/fans/p01_5.jpg' },
+      { id: 'industrial-fans', name: 'Industrial Fans', desc: 'Heavy-duty industrial air circulators', image: '/images/fans/p01_4.jpg' },
     ],
   },
   {
@@ -300,7 +300,7 @@ const RAW_CATEGORIES = [
 RAW_CATEGORIES.forEach((cat) => {
   cat.subcategories.forEach((sub) => {
     if (!SUB_IMAGE_MAP[sub.id]) {
-      SUB_CATEGORY_IMAGE_LOOKUP[sub.id] = cat.image;
+      SUB_CATEGORY_IMAGE_LOOKUP[sub.id] = sub.image || cat.image;
     }
   });
 });

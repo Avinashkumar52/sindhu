@@ -330,7 +330,7 @@ export function FansCollectionPage() {
             </p>
           </div>
           <div className="collection-banner-img-wrap">
-            <img src="/images/cat-fans.jpg" alt="SINDHU Fans Collection" />
+            <img src="/images/fans/p07_1.jpg" alt="SINDHU Orient Electric Fans Collection" />
           </div>
         </div>
       </div>

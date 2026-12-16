@@ -29,6 +29,8 @@ const makeFan = ({
   createdAt = 20261216,
   application = 'Living Room / Bedroom / Modern Interiors',
   mountingType = 'Ceiling Downrod',
+  image = '/images/cat-fans.jpg',
+  images,
 }) => {
   const sweepText = sweepLabel || `${sweepMm} mm`;
   const sweepFilter =
@@ -74,8 +76,8 @@ const makeFan = ({
     bestSeller,
     rating,
     createdAt,
-    image: '/images/cat-fans.jpg',
-    images: ['/images/cat-fans.jpg', '/images/cat-fans.jpg', '/images/cat-fans.jpg'],
+    image,
+    images: images && images.length ? images : [image],
     wattage: `${wattage}W`,
     wattageOptions: ledWattage
       ? `${sweepText} • ${wattage}W + ${ledWattage}W LED`
@@ -127,6 +129,8 @@ export const ORIENT_FAN_PRODUCTS = [
     featured: true,
     bestSeller: true,
     rating: 4.9,
+    image: '/images/fans/p05_1.jpg',
+    images: ["/images/fans/p05_1.jpg","/images/fans/p04_1.jpg"],
   }),
   makeFan({
     id: 'orient-aerosilent',
@@ -157,6 +161,8 @@ export const ORIENT_FAN_PRODUCTS = [
     featured: true,
     bestSeller: true,
     rating: 4.9,
+    image: '/images/fans/p07_1.jpg',
+    images: ["/images/fans/p07_1.jpg","/images/fans/p08_1.jpg","/images/fans/p08_2.jpg","/images/fans/p08_3.jpg","/images/fans/p08_4.jpg"],
   }),
   makeFan({
     id: 'orient-aerosleek',
@@ -195,6 +201,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'An ultra-slim aerodynamic design for superior airflow with whisper-quiet performance, rust-proof blades, and a premium PU finish.',
     bestSeller: true,
     rating: 4.8,
+    image: '/images/fans/p09_1.jpg',
+    images: ["/images/fans/p09_1.jpg","/images/fans/p10_1.jpg","/images/fans/p10_2.jpg","/images/fans/p10_3.jpg","/images/fans/p10_4.jpg","/images/fans/p10_5.jpg","/images/fans/p10_6.jpg"],
   }),
   makeFan({
     id: 'orient-aeroslim',
@@ -225,6 +233,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Aeroslim BLDC combines style and smart IoT technology with adjustable telescopic mounting, 3-color LED underlights, and voice assistant compatibility.',
     featured: true,
     rating: 4.9,
+    image: '/images/fans/p11_1.jpg',
+    images: ["/images/fans/p11_1.jpg","/images/fans/p12_1.jpg","/images/fans/p12_2.jpg","/images/fans/p12_3.jpg","/images/fans/p12_4.jpg"],
   }),
   makeFan({
     id: 'orient-aerosense-ul',
@@ -255,6 +265,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Aerosense UL BLDC delivers ultimate versatility with 2-way rotation, 3-level dimmable LED underlight, and Google Assistant / Amazon Alexa support.',
     rating: 4.8,
+    image: '/images/fans/p13_1.jpg',
+    images: ["/images/fans/p13_1.jpg","/images/fans/p14_1.jpg","/images/fans/p14_2.jpg","/images/fans/p14_3.jpg"],
   }),
   makeFan({
     id: 'orient-aerosense',
@@ -284,6 +296,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Aerosense BLDC Pro brings versatility and style with 2-way rotation, sleek aerodynamic design, and smart voice/app control.',
     rating: 4.8,
+    image: '/images/fans/p15_1.jpg',
+    images: ["/images/fans/p15_1.jpg","/images/fans/p16_1.jpg","/images/fans/p16_2.jpg"],
   }),
   makeFan({
     id: 'orient-aeroquiet-neu-bldc',
@@ -321,6 +335,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Experience whisper-quiet comfort with Aeroquiet Neu BLDC Pro featuring a 1230 mm aerodynamic sweep, adjustable canopy, and 35W energy efficiency.',
     rating: 4.8,
+    image: '/images/fans/p17_1.jpg',
+    images: ["/images/fans/p17_1.jpg","/images/fans/p18_1.jpg","/images/fans/p18_2.jpg","/images/fans/p18_3.jpg","/images/fans/p18_4.jpg","/images/fans/p18_5.jpg","/images/fans/p18_6.jpg"],
   }),
   makeFan({
     id: 'orient-aeroquiet-neu-reg',
@@ -357,6 +373,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Whisper-quiet and built for energy-conscious spaces, Aeroquiet Neu Regulator combines an aerodynamic body, adjustable canopy, and low-drag motor.',
     rating: 4.7,
+    image: '/images/fans/p19_1.jpg',
+    images: ["/images/fans/p19_1.jpg","/images/fans/p20_1.jpg","/images/fans/p20_2.jpg","/images/fans/p20_3.jpg","/images/fans/p20_4.jpg","/images/fans/p20_5.jpg","/images/fans/p20_6.jpg"],
   }),
   makeFan({
     id: 'orient-aeroquiet',
@@ -385,6 +403,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Simplify cooling with Aeroquiet. Its slim design, rust-proof & bend-proof blades, and whisper-quiet performance ensure efficiency with style.',
     rating: 4.6,
+    image: '/images/fans/p21_2.jpg',
+    images: ["/images/fans/p21_2.jpg","/images/fans/p21_1.jpg"],
   }),
   makeFan({
     id: 'orient-aerostorm',
@@ -415,6 +435,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Feel the power of Aerostorm with its best-in-class air delivery, advanced winglet technology, bend-proof ABS blades, and strong 18-pole motor.',
     bestSeller: true,
     rating: 4.8,
+    image: '/images/fans/p22_1.jpg',
+    images: ["/images/fans/p22_1.jpg","/images/fans/p22_2.jpg","/images/fans/p22_3.jpg"],
   }),
 
   // =========================================================================
@@ -455,6 +477,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Ecotech Slim BLDC delivers 220 CMM airflow at just 32W with rust-proof aluminium blades, point-anywhere smart remote, and 2x inverter runtime.',
     bestSeller: true,
     rating: 4.8,
+    image: '/images/fans/p25_1.jpg',
+    images: ["/images/fans/p25_1.jpg","/images/fans/p26_1.jpg","/images/fans/p26_2.jpg","/images/fans/p26_3.jpg","/images/fans/p26_4.jpg","/images/fans/p26_5.jpg"],
   }),
   makeFan({
     id: 'orient-aeon',
@@ -491,6 +515,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Aeon BLDC Pro pairs anti-dust easy-clean blades with premium metallic finishes, boost mode cooling, and a 5-year warranty.',
     featured: true,
     rating: 4.8,
+    image: '/images/fans/p27_1.jpg',
+    images: ["/images/fans/p27_1.jpg","/images/fans/p27_2.jpg","/images/fans/p27_3.jpg","/images/fans/p27_4.jpg","/images/fans/p27_5.jpg","/images/fans/p27_6.jpg"],
   }),
   makeFan({
     id: 'orient-aeon-vc',
@@ -524,6 +550,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Aeon V.C. BLDC Pro offers smart voice control, speed indicator LEDs, anti-dust metallic blades, and all-season bi-directional rotation.',
     rating: 4.8,
+    image: '/images/fans/p28_1.jpg',
+    images: ["/images/fans/p28_1.jpg","/images/fans/p28_2.jpg","/images/fans/p28_3.jpg","/images/fans/p28_4.jpg","/images/fans/p28_5.jpg"],
   }),
   makeFan({
     id: 'orient-proton',
@@ -559,6 +587,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Proton BLDC delivers high 230 CMM airflow with a uni-colour decorative body, speed indicator LEDs, and steady 120V–280V operation.',
     rating: 4.7,
+    image: '/images/fans/p29_1.jpg',
+    images: ["/images/fans/p29_1.jpg","/images/fans/p29_2.jpg","/images/fans/p29_3.jpg","/images/fans/p29_4.jpg","/images/fans/p29_5.jpg","/images/fans/p29_6.jpg"],
   }),
   makeFan({
     id: 'orient-proton-ul',
@@ -588,6 +618,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Proton UL combines 32W BLDC efficiency and 230 CMM airflow with a 10W 3-level tunable and dimmable LED underlight.',
     rating: 4.8,
+    image: '/images/fans/p30_1.jpg',
+    images: ["/images/fans/p30_1.jpg","/images/fans/p30_2.jpg","/images/fans/p30_3.jpg"],
   }),
   makeFan({
     id: 'orient-ifloat-neu',
@@ -615,6 +647,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Ifloat Neu BLDC features a sleek, seamless rivetless floating blade design engineered for low air-cutting noise and 230 CMM delivery.',
     rating: 4.7,
+    image: '/images/fans/p31_1.jpg',
+    images: ["/images/fans/p31_1.jpg","/images/fans/p31_2.jpg","/images/fans/p31_3.jpg"],
   }),
   makeFan({
     id: 'orient-ecotech-prime-cx',
@@ -650,6 +684,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Ecotech Prime CX delivers 230 CMM airflow with LED speed indicators, rust-proof aluminium blades, and 2x inverter efficiency.',
     rating: 4.7,
+    image: '/images/fans/p32_1.jpg',
+    images: ["/images/fans/p32_1.jpg","/images/fans/p32_2.jpg","/images/fans/p32_3.jpg","/images/fans/p32_4.jpg","/images/fans/p32_5.jpg"],
   }),
   makeFan({
     id: 'orient-ecotech-volt',
@@ -678,6 +714,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Ecotech Volt is an innovative 28W BLDC ceiling fan with 3+ hours of built-in battery backup that keeps cooling even without an inverter.',
     featured: true,
     rating: 4.9,
+    image: '/images/fans/p33_1.jpg',
+    images: ["/images/fans/p33_1.jpg","/images/fans/p34_1.jpg"],
   }),
   makeFan({
     id: 'orient-ecotech-air',
@@ -705,6 +743,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Ecotech Air combines ultra-high 380 RPM speed with 30W BLDC power savings and steady 120V–280V performance.',
     rating: 4.6,
+    image: '/images/fans/p35_1.jpg',
+    images: ["/images/fans/p35_1.jpg","/images/fans/p35_2.jpg"],
   }),
   makeFan({
     id: 'orient-ecotech-neu',
@@ -741,6 +781,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Ecotech Neu offers reliable 28W BLDC cooling in 600 mm, 900 mm, and 1200 mm sweep sizes with rust-proof aluminium blades.',
     bestSeller: true,
     rating: 4.7,
+    image: '/images/fans/p36_1.jpg',
+    images: ["/images/fans/p36_1.jpg","/images/fans/p36_2.jpg","/images/fans/p36_3.jpg","/images/fans/p36_4.jpg","/images/fans/p36_5.jpg","/images/fans/p36_6.jpg"],
   }),
 
   // =========================================================================
@@ -778,6 +820,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Subaris Remote blends classic glass lamp shades and wood-finish blades with 270 CMM high air delivery and a built-in timer.',
     featured: true,
     rating: 4.9,
+    image: '/images/fans/p39_1.jpg',
+    images: ["/images/fans/p39_1.jpg","/images/fans/p40_1.jpg","/images/fans/p40_2.jpg"],
   }),
   makeFan({
     id: 'orient-subaris-solo',
@@ -806,6 +850,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Subaris Solo pairs an ornate dome glass lamp shade and electroplated finish with 270 CMM air delivery and all-season reverse rotation.',
     rating: 4.8,
+    image: '/images/fans/p41_2.jpg',
+    images: ["/images/fans/p41_2.jpg","/images/fans/p41_1.jpg"],
   }),
   makeFan({
     id: 'orient-subaris-royal',
@@ -838,6 +884,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Subaris Royal delivers stately vintage aesthetics with electroplated scrollwork, remote timer control, and 270 CMM airflow.',
     rating: 4.8,
+    image: '/images/fans/p42_1.jpg',
+    images: ["/images/fans/p42_1.jpg","/images/fans/p42_2.jpg","/images/fans/p42_3.jpg"],
   }),
   makeFan({
     id: 'orient-eleganza',
@@ -867,6 +915,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Eleganza is a luxury chandelier air circulator featuring high-quality crystals, 3-tone mood lighting, and transparent retractable blades.',
     featured: true,
     rating: 4.9,
+    image: '/images/fans/p43_2.jpg',
+    images: ["/images/fans/p43_2.jpg","/images/fans/p43_1.jpg"],
   }),
   makeFan({
     id: 'orient-woodwind',
@@ -895,6 +945,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Woodwind brings warm wooden blades, 4-lamp glass shades, and a metallic bronze finish to classic living and dining rooms.',
     rating: 4.7,
+    image: '/images/fans/p44_1.jpg',
+    images: ["/images/fans/p44_1.jpg"],
   }),
   makeFan({
     id: 'orient-artis',
@@ -923,6 +975,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Artis combines 5 sleek dark wooden blades, 2-way summer/winter rotation, Breeze mode, and an optional 3-colour LED underlight.',
     rating: 4.8,
+    image: '/images/fans/p45_1.jpg',
+    images: ["/images/fans/p45_1.jpg","/images/fans/p45_2.jpg"],
   }),
   makeFan({
     id: 'orient-stallion',
@@ -951,6 +1005,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Stallion makes a bold statement with 4 wide sculpted blades, a 16-pole 100% copper motor, and rich electroplated metallic finishes.',
     rating: 4.7,
+    image: '/images/fans/p46_3.jpg',
+    images: ["/images/fans/p46_3.jpg","/images/fans/p46_1.jpg","/images/fans/p46_2.jpg"],
   }),
   makeFan({
     id: 'orient-quasar',
@@ -980,6 +1036,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Quasar features wide high-air-delivery blades, 16-pole copper motor with PSP technology, and timeless electroplated finishes.',
     rating: 4.7,
+    image: '/images/fans/p47_1.jpg',
+    images: ["/images/fans/p47_1.jpg","/images/fans/p47_2.jpg","/images/fans/p47_3.jpg"],
   }),
 
   // =========================================================================
@@ -1011,6 +1069,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Blitz + delivers ultra-high 380 RPM cooling with metallic trims, rust-proof aluminium blades, and a 100% copper motor.',
     rating: 4.7,
+    image: '/images/fans/p50_1.jpg',
+    images: ["/images/fans/p50_1.jpg","/images/fans/p50_2.jpg","/images/fans/p50_3.jpg"],
   }),
   makeFan({
     id: 'orient-fiona',
@@ -1038,6 +1098,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Fiona pairs wide high-delivery blades with metallic accent trims and a 100% copper motor at 380 RPM.',
     rating: 4.7,
+    image: '/images/fans/p51_1.jpg',
+    images: ["/images/fans/p51_1.jpg","/images/fans/p51_2.jpg","/images/fans/p51_3.jpg","/images/fans/p51_4.jpg"],
   }),
   makeFan({
     id: 'orient-falcon-deco',
@@ -1075,6 +1137,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Falcon Deco offers high-speed decorative cooling in 7 vibrant shades and three sweep sizes (600, 900, and 1200 mm).',
     bestSeller: true,
     rating: 4.8,
+    image: '/images/fans/p52_1.jpg',
+    images: ["/images/fans/p52_1.jpg","/images/fans/p52_2.jpg","/images/fans/p52_3.jpg","/images/fans/p52_4.jpg","/images/fans/p52_5.jpg","/images/fans/p52_6.jpg","/images/fans/p52_7.jpg"],
   }),
   makeFan({
     id: 'orient-luna',
@@ -1107,6 +1171,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Where speed meets sophistication, Luna delivers high-speed cooling with a strong 14-pole motor and modern metallic colours.',
     rating: 4.7,
+    image: '/images/fans/p53_1.jpg',
+    images: ["/images/fans/p53_1.jpg","/images/fans/p53_2.jpg","/images/fans/p53_3.jpg","/images/fans/p53_4.jpg","/images/fans/p53_5.jpg"],
   }),
   makeFan({
     id: 'orient-blanco',
@@ -1141,6 +1207,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Blanco brings efficient cooling with its anti-dust design, UV metalised decorative ring, and strong 14-pole copper motor.',
     rating: 4.7,
+    image: '/images/fans/p54_5.jpg',
+    images: ["/images/fans/p54_5.jpg","/images/fans/p54_1.jpg","/images/fans/p54_2.jpg","/images/fans/p54_3.jpg","/images/fans/p54_4.jpg"],
   }),
   makeFan({
     id: 'orient-jazz',
@@ -1176,6 +1244,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Jazz stands out with its signature fluidic ring design and high air delivery across four versatile sweep sizes.',
     bestSeller: true,
     rating: 4.8,
+    image: '/images/fans/p55_1.jpg',
+    images: ["/images/fans/p55_1.jpg","/images/fans/p55_2.jpg","/images/fans/p55_3.jpg","/images/fans/p55_4.jpg","/images/fans/p55_5.jpg"],
   }),
   makeFan({
     id: 'orient-quasar-ornamental',
@@ -1209,6 +1279,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Quasar Ornamental pairs dual-tone metallic trims with wide blades and a 16-pole copper motor for high air delivery.',
     rating: 4.7,
+    image: '/images/fans/p56_1.jpg',
+    images: ["/images/fans/p56_1.jpg","/images/fans/p56_2.jpg","/images/fans/p56_3.jpg","/images/fans/p56_4.jpg"],
   }),
   makeFan({
     id: 'orient-wendy',
@@ -1243,6 +1315,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Wendy features a distinctive dual-tone blade trim design, 16-pole copper motor, and wide blades delivering up to 250 CMM.',
     rating: 4.8,
+    image: '/images/fans/p57_1.jpg',
+    images: ["/images/fans/p57_1.jpg","/images/fans/p57_2.jpg","/images/fans/p57_3.jpg","/images/fans/p57_4.jpg"],
   }),
   makeFan({
     id: 'orient-quadro-ornamental',
@@ -1275,6 +1349,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Quadro Ornamental combines 4 wide blades with dual-tone ornamental trims and a 16-pole copper motor for 240 CMM airflow.',
     rating: 4.7,
+    image: '/images/fans/p58_1.jpg',
+    images: ["/images/fans/p58_1.jpg","/images/fans/p58_2.jpg","/images/fans/p58_3.jpg","/images/fans/p58_4.jpg"],
   }),
   makeFan({
     id: 'orient-jazz-art',
@@ -1310,6 +1386,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Jazz Art elevates decorative cooling with seamless Inlay Mould Design (IMD) patterns, fluidic motor ring, and 230 CMM airflow.',
     rating: 4.8,
+    image: '/images/fans/p59_1.jpg',
+    images: ["/images/fans/p59_1.jpg","/images/fans/p59_2.jpg","/images/fans/p59_3.jpg","/images/fans/p59_4.jpg","/images/fans/p59_5.jpg","/images/fans/p59_6.jpg","/images/fans/p59_7.jpg"],
   }),
 
   // =========================================================================
@@ -1342,6 +1420,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'Falcon Speedstar is an ultra-high-speed classic ceiling fan with tangential blades, 100% copper motor, and a 5-year warranty.',
     bestSeller: true,
     rating: 4.8,
+    image: '/images/fans/p62_4.jpg',
+    images: ["/images/fans/p62_4.jpg","/images/fans/p62_1.jpg","/images/fans/p62_2.jpg","/images/fans/p62_3.jpg"],
   }),
   makeFan({
     id: 'orient-falcon-400',
@@ -1370,6 +1450,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Falcon 400 delivers dependable high-speed airflow across four sweep sizes with tangential rust-proof aluminium blades.',
     rating: 4.7,
+    image: '/images/fans/p63_1.jpg',
+    images: ["/images/fans/p63_1.jpg","/images/fans/p63_2.jpg","/images/fans/p63_3.jpg","/images/fans/p63_4.jpg","/images/fans/p63_5.jpg"],
   }),
   makeFan({
     id: 'orient-new-breeze',
@@ -1398,6 +1480,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'New Breeze is a time-tested classic built with a 16-pole 100% copper motor, PSP technology, and a 5-year warranty.',
     rating: 4.7,
+    image: '/images/fans/p64_3.jpg',
+    images: ["/images/fans/p64_3.jpg","/images/fans/p64_1.jpg","/images/fans/p64_2.jpg"],
   }),
   makeFan({
     id: 'orient-summer-breeze-pro',
@@ -1426,6 +1510,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Summer Breeze Pro features wider-tipped rust-proof aluminium blades and 100% copper winding for consistent high-speed cooling.',
     rating: 4.7,
+    image: '/images/fans/p65_1.jpg',
+    images: ["/images/fans/p65_1.jpg","/images/fans/p65_2.jpg","/images/fans/p65_3.jpg"],
   }),
   makeFan({
     id: 'orient-summer-cool',
@@ -1454,6 +1540,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Summer Cool pairs an ornamental motor housing with a 16-pole 100% copper motor engineered for consistent low-voltage operation.',
     rating: 4.7,
+    image: '/images/fans/p66_1.jpg',
+    images: ["/images/fans/p66_1.jpg","/images/fans/p66_2.jpg","/images/fans/p66_3.jpg","/images/fans/p66_4.jpg"],
   }),
   makeFan({
     id: 'orient-summer-mist',
@@ -1481,6 +1569,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Summer Mist delivers 225 CMM airflow with a 16-pole hybrid motor, ornamental bottom cover, and 3+3 years warranty.',
     rating: 4.6,
+    image: '/images/fans/p67_1.jpg',
+    images: ["/images/fans/p67_1.jpg","/images/fans/p67_2.jpg","/images/fans/p67_3.jpg","/images/fans/p67_4.jpg"],
   }),
   makeFan({
     id: 'orient-arina',
@@ -1509,6 +1599,8 @@ export const ORIENT_FAN_PRODUCTS = [
     overview:
       'Arina combines superior matte finishes with anti-dust wider-tipped blades and 370 RPM high-speed performance.',
     rating: 4.7,
+    image: '/images/fans/p68_4.jpg',
+    images: ["/images/fans/p68_4.jpg","/images/fans/p68_1.jpg","/images/fans/p68_2.jpg","/images/fans/p68_3.jpg"],
   }),
   makeFan({
     id: 'orient-new-air-plus',
@@ -1537,6 +1629,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'New Air Plus is a 600 mm 4-blade high-speed fan spinning at 850 RPM, powered by a 100% copper motor with PSP technology.',
     application: 'Kitchen / Cabin / Balcony / Compact Spaces',
     rating: 4.6,
+    image: '/images/fans/p69_1.jpg',
+    images: ["/images/fans/p69_1.jpg","/images/fans/p69_2.jpg","/images/fans/p69_3.jpg"],
   }),
   makeFan({
     id: 'orient-new-air',
@@ -1564,6 +1658,8 @@ export const ORIENT_FAN_PRODUCTS = [
       'New Air provides focused 850 RPM cooling in a compact 600 mm 3-blade form factor with a 100% copper motor.',
     application: 'Kitchen / Cabin / Balcony / Compact Spaces',
     rating: 4.5,
+    image: '/images/fans/p70_1.jpg',
+    images: ["/images/fans/p70_1.jpg","/images/fans/p70_2.jpg","/images/fans/p70_3.jpg"],
   }),
 
   // =========================================================================
@@ -1597,6 +1693,8 @@ export const ORIENT_FAN_PRODUCTS = [
     mountingType: 'Table / Pedestal / Wall Mount',
     application: 'Homes / Offices / Shops / Verandahs',
     rating: 4.6,
+    image: '/images/fans/p01_4.jpg',
+    images: ["/images/fans/p01_4.jpg"],
   }),
   makeFan({
     id: 'orient-exhaust-ventilator',
@@ -1627,6 +1725,8 @@ export const ORIENT_FAN_PRODUCTS = [
     mountingType: 'Window / Wall Cutout',
     application: 'Bathrooms / Kitchens / Utility Areas',
     rating: 4.6,
+    image: '/images/fans/p01_5.jpg',
+    images: ["/images/fans/p01_5.jpg"],
   }),
   makeFan({
     id: 'orient-industrial-air-circulator',
@@ -1657,6 +1757,8 @@ export const ORIENT_FAN_PRODUCTS = [
     mountingType: 'Wall / Pedestal Heavy-Duty Bracket',
     application: 'Factories / Warehouses / Workshops / Auditoriums',
     rating: 4.8,
+    image: '/images/fans/p01_4.jpg',
+    images: ["/images/fans/p01_4.jpg"],
   }),
 ];
 
