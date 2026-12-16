@@ -1,6 +1,7 @@
 import { ORIENT_FAN_PRODUCTS, ORIENT_FAN_FINISHES } from './orientFans';
 import { LUKER_LED_PRODUCTS } from './lukerLed';
 import { LUKER_DECO_PRODUCTS } from './lukerDeco';
+import { SCHNEIDER_SWITCHGEAR_PRODUCTS, SCHNEIDER_SWITCHES_PRODUCTS } from './schneiderData';
 
 export const CONTACT_INFO = {
   company: 'SINDHU',
@@ -74,6 +75,26 @@ const SUB_IMAGE_MAP = {
   'lan-ethernet-cables': '/images/cat-cables-2.jpg',
   'telephone-cables': '/images/cat-cables-2.jpg',
   'fibre-optic-cables': '/images/cat-cables-2.jpg',
+
+  // Switchgear & Protection (Schneider Electric Easy9)
+  'mcb': '/images/schneider_sg/p01_1.jpg',
+  'mccb': '/images/schneider_sg/p08_3.jpg',
+  'rccb': '/images/schneider_sg/p02_1.jpg',
+  'isolators': '/images/schneider_sg/p02_3.jpg',
+  'surge-protection-devices': '/images/schneider_sg/p03_1.jpg',
+  'relays': '/images/schneider_sg/p04_1.jpg',
+  'distribution-boards': '/images/schneider_sg/p06_1.jpg',
+  'changeover-switches': '/images/schneider_sg/p07_1.jpg',
+  'industrial-panels': '/images/schneider_sg/p08_3.jpg',
+
+  // Switches & Electrical Fittings (Schneider Electric)
+  'modular-switches': '/images/schneider_sw/p09_1.jpg',
+  'smart-switches': '/images/schneider_sw/p45_1.jpg',
+  'switch-plates': '/images/schneider_sw/p20_1.jpg',
+  'dimmers': '/images/schneider_sw/p46_1.jpg',
+  'sockets': '/images/schneider_sw/p06_1.jpg',
+  'power-sockets': '/images/schneider_sw/p03_1.jpg',
+  'junction-boxes': '/images/schneider_sw/p40_1.jpg',
 };
 
 const SUB_CATEGORY_IMAGE_LOOKUP = {};
@@ -326,34 +347,10 @@ export const BRANDS = [
   { id: 'luker', name: 'LUKER', code: 'LUK', accent: '#0F4C81', tagline: 'Commercial, Decorative & Architectural LED Lighting', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
 ];
 
-const CURATED_PRODUCTS = [
-  {
-    id: 'modular-switch-socket-combo',
-    name: 'Modular Switch & 6A/16A Socket Plate',
-    modelNumber: 'SIN-SW-MOD16',
-    categoryId: 'switches-fittings',
-    subcategoryId: 'modular-switches',
-    brandId: 'legrand',
-    image: '/images/modular-switch.jpg',
-    productType: 'Modular Switch',
-    wattage: '6A / 16A',
-    wattageOptions: '6A / 10A / 16A / 20A',
-    powerConsumption: 'Rated 240V AC, up to 3680W Load',
-    dimensions: '148 mm × 90 mm × 38 mm (3/4 Module)',
-    warranty: '10 Years Mechanical Warranty',
-    variants: ['Glacier White', 'Matte Anthracite', 'Champagne'],
-    standards: 'IS 3854 / IS 1293',
-    shape: 'Rectangular Plate',
-    mountingType: 'Flush Concealed Box',
-    beamAngle: 'Polycarbonate UV Stabilized',
-    application: 'Home / Office / Hospitality',
-    overview: 'Soft-touch polycarbonate modular switches and shuttered safety sockets with silver-alloy contacts.',
-    featured: true,
-  },
-];
+const CURATED_PRODUCTS = [];
 
-// Generate a complete product entry for every non-fan/non-LED/non-deco subcategory if not already curated
-const GENERATED_PRODUCTS = CATEGORIES.filter((cat) => cat.id !== 'fans' && cat.id !== 'led-lighting' && cat.id !== 'decorative-lighting' && cat.id !== 'outdoor-industrial-lighting').flatMap((cat, catIdx) =>
+// Generate a complete product entry for remaining subcategories not covered by dedicated brand catalogues
+const GENERATED_PRODUCTS = CATEGORIES.filter((cat) => !['fans', 'led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting', 'switchgear-protection', 'switches-fittings'].includes(cat.id)).flatMap((cat, catIdx) =>
   cat.subcategories
     .filter((sub) => !CURATED_PRODUCTS.some((p) => p.categoryId === cat.id && p.subcategoryId === sub.id))
     .map((sub, subIdx) => ({
@@ -632,110 +629,7 @@ const SUB_TO_LIGHTING_TYPE = {
   'track-lights': 'Spotlight',
 };
 
-const EXTRA_SWITCHGEAR_PRODUCTS = [
-  {
-    id: 'sg-db-8way-spn',
-    name: '8-Way SP&N Double Door Distribution Board',
-    modelNumber: 'SIN-SG-DB08',
-    categoryId: 'switchgear-protection',
-    subcategoryId: 'distribution-boards',
-    collectionCategory: 'Switch Gears',
-    sgProductType: 'Distribution Board (DB)',
-    wayConfig: '8',
-    poleType: 'SP&N',
-    phase: 'Single Phase',
-    ratedVoltage: '240V AC',
-    ratedCurrent: '63–100A',
-    shortCircuitCapacity: '10 kA',
-    price: 2450,
-    inStock: true,
-    rating: 4.8,
-    bestSeller: true,
-    createdAt: 20261208,
-    image: '/images/cat-switchgear.jpg',
-    images: ['/images/cat-switchgear.jpg', '/images/cat-switchgear.jpg', '/images/cat-switchgear.jpg'],
-    wattage: '63–100A',
-    wattageOptions: '8 Way • SP&N • 240V AC',
-    powerConsumption: 'Rated Current: 63–100A @ 240V AC',
-    dimensions: '280 mm × 220 mm × 95 mm',
-    warranty: '5 Years Manufacturer Warranty',
-    variants: ['8 Way SP&N', '12 Way SP&N'],
-    standards: 'IS 8623 • IP43',
-    shape: 'Flush / Surface Enclosure',
-    mountingType: 'Wall Recessed / Surface',
-    beamAngle: '10 kA Short-Circuit Withstand',
-    application: 'Residential Apartments & Villas',
-    overview: 'Powder-coated 8-way SP&N double-door distribution board with neutral & earth links and 10 kA withstand capacity.',
-  },
-  {
-    id: 'sg-manual-phase-selector-12way',
-    name: '12-Way Manual Phase Selector Distribution Board',
-    modelNumber: 'SIN-SG-MPS12',
-    categoryId: 'switchgear-protection',
-    subcategoryId: 'changeover-switches',
-    collectionCategory: 'Switch Gears',
-    sgProductType: 'Manual Phase Selector Distribution Board',
-    wayConfig: '12',
-    poleType: 'Distribution Board (DB)',
-    phase: 'Three Phase + Neutral',
-    ratedVoltage: '415V AC',
-    ratedCurrent: '100A',
-    shortCircuitCapacity: '15 kA',
-    price: 5890,
-    inStock: true,
-    rating: 4.9,
-    bestSeller: true,
-    createdAt: 20261209,
-    image: '/images/cat-switchgear.jpg',
-    images: ['/images/cat-switchgear.jpg', '/images/cat-switchgear.jpg', '/images/cat-switchgear.jpg'],
-    wattage: '100A',
-    wattageOptions: '12 Way • Phase Selector • 415V AC',
-    powerConsumption: 'Rated Current: 100A @ 415V AC',
-    dimensions: '420 mm × 340 mm × 110 mm',
-    warranty: '5 Years Manufacturer Warranty',
-    variants: ['8 Way', '12 Way', '16 Way'],
-    standards: 'IS 8623 • IEC 61439',
-    shape: 'Heavy-Duty Steel Enclosure',
-    mountingType: 'Surface / Flush Wall',
-    beamAngle: '15 kA Short-Circuit Withstand',
-    application: 'Commercial Floors & Multi-Phase Homes',
-    overview: '3-phase manual phase selector distribution board enabling balanced load switching across R-Y-B phases.',
-  },
-  {
-    id: 'sg-tpn-db-6way',
-    name: '6-Way TP&N Vertical Distribution Board',
-    modelNumber: 'SIN-SG-TPN06',
-    categoryId: 'switchgear-protection',
-    subcategoryId: 'distribution-boards',
-    collectionCategory: 'Switch Gears',
-    sgProductType: 'TP&N',
-    wayConfig: '6',
-    poleType: 'TP&N',
-    phase: 'Three Phase',
-    ratedVoltage: '415V AC',
-    ratedCurrent: '100 A',
-    shortCircuitCapacity: '25 kA',
-    price: 4650,
-    inStock: true,
-    rating: 4.7,
-    bestSeller: false,
-    createdAt: 20261205,
-    image: '/images/cat-switchgear.jpg',
-    images: ['/images/cat-switchgear.jpg', '/images/cat-switchgear.jpg', '/images/cat-switchgear.jpg'],
-    wattage: '100 A',
-    wattageOptions: '6 Way • TP&N • 415V AC',
-    powerConsumption: 'Rated Current: 100 A @ 415V AC',
-    dimensions: '380 mm × 310 mm × 105 mm',
-    warranty: '5 Years Manufacturer Warranty',
-    variants: ['4 Way TP&N', '6 Way TP&N', '8 Way TP&N'],
-    standards: 'IEC 61439-3 • IP54',
-    shape: 'TP&N Enclosure',
-    mountingType: 'DIN Rail / Wall Mounted',
-    beamAngle: '25 kA Short-Circuit Withstand',
-    application: 'Industrial Panels & Commercial Buildings',
-    overview: '6-way TP&N three-phase distribution board with 25 kA short-circuit withstand capacity and copper busbar.',
-  },
-];
+const EXTRA_SWITCHGEAR_PRODUCTS = SCHNEIDER_SWITCHGEAR_PRODUCTS;
 
 export const SWITCHGEAR_PRODUCT_TYPES = [
   'Distribution Board (DB)',
@@ -749,7 +643,7 @@ export const SWITCHGEAR_VOLTAGES = ['240V AC', '415V AC'];
 export const SWITCHGEAR_CURRENTS = ['63–100A', '100A', '100 A'];
 export const SWITCHGEAR_SHORT_CIRCUIT = ['6 kA', '10 kA', '15 kA', '25 kA'];
 
-export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
+export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
   (prod, idx) => {
     const cat = CATEGORIES.find((c) => c.id === prod.categoryId);
     const collectionCategory =
