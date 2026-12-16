@@ -24,26 +24,25 @@ import { useWishlist } from '../context/WishlistContext';
 const MEGA_MENUS = {
   fans: {
     title: 'Fans',
-    to: '/collection?category=Fans',
+    to: '/fans',
     columns: [
       {
-        heading: 'Ceiling & Smart Fans',
+        heading: 'Orient Ceiling Series',
         items: [
-          { label: 'Ceiling Fans', to: '/categories/fans/ceiling-fans' },
-          { label: 'BLDC Fans', to: '/categories/fans/bldc-fans' },
-          { label: 'Designer Fans', to: '/categories/fans/designer-fans' },
-          { label: 'Smart Fans', to: '/categories/fans/smart-fans' },
-          { label: 'Remote Control Fans', to: '/categories/fans/remote-control-fans' },
+          { label: 'Aero Series (BLDC Pro / IoT)', to: '/fans?series=Aero+Series' },
+          { label: 'Energy Efficient BLDC Fans', to: '/fans?series=Energy+Efficient+BLDC+Fans' },
+          { label: 'Vintage Fans', to: '/fans?series=Vintage+Fans' },
+          { label: 'Decorative Fans', to: '/fans?series=Decorative+Fans' },
+          { label: 'Classic Fans', to: '/fans?series=Classic+Fans' },
         ],
       },
       {
-        heading: 'Portable & Ventilation',
+        heading: 'TPW & Ventilation',
         items: [
-          { label: 'Table Fans', to: '/categories/fans/table-fans' },
-          { label: 'Pedestal Fans', to: '/categories/fans/pedestal-fans' },
-          { label: 'Wall Fans', to: '/categories/fans/wall-fans' },
-          { label: 'Exhaust Fans', to: '/categories/fans/exhaust-fans' },
-          { label: 'Industrial Fans', to: '/categories/fans/industrial-fans' },
+          { label: 'TPW Fans (Table / Pedestal / Wall)', to: '/fans?series=TPW+Fans' },
+          { label: 'Exhaust Fans', to: '/fans?series=Exhaust+Fans' },
+          { label: 'Industrial Fans', to: '/fans?series=Industrial+Fans' },
+          { label: 'All Orient Fans (50 Models)', to: '/fans' },
         ],
       },
     ],
@@ -323,12 +322,12 @@ export function Layout({ children }) {
                     Fans
                   </Link>
                   <ul className="mega-col-list">
-                    <li><Link to="/fans?segment=New+Launch" onClick={closeMega}>New Launch Fans</Link></li>
-                    <li><Link to="/fans?motor=BLDC" onClick={closeMega}>BLDC &amp; Smart Fans</Link></li>
-                    <li><Link to="/fans?type=Ceiling+Fans" onClick={closeMega}>Ceiling, Designer &amp; Sleek</Link></li>
-                    <li><Link to="/fans?type=Table+Fans" onClick={closeMega}>Table, Pedestal &amp; Wall</Link></li>
-                    <li><Link to="/fans?finishGroup=Wooden" onClick={closeMega}>Wooden &amp; Metallic Finish</Link></li>
-                    <li><Link to="/fans?feature=Remote" onClick={closeMega}>Remote, ABS &amp; 5 Blades</Link></li>
+                    <li><Link to="/fans?series=Aero+Series" onClick={closeMega}>Aero Series (BLDC Pro / IoT)</Link></li>
+                    <li><Link to="/fans?series=Energy+Efficient+BLDC+Fans" onClick={closeMega}>Energy Efficient BLDC Fans</Link></li>
+                    <li><Link to="/fans?series=Vintage+Fans" onClick={closeMega}>Vintage Fans</Link></li>
+                    <li><Link to="/fans?series=Decorative+Fans" onClick={closeMega}>Decorative Fans</Link></li>
+                    <li><Link to="/fans?series=Classic+Fans" onClick={closeMega}>Classic Fans</Link></li>
+                    <li><Link to="/fans?series=TPW+Fans" onClick={closeMega}>TPW, Exhaust &amp; Industrial</Link></li>
                   </ul>
                 </div>
 

@@ -26,6 +26,16 @@ import { useWishlist } from '../context/WishlistContext';
 import { QuickViewModal } from '../components/QuickViewModal';
 
 const FAN_FILTER_OPTIONS = {
+  series: [
+    'Aero Series',
+    'Energy Efficient BLDC Fans',
+    'Vintage Fans',
+    'Decorative Fans',
+    'Classic Fans',
+    'TPW Fans',
+    'Exhaust Fans',
+    'Industrial Fans',
+  ],
   availability: ['In Stock', 'Out of Stock'],
   sweepSize: ['1200 mm', 'Below 1200 mm', 'Above 1200 mm'],
   motorTech: ['BLDC', 'Regular'],
@@ -102,7 +112,7 @@ function FanProductCard({ product, viewMode, onQuickView }) {
 
       <div className="collection-card-body">
         <div className="collection-card-topmeta">
-          <span className="collection-cat-tag">{product.motorTech} • {product.sweepSize}</span>
+          <span className="collection-cat-tag">{product.fanSeries || product.motorTech} • {product.shape || product.sweepSize}</span>
           {product.rating && (
             <span className="rating-pill">
               <Star size={11} fill="#F59E0B" color="#F59E0B" />
@@ -115,10 +125,18 @@ function FanProductCard({ product, viewMode, onQuickView }) {
           {product.name}
         </Link>
 
+        {product.subtitle && (
+          <div style={{ fontSize: 11.5, color: '#E85A1B', fontWeight: 700, marginBottom: 4 }}>
+            {product.subtitle}
+          </div>
+        )}
+
         <div className="collection-card-specs">
-          <span>Speeds: {product.speedCount}</span>
-          <span>Control: {product.controllerType}</span>
+          {product.airDelivery && <span>Air: {product.airDelivery}</span>}
+          {product.rpm && <span>{product.rpm}</span>}
+          {product.wattage && <span>Power: {product.wattage}</span>}
           <span>Finish: {product.finish}</span>
+          {product.warranty && <span>{product.warranty}</span>}
         </div>
 
         <div className="collection-card-actions">
@@ -165,6 +183,7 @@ function FanProductCard({ product, viewMode, onQuickView }) {
 
 export function FansCollectionPage() {
   const [searchParams] = useSearchParams();
+  const urlSeries = searchParams.get('series');
   const urlMotor = searchParams.get('motor');
   const urlType = searchParams.get('type');
   const urlUse = searchParams.get('use');
@@ -177,6 +196,7 @@ export function FansCollectionPage() {
     []
   );
 
+  const [selectedSeries, setSelectedSeries] = useState(urlSeries ? [urlSeries] : []);
   const [selectedAvailability, setSelectedAvailability] = useState([]);
   const [selectedSweeps, setSelectedSweeps] = useState([]);
   const [selectedMotors, setSelectedMotors] = useState(urlMotor ? [urlMotor] : []);
@@ -187,11 +207,13 @@ export function FansCollectionPage() {
   const [selectedFinishes, setSelectedFinishes] = useState([]);
 
   useEffect(() => {
+    setSelectedSeries(urlSeries ? [urlSeries] : []);
     setSelectedMotors(urlMotor ? [urlMotor] : []);
     setSelectedControllers(urlFeature === 'Remote' || urlFeature === 'Regulator' ? [urlFeature] : []);
-  }, [urlMotor, urlFeature]);
+  }, [urlSeries, urlMotor, urlFeature]);
 
   const [openSections, setOpenSections] = useState({
+    series: true,
     availability: true,
     sweepSize: true,
     motorTech: true,
@@ -224,6 +246,7 @@ export function FansCollectionPage() {
         if (!p.fanFeatures || !p.fanFeatures.includes(urlFeature)) return false;
       }
 
+      if (selectedSeries.length && !selectedSeries.includes(p.fanSeries)) return false;
       if (selectedAvailability.length) {
         const label = p.inStock ? 'In Stock' : 'Out of Stock';
         if (!selectedAvailability.includes(label)) return false;
@@ -255,6 +278,7 @@ export function FansCollectionPage() {
     urlSegment,
     urlFinishGroup,
     urlFeature,
+    selectedSeries,
     selectedAvailability,
     selectedSweeps,
     selectedMotors,
@@ -265,6 +289,7 @@ export function FansCollectionPage() {
   ]);
 
   const activeChips = [
+    ...selectedSeries.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSeries, v) })),
     ...selectedAvailability.map((v) => ({ label: v, clear: () => toggleValue(setSelectedAvailability, v) })),
     ...selectedSweeps.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSweeps, v) })),
     ...selectedMotors.map((v) => ({ label: `${v} Motor`, clear: () => toggleValue(setSelectedMotors, v) })),
@@ -274,6 +299,7 @@ export function FansCollectionPage() {
   ];
 
   const clearAllFilters = () => {
+    setSelectedSeries([]);
     setSelectedAvailability([]);
     setSelectedSweeps([]);
     setSelectedMotors([]);
@@ -297,10 +323,10 @@ export function FansCollectionPage() {
               <ChevronRight size={14} />
               <span style={{ color: '#FFCF25', fontWeight: 700 }}>Fans Collection</span>
             </nav>
-            <h1>{urlSegment || urlType || 'Fans Collection'}</h1>
+            <h1>{urlSeries || urlSegment || urlType || 'Orient Electric Fans Collection'}</h1>
             <p>
-              High-air-delivery BLDC, Designer, Wooden, Metallic, and High-Speed fans engineered for
-              whisper-quiet comfort and energy efficiency.
+              Explore Aero Series, Energy Efficient BLDC, Vintage, Decorative, Classic, TPW, Exhaust,
+              and Industrial fans with full sweep, CMM, RPM, wattage, and warranty specifications.
             </p>
           </div>
           <div className="collection-banner-img-wrap">
@@ -388,6 +414,26 @@ export function FansCollectionPage() {
                   <X size={18} />
                 </button>
               </div>
+            </div>
+
+            {/* Fan Series */}
+            <div className="filter-group">
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('series')}>
+                <span>Fan Series</span>
+                {openSections.series ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openSections.series &&
+                FAN_FILTER_OPTIONS.series.map((val) => (
+                  <label key={val} className="filter-option">
+                    <input
+                      type="checkbox"
+                      checked={selectedSeries.includes(val)}
+                      onChange={() => toggleValue(setSelectedSeries, val)}
+                    />
+                    <span style={{ flex: 1 }}>{val}</span>
+                    <span className="filter-count">({countFor((p) => p.fanSeries === val)})</span>
+                  </label>
+                ))}
             </div>
 
             {/* Availability */}
