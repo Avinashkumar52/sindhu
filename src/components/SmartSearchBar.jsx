@@ -33,13 +33,30 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
         .map((s) => ({ ...s, categoryId: c.id, categoryName: c.name }))
     ).slice(0, 3);
 
-    const matchedProducts = PRODUCTS.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.productType.toLowerCase().includes(q) ||
-        p.wattage.toLowerCase().includes(q) ||
-        p.application.toLowerCase().includes(q)
-    ).slice(0, 4);
+    const matchedProducts = PRODUCTS.filter((p) => {
+      const searchable = [
+        p.name,
+        p.modelNumber,
+        p.productType,
+        p.lightingType,
+        p.sgProductType,
+        p.wireType,
+        p.wattage,
+        p.wattageValue,
+        p.ipRating,
+        p.cableSize,
+        p.cableLength,
+        p.finish,
+        p.sweepSize,
+        p.motorTech,
+        p.collectionCategory,
+        p.application,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return searchable.includes(q);
+    }).slice(0, 5);
 
     const matchedDownloads = DOWNLOADS.filter(
       (d) => d.title.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)
@@ -168,7 +185,7 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
                       key={d.id}
                       type="button"
                       className="smart-search-item"
-                      onClick={() => go('/downloads')}
+                      onClick={() => go(d.categoryId ? `/categories/${d.categoryId}` : '/downloads')}
                     >
                       <FileDown size={14} />
                       <span>{d.title}</span>

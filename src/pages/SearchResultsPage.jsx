@@ -27,16 +27,32 @@ export function SearchResultsPage() {
     return PRODUCTS.filter((p) => {
       const cat = CATEGORIES.find((c) => c.id === p.categoryId);
       const brand = BRANDS.find((b) => b.id === p.brandId);
-      return (
-        p.name.toLowerCase().includes(lower) ||
-        p.productType.toLowerCase().includes(lower) ||
-        p.wattage.toLowerCase().includes(lower) ||
-        p.powerConsumption.toLowerCase().includes(lower) ||
-        p.application.toLowerCase().includes(lower) ||
-        p.overview.toLowerCase().includes(lower) ||
-        (cat && cat.name.toLowerCase().includes(lower)) ||
-        (brand && brand.name.toLowerCase().includes(lower))
-      );
+      const searchable = [
+        p.name,
+        p.modelNumber,
+        p.productType,
+        p.lightingType,
+        p.sgProductType,
+        p.wireType,
+        p.wattage,
+        p.wattageValue,
+        p.ipRating,
+        p.cableSize,
+        p.cableLength,
+        p.finish,
+        p.sweepSize,
+        p.motorTech,
+        p.collectionCategory,
+        p.powerConsumption,
+        p.application,
+        p.overview,
+        cat?.name,
+        brand?.name,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return searchable.includes(lower);
     });
   }, [lower]);
 
