@@ -261,14 +261,14 @@ export function LightsCollectionPage() {
               <ChevronRight size={14} />
               <span style={{ color: '#FFCF25', fontWeight: 700 }}>Lights Collection</span>
             </nav>
-            <h1>{urlType || 'Lights Collection'}</h1>
+            <h1>{urlType || 'LUKER USA LED Lighting Collection'}</h1>
             <p>
-              Indoor, Decorative, Outdoor &amp; Solar LED lighting solutions engineered for crisp
-              illumination, IP-rated protection, and energy savings.
+              Complete range of LED Bulbs, Lumos Tubes, Iris &amp; Elegant Slim Panels, Corvus COBs,
+              Fuoco Magnetic Track, Strada Street, Alcor Flood, Avior High Bay &amp; Soltero Solar Lights.
             </p>
           </div>
           <div className="collection-banner-img-wrap">
-            <img src="/images/cat-led.jpg" alt="SINDHU Lights Collection" />
+            <img src="/images/led/p03_f1.jpg" alt="SINDHU LUKER USA LED Lights Collection" />
           </div>
         </div>
       </div>
