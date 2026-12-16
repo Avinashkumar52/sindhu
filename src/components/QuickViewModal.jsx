@@ -95,7 +95,7 @@ export function QuickViewModal({ product, onClose }) {
               {product.name}
             </h2>
             <div style={{ fontSize: 13, color: '#64748B', marginBottom: 12 }}>
-              {product.collectionCategory} • Model: {product.modelNumber}
+              {product.brandId === 'luker' ? 'LUKER • ' : ''}{product.collectionCategory} • Model: {product.modelNumber}
             </div>
 
             <p style={{ fontSize: 14, color: '#334155', lineHeight: 1.55, margin: '0 0 14px' }}>

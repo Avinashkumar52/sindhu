@@ -143,7 +143,7 @@ export function SearchResultsPage() {
                         <Link to={`/product/${product.id}`} style={{ width: '100%' }}>
                           <img src={product.image} alt={product.name} className="catalogue-card-img" />
                           <div className="catalogue-card-title">{product.name}</div>
-                          <div className="catalogue-card-meta">{product.powerConsumption}</div>
+                          <div className="catalogue-card-meta">{product.brandId === 'luker' ? 'LUKER • ' : ''}{product.powerConsumption}</div>
                         </Link>
                         <button
                           type="button"
