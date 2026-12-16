@@ -1,5 +1,6 @@
 import { ORIENT_FAN_PRODUCTS, ORIENT_FAN_FINISHES } from './orientFans';
 import { LUKER_LED_PRODUCTS } from './lukerLed';
+import { LUKER_DECO_PRODUCTS } from './lukerDeco';
 
 export const CONTACT_INFO = {
   company: 'SINDHU',
@@ -29,19 +30,19 @@ const SUB_IMAGE_MAP = {
   'rope-lights': '/images/led/p12_2.jpg',
   'profile-lights': '/images/led/p17_1.jpg',
 
-  // Decorative Lighting
-  'chandeliers': '/images/cat-decorative.jpg',
-  'pendant-lights': '/images/cat-decorative.jpg',
-  'hanging-lights': '/images/cat-decorative.jpg',
-  'crystal-lights': '/images/cat-decorative.jpg',
-  'vintage-lights': '/images/cat-decorative.jpg',
-  'festival-lights': '/images/cat-decorative.jpg',
-  'wall-lights': '/images/cat-decorative-2.jpg',
-  'ceiling-lights': '/images/cat-decorative-2.jpg',
-  'table-lamps': '/images/cat-decorative-2.jpg',
-  'floor-lamps': '/images/cat-decorative-2.jpg',
-  'mirror-lights': '/images/cat-decorative-2.jpg',
-  'picture-lights': '/images/cat-decorative-2.jpg',
+  // Decorative Lighting (LUKER PDF)
+  'chandeliers': '/images/deco/p06_1.jpg',
+  'pendant-lights': '/images/deco/p08_1.jpg',
+  'hanging-lights': '/images/deco/p07_1.jpg',
+  'crystal-lights': '/images/deco/p06_4.jpg',
+  'vintage-lights': '/images/deco/p05_4.jpg',
+  'festival-lights': '/images/deco/p07_2.jpg',
+  'wall-lights': '/images/deco/p03_2.jpg',
+  'ceiling-lights': '/images/deco/p07_1.jpg',
+  'table-lamps': '/images/deco/p03_3.jpg',
+  'floor-lamps': '/images/deco/p06_1.jpg',
+  'mirror-lights': '/images/deco/p01_1.jpg',
+  'picture-lights': '/images/deco/p02_f2.jpg',
 
   // Outdoor & Industrial Lighting (LUKER USA PDF)
   'street-lights': '/images/led/p13_1.jpg',
@@ -351,8 +352,8 @@ const CURATED_PRODUCTS = [
   },
 ];
 
-// Generate a complete product entry for every non-fan/non-LED subcategory if not already curated
-const GENERATED_PRODUCTS = CATEGORIES.filter((cat) => cat.id !== 'fans' && cat.id !== 'led-lighting' && cat.id !== 'outdoor-industrial-lighting').flatMap((cat, catIdx) =>
+// Generate a complete product entry for every non-fan/non-LED/non-deco subcategory if not already curated
+const GENERATED_PRODUCTS = CATEGORIES.filter((cat) => cat.id !== 'fans' && cat.id !== 'led-lighting' && cat.id !== 'decorative-lighting' && cat.id !== 'outdoor-industrial-lighting').flatMap((cat, catIdx) =>
   cat.subcategories
     .filter((sub) => !CURATED_PRODUCTS.some((p) => p.categoryId === cat.id && p.subcategoryId === sub.id))
     .map((sub, subIdx) => ({
@@ -748,7 +749,7 @@ export const SWITCHGEAR_VOLTAGES = ['240V AC', '415V AC'];
 export const SWITCHGEAR_CURRENTS = ['63–100A', '100A', '100 A'];
 export const SWITCHGEAR_SHORT_CIRCUIT = ['6 kA', '10 kA', '15 kA', '25 kA'];
 
-export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
+export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
   (prod, idx) => {
     const cat = CATEGORIES.find((c) => c.id === prod.categoryId);
     const collectionCategory =
