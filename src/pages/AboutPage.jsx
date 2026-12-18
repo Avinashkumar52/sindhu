@@ -40,9 +40,10 @@ export function AboutPage() {
               Our Story
             </h3>
             <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, margin: 0 }}>
-              Built on technical product knowledge and dependable sourcing, we help homeowners,
-              electricians, contractors, and facility teams find the right electrical components
-              without guesswork.
+              Founded with a strong background in electrical engineering and a passion for
+              entrepreneurship, Sindhu Electricals was established to simplify product selection and
+              provide complete solutions under one roof. Our journey is driven by technical
+              expertise, fair pricing, customer trust and long-term relationships.
             </p>
           </div>
 
@@ -51,9 +52,14 @@ export function AboutPage() {
             <h3 style={{ fontSize: 18, fontWeight: 800, color: '#0B356E', marginBottom: 8 }}>
               Vision &amp; Mission
             </h3>
+            <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, margin: '0 0 10px' }}>
+              Our Vision is to become a leading and trusted destination for electrical, plumbing
+              and smart home solutions across India.
+            </p>
             <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, margin: 0 }}>
-              To deliver safe, energy-efficient, and standards-compliant power and lighting solutions
-              backed by responsive enquiry support and transparent guidance.
+              Our Mission is to deliver quality products, innovative solutions, expert technical
+              guidance and reliable services at competitive prices, while building lasting
+              relationships with our customers and business partners.
             </p>
           </div>
 
@@ -63,8 +69,10 @@ export function AboutPage() {
               Who We Serve
             </h3>
             <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, margin: 0 }}>
-              From individual home renovations to commercial offices, retail showrooms, and
-              industrial facilities requiring bulk switchgear and cabling.
+              We serve homeowners, electricians, plumbers, farmers, builders, architects,
+              contractors, retailers, dealers and industrial customers. From individual product
+              requirements and home construction to bulk material supply and project-based
+              solutions, we support customers at every stage.
             </p>
           </div>
         </div>
