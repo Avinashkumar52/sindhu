@@ -91,25 +91,58 @@ const HERO_SLIDES = [
   },
 ];
 
+const LOOP_SLIDES = [HERO_SLIDES[HERO_SLIDES.length - 1], ...HERO_SLIDES, HERO_SLIDES[0]];
+
 export function HomePage() {
-  const [slideIdx, setSlideIdx] = useState(0);
+  const [trackIdx, setTrackIdx] = useState(1);
+  const [isTransitioning, setIsTransitioning] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(null);
+  const activeRealIdx = (trackIdx - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
 
   useEffect(() => {
     if (isPaused) return undefined;
     const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+      setIsTransitioning(true);
+      setTrackIdx((prev) => (prev >= LOOP_SLIDES.length - 1 ? 1 : prev + 1));
     }, 2600);
     return () => window.clearInterval(timer);
-  }, [isPaused, slideIdx]);
+  }, [isPaused, trackIdx]);
+
+  const snapLoopBoundary = () => {
+    if (trackIdx === 0 || trackIdx === LOOP_SLIDES.length - 1) {
+      const targetIdx = trackIdx === 0 ? HERO_SLIDES.length : 1;
+      setIsTransitioning(false);
+      setTrackIdx(targetIdx);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setIsTransitioning(true);
+        });
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (trackIdx !== 0 && trackIdx !== LOOP_SLIDES.length - 1) return undefined;
+    const fallbackTimer = window.setTimeout(snapLoopBoundary, 380);
+    return () => window.clearTimeout(fallbackTimer);
+  }, [trackIdx]);
 
   const goToPrev = () => {
-    setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+    if (trackIdx <= 0) return;
+    setIsTransitioning(true);
+    setTrackIdx((prev) => Math.max(prev - 1, 0));
   };
 
   const goToNext = () => {
-    setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    if (trackIdx >= LOOP_SLIDES.length - 1) return;
+    setIsTransitioning(true);
+    setTrackIdx((prev) => Math.min(prev + 1, LOOP_SLIDES.length - 1));
+  };
+
+  const goToRealSlide = (idx) => {
+    setIsTransitioning(true);
+    setTrackIdx(idx + 1);
   };
 
   const handleTouchStart = (e) => {
@@ -150,23 +183,29 @@ export function HomePage() {
             onTouchEnd={handleTouchEnd}
           >
             <div
-              className="hero-slides-track"
-              style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+              className={`hero-slides-track ${!isTransitioning ? 'no-transition' : ''}`}
+              style={{ transform: `translateX(-${trackIdx * 100}%)` }}
+              onTransitionEnd={(e) => {
+                if (e.target === e.currentTarget) {
+                  snapLoopBoundary();
+                }
+              }}
             >
-              {HERO_SLIDES.map((slide, idx) => {
-                const HeadingTag = idx === 0 ? 'h1' : 'h2';
+              {LOOP_SLIDES.map((slide, tIdx) => {
+                const HeadingTag = tIdx === 1 ? 'h1' : 'h2';
+                const isVisible = tIdx === trackIdx;
                 return (
                   <div
-                    key={slide.ctaLink}
+                    key={`${tIdx}-${slide.ctaLink}`}
                     className="hero-slide"
-                    aria-hidden={slideIdx !== idx}
+                    aria-hidden={!isVisible}
                   >
                     <ResilientImage
                       src={slide.image}
                       alt={slide.alt}
                       className="hero-bg-img"
                       loading="eager"
-                      fetchPriority={idx === 0 ? 'high' : undefined}
+                      fetchPriority={tIdx === 1 ? 'high' : undefined}
                       fallbackSrc="/images/hero-products.jpg"
                     />
                     <div className="hero-overlay" />
@@ -189,7 +228,7 @@ export function HomePage() {
                       <Link
                         to={slide.ctaLink}
                         className="btn-primary"
-                        tabIndex={slideIdx === idx ? 0 : -1}
+                        tabIndex={isVisible ? 0 : -1}
                       >
                         <span>{slide.ctaText}</span>
                         <ArrowRight size={17} />
@@ -224,10 +263,10 @@ export function HomePage() {
               <button
                 key={slide.ctaLink}
                 type="button"
-                className={`hero-dot ${slideIdx === idx ? 'active' : ''}`}
-                onClick={() => setSlideIdx(idx)}
+                className={`hero-dot ${activeRealIdx === idx ? 'active' : ''}`}
+                onClick={() => goToRealSlide(idx)}
                 aria-label={`Slide ${idx + 1}: ${slide.eyebrow} ${slide.title.replace(/\n/g, ' ')}`}
-                aria-pressed={slideIdx === idx}
+                aria-pressed={activeRealIdx === idx}
               />
             ))}
           </div>

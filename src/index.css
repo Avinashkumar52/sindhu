@@ -416,6 +416,10 @@ select {
   will-change: transform;
 }
 
+.hero-slides-track.no-transition {
+  transition: none !important;
+}
+
 .hero-slide {
   position: relative;
   min-width: 100%;
