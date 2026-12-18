@@ -8,7 +8,16 @@ import {
   Headset,
   ChevronRight,
 } from 'lucide-react';
-import { CATEGORIES, PRODUCTS } from '../data/catalogue';
+import { BRANDS, CATEGORIES, PRODUCTS } from '../data/catalogue';
+
+const BRAND_SCOPE_LABEL = {
+  orient: 'Fans',
+  luker: 'LED & Deco',
+  sturlite: 'LED & Outdoor',
+  schneider: 'Switchgear',
+  'lauritz-knudsen': 'Switchgear',
+  vasura: 'Wires & Cables',
+};
 
 const HERO_SLIDES = [
   {
@@ -39,9 +48,11 @@ export function HomePage() {
   const currentSlide = HERO_SLIDES[slideIdx];
 
   const featuredProducts = [
-    PRODUCTS.find((p) => p.id === 'bldc-smart-ceiling-fan'),
-    PRODUCTS.find((p) => p.id === 'round-led-panel-light'),
-    PRODUCTS.find((p) => p.id === 'modular-switch-socket-combo'),
+    PRODUCTS.find((p) => p.collectionCategory === 'Fans'),
+    PRODUCTS.find((p) => p.brandId === 'luker'),
+    PRODUCTS.find((p) => p.brandId === 'sturlite'),
+    PRODUCTS.find((p) => p.collectionCategory === 'Switch Gears'),
+    PRODUCTS.find((p) => p.brandId === 'vasura'),
   ].filter(Boolean);
 
   return (
@@ -139,7 +150,37 @@ export function HomePage() {
             <ArrowRight size={16} />
           </Link>
         </div>
+      </section>
 
+      {/* Authorised Brands Infinite Marquee Strip */}
+      <section className="brand-marquee-section" aria-label="Authorised Brands">
+        <div className="container">
+          <div className="brand-marquee-eyebrow">Authorised Brands</div>
+        </div>
+        <div className="brand-marquee-viewport">
+          <div className="brand-marquee-track">
+            {[0, 1].map((dupIdx) => (
+              <div key={dupIdx} className="brand-marquee-group" aria-hidden={dupIdx === 1}>
+                {BRANDS.map((brand) => (
+                  <Link
+                    key={`${dupIdx}-${brand.id}`}
+                    to={`/brands/${brand.id}`}
+                    className="brand-marquee-item"
+                    tabIndex={dupIdx === 1 ? -1 : undefined}
+                  >
+                    <span className="brand-marquee-wordmark">{brand.name.toUpperCase()}</span>
+                    {BRAND_SCOPE_LABEL[brand.id] && (
+                      <span className="brand-marquee-sub">{BRAND_SCOPE_LABEL[brand.id]}</span>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="container">
         {/* Featured Products */}
         <div className="home-lower-grid" style={{ gridTemplateColumns: '1fr', marginBottom: 40 }}>
           <div className="surface-panel">

@@ -2696,3 +2696,118 @@ select {
 .sg-range-input:focus {
   border-color: #dc2626;
 }
+
+/* Authorised Brands Infinite Marquee Strip */
+.brand-marquee-section {
+  width: 100%;
+  background: linear-gradient(90deg, #082958 0%, #123d79 50%, #082958 100%);
+  border-top: 2px solid rgba(255, 207, 37, 0.55);
+  border-bottom: 2px solid rgba(255, 207, 37, 0.55);
+  padding: 16px 0 22px;
+  margin: 18px 0 28px;
+  overflow: hidden;
+  position: relative;
+}
+
+.brand-marquee-eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.03em;
+  margin-bottom: 14px;
+}
+
+.brand-marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+
+.brand-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: sindhu-marquee 28s linear infinite;
+}
+
+.brand-marquee-viewport:hover .brand-marquee-track,
+.brand-marquee-viewport:focus-within .brand-marquee-track {
+  animation-play-state: paused;
+}
+
+.brand-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  padding-right: 56px;
+}
+
+.brand-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.92;
+  transition: transform 220ms ease, opacity 220ms ease, color 220ms ease;
+}
+
+.brand-marquee-item:hover {
+  opacity: 1;
+  color: #ffcf25;
+  transform: translateY(-2px);
+}
+
+.brand-marquee-wordmark {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.brand-marquee-sub {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #0b356e;
+  background: #ffcf25;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+@keyframes sindhu-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 768px) {
+  .brand-marquee-section {
+    padding: 14px 0 18px;
+  }
+  .brand-marquee-group {
+    gap: 36px;
+    padding-right: 36px;
+  }
+  .brand-marquee-wordmark {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+    gap: 20px;
+  }
+}
