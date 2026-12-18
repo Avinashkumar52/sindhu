@@ -580,83 +580,38 @@ export function Layout({ children }) {
           <div className="footer-grid">
             <div>
               <BrandLogo light />
-              <p style={{ marginTop: 14, fontSize: 13.5, lineHeight: 1.6, color: '#cbd5e1' }}>
+              <p style={{ marginTop: 14, fontSize: 13.5, lineHeight: 1.6, color: '#cbd5e1', maxWidth: 340 }}>
                 Your trusted partner for residential, commercial, and industrial electrical products,
                 lighting systems, wires, cables, and switchgear solutions.
               </p>
             </div>
 
             <div>
-              <div className="footer-heading">Quick Links</div>
-              <ul className="footer-links">
-                <li><Link to="/">Home</Link></li>
-                <li><Link to="/collection">All Collection</Link></li>
-                <li><Link to="/categories">All Categories</Link></li>
-                {compareIds.length > 0 && (
-                  <li><Link to="/compare">Product Comparison ({compareIds.length})</Link></li>
-                )}
-                <li><Link to="/about">Company</Link></li>
-                <li><Link to="/contact">Contact Us</Link></li>
+              <div className="footer-heading">Customer Policies</div>
+              <ul className="footer-policies-list">
+                {CUSTOMER_POLICIES.map((policy) => (
+                  <li key={policy.slug}>
+                    <Link to={`/policies/${policy.slug}`} className="footer-policy-link">
+                      <span>{policy.title}</span>
+                      <ChevronRight size={15} className="footer-policy-chevron" />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div>
-              <div className="footer-heading">Top Categories</div>
-              <ul className="footer-links">
-                <li><Link to="/fans">Fans</Link></li>
-                <li><Link to="/lights">Lights</Link></li>
-                <li><Link to="/collection?category=Home+Wires">Home Wires &amp; Cables</Link></li>
-                <li><Link to="/switch-gears">Switch Gears</Link></li>
-                <li><Link to="/brands">Brands</Link></li>
+              <div className="footer-heading">Business &amp; Legal</div>
+              <ul className="footer-policies-list">
+                {BUSINESS_LEGAL_POLICIES.map((policy) => (
+                  <li key={policy.slug}>
+                    <Link to={`/policies/${policy.slug}`} className="footer-policy-link">
+                      <span>{policy.title}</span>
+                      <ChevronRight size={15} className="footer-policy-chevron" />
+                    </Link>
+                  </li>
+                ))}
               </ul>
-            </div>
-
-            <div>
-              <div className="footer-heading">Get in Touch</div>
-              <ul className="footer-links">
-                <li>Phone: {CONTACT_INFO.phone1}</li>
-                <li>WhatsApp: {CONTACT_INFO.whatsapp}</li>
-                <li>Email: {CONTACT_INFO.email}</li>
-                <li>{CONTACT_INFO.hours}</li>
-              </ul>
-            </div>
-          </div>
-
-          {/* SINDHU ELECTRICALS Policies Directory */}
-          <div className="footer-policies-block">
-            <div className="footer-policies-header">
-              <div className="footer-policies-brand">SINDHU ELECTRICALS</div>
-              <div className="footer-policies-tagline">Electrical · Home Automation</div>
-            </div>
-
-            <div className="footer-policies-columns">
-              <div>
-                <div className="footer-policies-col-title">Customer Policies</div>
-                <ul className="footer-policies-list">
-                  {CUSTOMER_POLICIES.map((policy) => (
-                    <li key={policy.slug}>
-                      <Link to={`/policies/${policy.slug}`} className="footer-policy-link">
-                        <span>{policy.title}</span>
-                        <ChevronRight size={15} className="footer-policy-chevron" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <div className="footer-policies-col-title">Business &amp; Legal</div>
-                <ul className="footer-policies-list">
-                  {BUSINESS_LEGAL_POLICIES.map((policy) => (
-                    <li key={policy.slug}>
-                      <Link to={`/policies/${policy.slug}`} className="footer-policy-link">
-                        <span>{policy.title}</span>
-                        <ChevronRight size={15} className="footer-policy-chevron" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
             </div>
           </div>
 

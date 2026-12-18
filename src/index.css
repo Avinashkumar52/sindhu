@@ -1090,15 +1090,15 @@ select {
 .site-footer {
   background: var(--navy-900);
   color: #cbd5e1;
-  padding: 40px 0 24px;
+  padding: 36px 0 22px;
   margin-top: 20px;
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
-  gap: 28px;
-  padding-bottom: 28px;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 36px;
+  padding-bottom: 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -1273,7 +1273,8 @@ select {
   }
 
   .footer-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 }
 
