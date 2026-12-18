@@ -151,14 +151,6 @@ function ProductGridCard({ product, viewMode, onQuickView }) {
             <span>Quick View</span>
           </button>
 
-          <Link
-            to={`/product/${product.id}`}
-            className="btn-outline"
-            style={{ padding: '8px 10px', fontSize: 12.5 }}
-          >
-            View
-          </Link>
-
           <button
             type="button"
             className={`btn-outline ${isCompared ? 'active' : ''}`}
