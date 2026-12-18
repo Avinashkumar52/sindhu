@@ -1,6 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ShieldCheck, Zap, Building2, ArrowRight, Store, Briefcase } from 'lucide-react';
+import { ChevronRight, ShieldCheck, Zap, Building2, ArrowRight, ArrowUpRight, Store, Briefcase } from 'lucide-react';
+
+// Set your official N-SINE Industries domain URL here when live (e.g. 'https://www.nsineindustries.com')
+const NSINE_WEBSITE_URL = '';
 
 export function AboutPage({ mode = 'about' }) {
   const isCompany = mode === 'company';
@@ -137,6 +140,82 @@ export function AboutPage({ mode = 'about' }) {
                 Supporting retailers, dealers, contractors and project buyers through wholesale
                 supply, product distribution, bulk procurement and dedicated business support.
               </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Our Group of Companies */}
+        <div style={{ marginBottom: 28 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: '#0B356E', marginBottom: 14 }}>
+            Our Group of Companies
+          </h2>
+          <div
+            className="surface-panel"
+            style={{ borderTop: '3px solid #0B356E', display: 'flex', flexDirection: 'column', gap: 14 }}
+          >
+            <div>
+              <h3 style={{ fontSize: 19, fontWeight: 800, color: '#0B356E', margin: '0 0 4px' }}>
+                N-SINE Industries Pvt. Ltd.
+              </h3>
+              <div style={{ fontSize: 14, fontStyle: 'italic', fontWeight: 600, color: '#475569' }}>
+                Engineering &amp; Manufacturing Division of N-SINE Group of Industries
+              </div>
+            </div>
+
+            <p style={{ fontSize: 14.5, color: '#334155', lineHeight: 1.65, margin: 0 }}>
+              N-SINE Industries Pvt. Ltd. specializes in electrical control panels, power
+              distribution systems and customized electrical engineering solutions for industrial,
+              commercial and infrastructure applications. We are committed to engineering
+              excellence, innovation, quality, safety and reliability.
+            </p>
+
+            <div style={{ fontSize: 15, fontWeight: 800, color: '#0B356E' }}>
+              Engineering Excellence. Powering the Future.
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 16,
+                flexWrap: 'wrap',
+                padding: '16px 20px',
+                borderRadius: 12,
+                background: 'linear-gradient(90deg, #eff6ff 0%, #f8fbff 100%)',
+                border: '1px solid #dbe8f8',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 15.5, fontWeight: 800, color: '#0B356E', marginBottom: 4 }}>
+                  Explore N-SINE Industries
+                </div>
+                <div style={{ fontSize: 13.5, color: '#475569' }}>
+                  Discover our manufacturing capabilities, products and engineering solutions.
+                </div>
+              </div>
+
+              {NSINE_WEBSITE_URL ? (
+                <a
+                  href={NSINE_WEBSITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                  style={{ borderRadius: 999 }}
+                >
+                  <span>Visit Website</span>
+                  <ArrowUpRight size={16} />
+                </a>
+              ) : (
+                <Link
+                  to="/enquiry?product=N-SINE+Industries+Pvt.+Ltd.+(Engineering+%26+Manufacturing)"
+                  className="btn-primary"
+                  style={{ borderRadius: 999 }}
+                >
+                  <span>Visit Website</span>
+                  <ArrowUpRight size={16} />
+                </Link>
+              )}
             </div>
           </div>
         </div>
