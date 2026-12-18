@@ -1,5 +1,19 @@
 import React, { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, MessageCircle } from 'lucide-react';
+import { CONTACT_INFO } from '../data/catalogue';
+
+const buildWhatsappUrl = (data) => {
+  const companyWhatsapp = CONTACT_INFO.whatsapp.replace(/[^0-9]/g, '') || '917386014400';
+  const text = [
+    '*New Enquiry — SINDHU Electricals & Power Solutions*',
+    '',
+    `Full Name: ${data.fullName.trim()}`,
+    `Phone Number: ${data.phone.trim()}`,
+    `Email Address: ${data.email.trim()}`,
+    `Product / Message: ${data.message.trim()}`,
+  ].join('\n');
+  return `https://wa.me/${companyWhatsapp}?text=${encodeURIComponent(text)}`;
+};
 
 export function EnquiryForm({ initialProduct = '', submitLabel = 'Submit enquiry' }) {
   const [formData, setFormData] = useState({
@@ -10,6 +24,8 @@ export function EnquiryForm({ initialProduct = '', submitLabel = 'Submit enquiry
   });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [waUrl, setWaUrl] = useState('');
+  const [popupBlocked, setPopupBlocked] = useState(false);
 
   const validate = (data) => {
     const next = {};
@@ -51,6 +67,10 @@ export function EnquiryForm({ initialProduct = '', submitLabel = 'Submit enquiry
       return;
     }
     setErrors({});
+    const url = buildWhatsappUrl(formData);
+    setWaUrl(url);
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    setPopupBlocked(!popup || popup.closed || typeof popup.closed === 'undefined');
     setSubmitted(true);
   };
 
@@ -61,21 +81,43 @@ export function EnquiryForm({ initialProduct = '', submitLabel = 'Submit enquiry
         <h2 style={{ fontSize: 22, fontWeight: 800, color: '#0B356E', marginBottom: 8 }}>
           Enquiry Received
         </h2>
-        <p style={{ fontSize: 14.5, color: '#475569', maxWidth: 460, margin: '0 auto 20px' }}>
-          Thank you, <strong>{formData.fullName}</strong>. Our team at SINDHU Electricals &amp; Power
-          Solutions will reach out to you shortly on <strong>{formData.phone}</strong>.
+        <p style={{ fontSize: 14.5, color: '#475569', maxWidth: 460, margin: '0 auto 14px' }}>
+          Thank you, <strong>{formData.fullName}</strong>. Your enquiry message is ready on
+          WhatsApp for <strong>{CONTACT_INFO.whatsapp}</strong>, and our team will reach out to
+          you shortly on <strong>{formData.phone}</strong>.
         </p>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={() => {
-            setSubmitted(false);
-            setErrors({});
-            setFormData({ fullName: '', phone: '', email: '', message: '' });
-          }}
-        >
-          Send Another Enquiry
-        </button>
+        {popupBlocked && (
+          <p style={{ fontSize: 13, color: '#B45309', fontWeight: 600, maxWidth: 460, margin: '0 auto 16px' }}>
+            Your browser blocked the automatic popup. Tap &ldquo;Open WhatsApp Chat&rdquo; below to send your message directly.
+          </p>
+        )}
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          {waUrl && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-whatsapp"
+              style={{ width: 'auto', padding: '11px 20px' }}
+            >
+              <MessageCircle size={17} />
+              <span>Open WhatsApp Chat</span>
+            </a>
+          )}
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSubmitted(false);
+              setErrors({});
+              setWaUrl('');
+              setPopupBlocked(false);
+              setFormData({ fullName: '', phone: '', email: '', message: '' });
+            }}
+          >
+            Send Another Enquiry
+          </button>
+        </div>
       </div>
     );
   }
