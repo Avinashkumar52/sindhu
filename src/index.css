@@ -81,8 +81,7 @@ select {
   align-items: center;
   justify-content: space-between;
   padding: 12px 0;
-  border-bottom: 1px solid #eef3fa;
-  gap: 16px;
+  gap: 20px;
 }
 
 .header-contacts {
@@ -132,14 +131,15 @@ select {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .nav-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 8px 18px;
+  padding: 8px 15px;
   border-radius: var(--radius-sm);
   font-size: 14.5px;
   font-weight: 600;
@@ -148,6 +148,7 @@ select {
   cursor: pointer;
   background: transparent;
   border: none;
+  white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -1241,6 +1242,13 @@ select {
 
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
+  .nav-link {
+    padding: 8px 11px;
+    font-size: 13.5px;
+  }
+  .header-top-search {
+    flex: 0 1 280px;
+  }
   .home-categories-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -2326,11 +2334,12 @@ select {
    Upgraded Header Search, Account/Wishlist/Cart Icons & Mega Menu
    ========================================================= */
 .header-top-search {
-  flex: 0 1 440px;
+  flex: 0 1 360px;
   margin: 0;
   margin-left: auto;
   display: flex;
   justify-content: flex-end;
+  min-width: 140px;
 }
 
 .header-actions-group {

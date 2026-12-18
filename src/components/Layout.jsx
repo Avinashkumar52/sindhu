@@ -167,19 +167,12 @@ export function Layout({ children }) {
         onMouseLeave={closeMega}
       >
         <div className="container">
-          {/* Desktop Top Bar: Logo + Right Search Pill */}
+          {/* Desktop Single-Row Sticky Header: Logo + Nav Links + Search Pill */}
           <div className="header-top">
             <Link to="/" aria-label="SINDHU Home" onClick={closeMega}>
               <BrandLogo />
             </Link>
 
-            <div className="header-top-search">
-              <SmartSearchBar fullWidth />
-            </div>
-          </div>
-
-          {/* Desktop Sticky Navigation Row */}
-          <div className="header-nav-row">
             <nav className="nav-links" aria-label="Main navigation">
               <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
                 Home
@@ -227,6 +220,10 @@ export function Layout({ children }) {
                 </NavLink>
               )}
             </nav>
+
+            <div className="header-top-search">
+              <SmartSearchBar fullWidth />
+            </div>
           </div>
 
           {/* Mobile Compact Header */}
