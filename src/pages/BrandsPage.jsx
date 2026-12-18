@@ -24,17 +24,27 @@ export function BrandsPage() {
               className="catalogue-card"
               style={{ alignItems: 'flex-start', textAlign: 'left', padding: 24, minHeight: 160, justifyContent: 'space-between' }}
             >
-              <div
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontWeight: 800,
-                  fontSize: 22,
-                  color: brand.accent,
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {brand.name.toUpperCase()}
-              </div>
+              {brand.logo ? (
+                <div style={{ height: 54, display: 'flex', alignItems: 'center', marginBottom: 12 }}>
+                  <img
+                    src={brand.logo}
+                    alt={brand.name}
+                    style={{ maxHeight: 50, maxWidth: 180, width: 'auto', height: 'auto', objectFit: 'contain' }}
+                  />
+                </div>
+              ) : (
+                <div
+                  style={{
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontWeight: 800,
+                    fontSize: 22,
+                    color: brand.accent,
+                    letterSpacing: '0.04em',
+                  }}
+                >
+                  {brand.name.toUpperCase()}
+                </div>
+              )}
               <div>
                 <div className="catalogue-card-title">{brand.name}</div>
                 <div className="catalogue-card-meta">{brand.tagline}</div>

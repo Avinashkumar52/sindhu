@@ -59,15 +59,6 @@ const WHY_SHOP_ITEMS = [
   },
 ];
 
-const BRAND_SCOPE_LABEL = {
-  orient: 'Fans',
-  luker: 'LED & Deco',
-  sturlite: 'LED & Outdoor',
-  schneider: 'Switchgear',
-  'lauritz-knudsen': 'Switchgear',
-  vasura: 'Wires & Cables',
-};
-
 const HERO_SLIDES = [
   {
     eyebrow: 'Complete Range of',
@@ -215,12 +206,15 @@ export function HomePage() {
                   <Link
                     key={`${dupIdx}-${brand.id}`}
                     to={`/brands/${brand.id}`}
-                    className="brand-marquee-item"
+                    className="brand-marquee-logo-card"
+                    title={brand.name}
+                    aria-label={brand.name}
                     tabIndex={dupIdx === 1 ? -1 : undefined}
                   >
-                    <span className="brand-marquee-wordmark">{brand.name.toUpperCase()}</span>
-                    {BRAND_SCOPE_LABEL[brand.id] && (
-                      <span className="brand-marquee-sub">{BRAND_SCOPE_LABEL[brand.id]}</span>
+                    {brand.logo ? (
+                      <img src={brand.logo} alt={brand.name} className="brand-marquee-logo-img" />
+                    ) : (
+                      <span className="brand-marquee-wordmark">{brand.name.toUpperCase()}</span>
                     )}
                   </Link>
                 ))}
