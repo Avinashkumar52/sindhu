@@ -20,42 +20,42 @@ const WHY_SHOP_ITEMS = [
   {
     icon: Zap,
     title: 'Complete Electrical Solutions',
-    desc: 'From wires, cables and switchgear to lighting, fans, appliances and smart home automation, find all your electrical requirements under one roof.',
+    desc: 'Your one-stop electrical shop in Khammam for electrical wires, cables, modular switches, MCBs, RCCBs, distribution boards, LED lighting, fans, appliances and smart home automation products.',
   },
   {
     icon: ShieldCheck,
-    title: 'Trusted Brands & Quality Products',
-    desc: 'Choose from a wide range of electrical products from trusted manufacturers, with a focus on quality, reliability and long-term performance.',
+    title: 'Trusted Brands & Quality Electrical Products',
+    desc: 'Discover quality electrical materials and accessories from trusted manufacturers for residential, commercial and industrial applications.',
   },
   {
     icon: Tag,
     title: 'Competitive & Transparent Pricing',
-    desc: 'Fair and competitive pricing for individual customers, electricians, contractors, retailers and bulk purchasers.',
+    desc: 'Get competitive prices on electrical supplies, wiring materials, lighting and switchgear for homeowners, electricians, contractors, retailers and bulk buyers.',
   },
   {
     icon: Lightbulb,
-    title: 'Energy-Efficient Solutions',
-    desc: 'Explore energy-saving LED lighting, BLDC fans and smart electrical products designed to reduce energy consumption and operating costs.',
+    title: 'Energy-Efficient Electrical Solutions',
+    desc: 'Explore energy-saving LED lights, BLDC ceiling fans, smart switches and home automation solutions designed to reduce electricity consumption.',
   },
   {
     icon: Headset,
-    title: 'Expert Technical Guidance',
-    desc: 'Benefit from professional electrical engineering knowledge and personalised guidance to select products that suit your technical requirements and budget.',
+    title: 'Expert Electrical & Technical Guidance',
+    desc: 'Receive professional electrical engineering guidance for house wiring, electrical protection, cable selection, lighting requirements and smart home solutions.',
   },
   {
     icon: Building2,
-    title: 'Retail & Wholesale Supply',
-    desc: 'From individual household requirements to large-scale commercial and industrial projects, we support retail purchases, wholesale distribution and bulk orders.',
+    title: 'Retail & Wholesale Electrical Supply',
+    desc: 'We cater to homeowners, electricians, builders, electrical contractors, retailers and industrial customers with retail electrical sales, wholesale distribution and bulk material supply.',
   },
   {
     icon: Wrench,
     title: 'Dedicated After-Sales Support',
-    desc: 'Get assistance with product-related enquiries, installation support, troubleshooting and manufacturer warranty coordination.',
+    desc: 'Get reliable electrical product support, installation assistance, troubleshooting and manufacturer warranty coordination in Khammam.',
   },
   {
     icon: Handshake,
     title: 'Customer-First Approach',
-    desc: 'We believe in building lasting relationships through honest recommendations, dependable service and transparent communication.',
+    desc: 'Your dependable electrical supply partner in Khammam, committed to honest technical recommendations, transparent pricing and long-term customer relationships.',
   },
 ];
 
