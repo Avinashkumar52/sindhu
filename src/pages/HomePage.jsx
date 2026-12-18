@@ -7,8 +7,46 @@ import {
   Box,
   Headset,
   ChevronRight,
+  Home as HomeIcon,
+  ShieldCheck,
+  Tag,
+  Zap,
+  Building2,
 } from 'lucide-react';
 import { BRANDS, CATEGORIES, PRODUCTS } from '../data/catalogue';
+
+const WHY_SHOP_ITEMS = [
+  {
+    icon: HomeIcon,
+    title: 'All-in-One Electrical Solutions',
+    desc: 'Everything from lighting and fans to wiring, switches and smart home automation.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Trusted Brands & Quality',
+    desc: 'Reliable electrical products from leading brands for your everyday needs.',
+  },
+  {
+    icon: Tag,
+    title: 'Competitive Pricing',
+    desc: 'Quality electrical products for every budget.',
+  },
+  {
+    icon: Zap,
+    title: 'Energy-Efficient Products',
+    desc: 'Smarter solutions for lower energy consumption.',
+  },
+  {
+    icon: Headset,
+    title: 'Expert Assistance',
+    desc: 'Personalized guidance to choose the right products for your requirements.',
+  },
+  {
+    icon: Building2,
+    title: 'Home & Commercial Solutions',
+    desc: 'Electrical solutions for homes, offices, businesses and construction projects.',
+  },
+];
 
 const BRAND_SCOPE_LABEL = {
   orient: 'Fans',
@@ -51,7 +89,8 @@ export function HomePage() {
     PRODUCTS.find((p) => p.collectionCategory === 'Fans'),
     PRODUCTS.find((p) => p.brandId === 'luker'),
     PRODUCTS.find((p) => p.brandId === 'sturlite'),
-    PRODUCTS.find((p) => p.collectionCategory === 'Switch Gears'),
+    PRODUCTS.find((p) => p.brandId === 'schneider'),
+    PRODUCTS.find((p) => p.brandId === 'lauritz-knudsen'),
     PRODUCTS.find((p) => p.brandId === 'vasura'),
   ].filter(Boolean);
 
@@ -181,12 +220,38 @@ export function HomePage() {
       </section>
 
       <section className="container">
+        {/* Why Shop With Sindhu Electricals? */}
+        <div className="section-divider-heading">
+          <span className="line" />
+          <h2>Why Shop With Sindhu Electricals?</h2>
+          <span className="line" />
+        </div>
+
+        <div className="surface-panel why-shop-panel">
+          <div className="why-shop-grid">
+            {WHY_SHOP_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="why-shop-item">
+                  <div className="why-shop-icon-box">
+                    <Icon size={21} strokeWidth={2} />
+                  </div>
+                  <div className="why-shop-body">
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Featured Products */}
         <div className="home-lower-grid" style={{ gridTemplateColumns: '1fr', marginBottom: 40 }}>
           <div className="surface-panel">
             <div className="panel-header">
               <h3>Featured Products</h3>
-              <Link to="/categories/led-lighting/led-panel-lights" className="panel-link">
+              <Link to="/collection" className="panel-link">
                 <span>View all</span>
                 <ChevronRight size={16} />
               </Link>
