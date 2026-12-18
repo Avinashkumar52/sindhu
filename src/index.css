@@ -2218,12 +2218,14 @@ select {
 }
 
 .enquiry-drawer-footer {
-  padding: 16px 22px 22px;
+  padding: 14px 20px 18px;
   border-top: 1px solid #e6eef8;
   background: #f8fbff;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  max-height: 66vh;
+  overflow-y: auto;
 }
 
 .btn-whatsapp {
@@ -4145,3 +4147,125 @@ select {
     font-size: 21px;
   }
 }
+
+/* Quotation Terms & Conditions Consent Box */
+.terms-consent-box {
+  background: #ffffff;
+  border: 1.5px solid #cbdcf3;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.terms-consent-box.is-compact {
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.terms-consent-box.is-accepted {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.terms-consent-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy-800);
+  line-height: 1.4;
+}
+
+.terms-consent-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.terms-read-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: var(--navy-800);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.terms-read-toggle:hover {
+  background: #dbeafe;
+}
+
+.terms-full-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy-700);
+  text-decoration: underline;
+}
+
+.terms-preview-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 145px;
+  overflow-y: auto;
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.terms-preview-heading {
+  font-weight: 800;
+  color: var(--navy-800);
+  margin-bottom: 4px;
+}
+
+.terms-preview-panel ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.terms-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.terms-checkbox-label input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  accent-color: var(--navy-800);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.terms-required-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #b45309;
+}
+

@@ -14,6 +14,7 @@ import {
 import { PRODUCTS } from '../data/catalogue';
 import { useRfq } from '../context/RfqContext';
 import { downloadEnquiryListPdf, sendEnquiryPdfViaWhatsApp } from '../utils/downloadHelper';
+import { TermsConsentBox } from '../components/TermsConsentBox';
 
 export function RfqPage() {
   const {
@@ -39,6 +40,7 @@ export function RfqPage() {
     notes: '',
   });
   const [submittedQuote, setSubmittedQuote] = useState(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [waStatus, setWaStatus] = useState(null);
 
   const handleAddProduct = (e) => {
@@ -51,7 +53,7 @@ export function RfqPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (rfqItems.length === 0) return;
+    if (rfqItems.length === 0 || !termsAccepted) return;
     const refId = `RFQ-${Math.floor(100000 + Math.random() * 900000)}`;
     setSubmittedQuote({
       refId,
@@ -493,6 +495,13 @@ export function RfqPage() {
               />
             </div>
 
+            <div style={{ marginBottom: 14 }}>
+              <TermsConsentBox
+                checked={termsAccepted}
+                onChange={setTermsAccepted}
+              />
+            </div>
+
             <button
               type="button"
               className="btn-primary"
@@ -513,11 +522,11 @@ export function RfqPage() {
             <button
               type="submit"
               className="btn-danger"
-              disabled={rfqItems.length === 0}
+              disabled={rfqItems.length === 0 || !termsAccepted}
               style={{
                 width: '100%',
-                opacity: rfqItems.length === 0 ? 0.55 : 1,
-                cursor: rfqItems.length === 0 ? 'not-allowed' : 'pointer',
+                opacity: rfqItems.length === 0 || !termsAccepted ? 0.5 : 1,
+                cursor: rfqItems.length === 0 || !termsAccepted ? 'not-allowed' : 'pointer',
               }}
             >
               <Send size={16} />

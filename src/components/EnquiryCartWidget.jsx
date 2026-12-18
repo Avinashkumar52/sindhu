@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useRfq } from '../context/RfqContext';
 import { downloadEnquiryListPdf, sendEnquiryPdfViaWhatsApp } from '../utils/downloadHelper';
+import { TermsConsentBox } from './TermsConsentBox';
 
 export function EnquiryCartWidget() {
   const {
@@ -30,6 +31,7 @@ export function EnquiryCartWidget() {
   const [isClicking, setIsClicking] = useState(false);
   const [rippleKey, setRippleKey] = useState(0);
   const [isBouncing, setIsBouncing] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [waNotice, setWaNotice] = useState('');
   const navigate = useNavigate();
 
@@ -59,6 +61,7 @@ export function EnquiryCartWidget() {
   };
 
   const handleWhatsAppWithPdf = () => {
+    if (!termsAccepted) return;
     const res = sendEnquiryPdfViaWhatsApp(rfqItems);
     if (res.mode === 'popup_blocked') {
       setWaNotice(
@@ -216,6 +219,13 @@ export function EnquiryCartWidget() {
 
             {rfqItems.length > 0 && (
               <div className="enquiry-drawer-footer">
+                <TermsConsentBox
+                  checked={termsAccepted}
+                  onChange={setTermsAccepted}
+                  onNavigateFull={closeDrawer}
+                  compact
+                />
+
                 <button
                   type="button"
                   className="btn-primary"
@@ -229,8 +239,15 @@ export function EnquiryCartWidget() {
                 <button
                   type="button"
                   className="btn-outline"
-                  style={{ width: '100%', justifyContent: 'center' }}
+                  disabled={!termsAccepted}
+                  style={{
+                    width: '100%',
+                    justifyContent: 'center',
+                    opacity: termsAccepted ? 1 : 0.5,
+                    cursor: termsAccepted ? 'pointer' : 'not-allowed',
+                  }}
                   onClick={() => {
+                    if (!termsAccepted) return;
                     closeDrawer();
                     navigate('/rfq');
                   }}
@@ -241,9 +258,14 @@ export function EnquiryCartWidget() {
 
                 <button
                   type="button"
+                  disabled={!termsAccepted}
                   onClick={handleWhatsAppWithPdf}
                   className="btn-whatsapp"
-                  style={{ border: 'none', cursor: 'pointer' }}
+                  style={{
+                    border: 'none',
+                    opacity: termsAccepted ? 1 : 0.5,
+                    cursor: termsAccepted ? 'pointer' : 'not-allowed',
+                  }}
                 >
                   <MessageCircle size={16} />
                   <span>Send PDF on WhatsApp</span>
