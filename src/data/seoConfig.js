@@ -102,6 +102,15 @@ export function resolveSeoForPath(pathname, search = '') {
   if (clean === '/switch-gears' || queryCategory === 'switch gears') return CATEGORY_SEO['switchgear-protection'];
   if (queryCategory === 'home wires') return CATEGORY_SEO.wires;
   if (queryCategory === 'water heater') return CATEGORY_SEO['home-appliances'];
+  if (clean.startsWith('/policies')) {
+    return {
+      ...DEFAULT_SEO,
+      title: 'Customer Policies & Business Terms | Sindhu Electricals',
+      description:
+        'Delivery Policy, Return & Replacement, Warranty, Cancellation, Installation & Service, Terms & Conditions, Privacy, Quotation, Bulk Order, Payment & Credit Policies for Sindhu Electricals.',
+      url: clean,
+    };
+  }
 
   return { ...DEFAULT_SEO, url: clean };
 }

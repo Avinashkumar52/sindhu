@@ -6,6 +6,7 @@ import {
   Mail,
   Search,
   ChevronDown,
+  ChevronRight,
   Menu,
   X,
   User,
@@ -17,6 +18,7 @@ import { BrandLogo } from './Logo';
 import { SmartSearchBar } from './SmartSearchBar';
 import { EnquiryCartWidget } from './EnquiryCartWidget';
 import { CATEGORIES, CONTACT_INFO } from '../data/catalogue';
+import { CUSTOMER_POLICIES, BUSINESS_LEGAL_POLICIES } from '../data/policiesData';
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -617,6 +619,44 @@ export function Layout({ children }) {
                 <li>Email: {CONTACT_INFO.email}</li>
                 <li>{CONTACT_INFO.hours}</li>
               </ul>
+            </div>
+          </div>
+
+          {/* SINDHU ELECTRICALS Policies Directory */}
+          <div className="footer-policies-block">
+            <div className="footer-policies-header">
+              <div className="footer-policies-brand">SINDHU ELECTRICALS</div>
+              <div className="footer-policies-tagline">Electrical · Home Automation</div>
+            </div>
+
+            <div className="footer-policies-columns">
+              <div>
+                <div className="footer-policies-col-title">Customer Policies</div>
+                <ul className="footer-policies-list">
+                  {CUSTOMER_POLICIES.map((policy) => (
+                    <li key={policy.slug}>
+                      <Link to={`/policies/${policy.slug}`} className="footer-policy-link">
+                        <span>{policy.title}</span>
+                        <ChevronRight size={15} className="footer-policy-chevron" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <div className="footer-policies-col-title">Business &amp; Legal</div>
+                <ul className="footer-policies-list">
+                  {BUSINESS_LEGAL_POLICIES.map((policy) => (
+                    <li key={policy.slug}>
+                      <Link to={`/policies/${policy.slug}`} className="footer-policy-link">
+                        <span>{policy.title}</span>
+                        <ChevronRight size={15} className="footer-policy-chevron" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
 

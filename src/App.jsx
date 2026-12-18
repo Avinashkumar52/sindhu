@@ -24,6 +24,7 @@ const RfqPage = lazy(() => import('./pages/RfqPage').then((m) => ({ default: m.R
 const FansCollectionPage = lazy(() => import('./pages/FansCollectionPage').then((m) => ({ default: m.FansCollectionPage })));
 const LightsCollectionPage = lazy(() => import('./pages/LightsCollectionPage').then((m) => ({ default: m.LightsCollectionPage })));
 const SwitchGearsCollectionPage = lazy(() => import('./pages/SwitchGearsCollectionPage').then((m) => ({ default: m.SwitchGearsCollectionPage })));
+const PolicyPage = lazy(() => import('./pages/PolicyPage').then((m) => ({ default: m.PolicyPage })));
 
 function ScrollToTop() {
   const { pathname, search } = useLocation();
@@ -114,6 +115,8 @@ export default function App() {
                           <Route path="/contact" element={<ContactPage />} />
                           <Route path="/enquiry" element={<EnquiryPage />} />
                           <Route path="/search" element={<SearchResultsPage />} />
+                          <Route path="/policies" element={<PolicyPage />} />
+                          <Route path="/policies/:slug" element={<PolicyPage />} />
                           <Route path="*" element={<HomePage />} />
                         </Routes>
                       </Suspense>
