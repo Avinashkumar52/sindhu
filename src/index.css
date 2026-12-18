@@ -84,6 +84,24 @@ select {
   gap: 20px;
 }
 
+.brand-logo-img {
+  height: 58px;
+  width: auto;
+  max-width: 285px;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-logo-wrap.is-light .brand-logo-img {
+  height: 50px;
+  max-width: 250px;
+}
+
+.brand-logo-wrap.is-compact .brand-logo-img {
+  height: 40px;
+  max-width: 185px;
+}
+
 .header-contacts {
   display: flex;
   align-items: center;
@@ -1242,6 +1260,10 @@ select {
 
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
+  .brand-logo-img {
+    height: 48px;
+    max-width: 230px;
+  }
   .nav-link {
     padding: 8px 11px;
     font-size: 13.5px;
