@@ -7,44 +7,55 @@ import {
   Box,
   Headset,
   ChevronRight,
-  Home as HomeIcon,
   ShieldCheck,
   Tag,
   Zap,
   Building2,
+  Lightbulb,
+  Wrench,
 } from 'lucide-react';
 import { BRANDS, CATEGORIES, PRODUCTS } from '../data/catalogue';
 
 const WHY_SHOP_ITEMS = [
   {
-    icon: HomeIcon,
-    title: 'All-in-One Electrical Solutions',
-    desc: 'Everything from lighting and fans to wiring, switches and smart home automation.',
+    icon: Zap,
+    title: 'Complete Electrical Solutions',
+    desc: 'From wires, cables and switchgear to lighting, fans, appliances and smart home automation, find all your electrical requirements under one roof.',
   },
   {
     icon: ShieldCheck,
-    title: 'Trusted Brands & Quality',
-    desc: 'Reliable electrical products from leading brands for your everyday needs.',
+    title: 'Trusted Brands & Quality Products',
+    desc: 'Choose from a wide range of electrical products from trusted manufacturers, with a focus on quality, reliability and long-term performance.',
   },
   {
     icon: Tag,
-    title: 'Competitive Pricing',
-    desc: 'Quality electrical products for every budget.',
+    title: 'Competitive & Transparent Pricing',
+    desc: 'Fair and competitive pricing for individual customers, electricians, contractors, retailers and bulk purchasers.',
   },
   {
-    icon: Zap,
-    title: 'Energy-Efficient Products',
-    desc: 'Smarter solutions for lower energy consumption.',
+    icon: Lightbulb,
+    title: 'Energy-Efficient Solutions',
+    desc: 'Explore energy-saving LED lighting, BLDC fans and smart electrical products designed to reduce energy consumption and operating costs.',
   },
   {
     icon: Headset,
-    title: 'Expert Assistance',
-    desc: 'Personalized guidance to choose the right products for your requirements.',
+    title: 'Expert Technical Guidance',
+    desc: 'Benefit from professional electrical engineering knowledge and personalised guidance to select products that suit your technical requirements and budget.',
   },
   {
     icon: Building2,
-    title: 'Home & Commercial Solutions',
-    desc: 'Electrical solutions for homes, offices, businesses and construction projects.',
+    title: 'Retail & Wholesale Supply',
+    desc: 'From individual household requirements to large-scale commercial and industrial projects, we support retail purchases, wholesale distribution and bulk orders.',
+  },
+  {
+    icon: Wrench,
+    title: 'Dedicated After-Sales Support',
+    desc: 'Get assistance with product-related enquiries, installation support, troubleshooting and manufacturer warranty coordination.',
+  },
+  {
+    icon: Handshake,
+    title: 'Customer-First Approach',
+    desc: 'We believe in building lasting relationships through honest recommendations, dependable service and transparent communication.',
   },
 ];
 
