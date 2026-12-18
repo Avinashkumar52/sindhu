@@ -5,6 +5,7 @@ import { SCHNEIDER_SWITCHGEAR_PRODUCTS, SCHNEIDER_SWITCHES_PRODUCTS } from './sc
 import { LAURITZ_KNUDSEN_PRODUCTS } from './lauritzKnudsen';
 import { VASURA_WIRES_PRODUCTS } from './vasuraWires';
 import { STURLITE_OUTDOOR_PRODUCTS, STURLITE_LED_PRODUCTS } from './sturliteLights';
+import { STURLITE_DECORATIVE_PRODUCTS } from './sturliteDecorative';
 
 export const CONTACT_INFO = {
   company: 'SINDHU',
@@ -348,7 +349,7 @@ export const BRANDS = [
   { id: 'schneider', name: 'Schneider Electric', code: 'SCH', accent: '#16A34A', tagline: 'Industrial Switchgear, MCBs & Modular Ranges', description: 'Precision energy management and circuit protection.', categories: ['switchgear-protection', 'switches-fittings'] },
   { id: 'lauritz-knudsen', name: 'Lauritz Knudsen', code: 'LK', accent: '#00569C', tagline: 'Tripper MCBs, Tripbox NXT DBs, DY MCCBs & Modular Ranges', description: 'Lauritz Knudsen Electrical & Automation (formerly L&T Switchgear) circuit protection, distribution boards, and wiring accessories.', categories: ['switchgear-protection', 'switches-fittings'] },
   { id: 'luker', name: 'LUKER', code: 'LUK', accent: '#0F4C81', tagline: 'Commercial, Decorative & Architectural LED Lighting', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
-  { id: 'sturlite', name: 'Sturlite', code: 'STU', accent: '#1E293B', tagline: 'LED Lighting, Architectural Downlights, Flood, Street & Solar Lights', description: 'August 2026 Sturlite range of LED Bulbs, Battens, Slim/Surface/Junction/COB Downlights, Wall & Gate Lights, Solar Lights, Floodlights, Street Lights, High Bay & Well Glass.', categories: ['led-lighting', 'outdoor-industrial-lighting'] },
+  { id: 'sturlite', name: 'Sturlite', code: 'STU', accent: '#1E293B', tagline: 'LED, Decorative, Architectural, Flood, Street & Solar Lighting', description: 'August 2026 Sturlite range of LED Bulbs, Battens, Decorative COB & Track Lights, Profile/Rope/Strip Lights, Magnetic Track, Wall & Gate Lights, Solar Lights, Floodlights, Street Lights & High Bay.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
   { id: 'vasura', name: 'Vasura', code: 'VAS', accent: '#005A8D', tagline: 'FR Single-Core Wires, Submersible Flat, Multicore Flexible & WPTC Cables', description: 'IS-694:1990 bright annealed electrolytic bare copper FR wires, submersible flat cables, multicore flexible cables, and WPTC service cables.', categories: ['wires', 'cables'] },
 ];
 
@@ -620,7 +621,7 @@ export const SWITCHGEAR_VOLTAGES = ['240V AC', '415V AC'];
 export const SWITCHGEAR_CURRENTS = ['63–100A', '100A', '100 A'];
 export const SWITCHGEAR_SHORT_CIRCUIT = ['6 kA', '10 kA', '15 kA', '25 kA'];
 
-export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...STURLITE_OUTDOOR_PRODUCTS, ...STURLITE_LED_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS].map(
+export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...STURLITE_OUTDOOR_PRODUCTS, ...STURLITE_LED_PRODUCTS, ...STURLITE_DECORATIVE_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS].map(
   (prod, idx) => {
     const cat = CATEGORIES.find((c) => c.id === prod.categoryId);
     const collectionCategory =
