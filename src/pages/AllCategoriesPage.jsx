@@ -17,7 +17,7 @@ export function AllCategoriesPage() {
           <div>
             <h1 className="page-title">All categories</h1>
             <p className="page-subtitle" style={{ marginBottom: 0 }}>
-              Browse all 9 categories or view all {PRODUCTS.length} products in one place
+              Browse all {CATEGORIES.length} categories or view all {PRODUCTS.length} products in one place
             </p>
           </div>
           <Link to="/collection" className="btn-primary">

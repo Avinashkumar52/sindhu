@@ -199,43 +199,30 @@ const RAW_CATEGORIES = [
     ],
   },
   {
-    id: 'wires',
-    name: 'Wires',
-    shortName: 'Wires',
+    id: 'wires-cables',
+    name: 'Wires & Cables',
+    shortName: 'Wires & Cables',
     image: '/images/cat-wires.jpg',
-    description: 'FR, FRLS, HFFR, and copper house wires engineered for maximum safety and conductivity.',
-    specsCollect: 'Conductor, cross-section, insulation, voltage, coil length, standards',
+    description: 'FR, FRLS, HFFR copper house wires, submersible flat cables, multicore flexible cables, WPTC, LT/HT armoured power and control cables.',
+    specsCollect: 'Conductor, core count, cross-section, insulation, armour, voltage grade, coil length, standards',
     subcategories: [
-      { id: 'house-wires', name: 'House Wires', desc: 'Building wiring', image: '/images/cat-wires.jpg' },
+      { id: 'fr-wires', name: 'FR Single-Core Wires', desc: '1100V bright annealed copper IS-694', image: '/images/vasura/fr-red.jpg' },
+      { id: 'house-wires', name: 'House Wires', desc: 'Building wiring', image: '/images/vasura/fr-blue.jpg' },
+      { id: 'single-core-wires', name: 'Single-Core Wires', desc: 'Single conductor wiring', image: '/images/vasura/fr-yellow.jpg' },
+      { id: 'multi-core-wires', name: 'Multicore Flexible Cables', desc: '2C / 3C / 4C flexible round cables', image: '/images/vasura/multicore-flexible.jpg' },
+      { id: 'submersible-cables', name: 'Submersible Flat Cables', desc: '3-core borewell & pump flat cables', image: '/images/vasura/submersible-flat.jpg' },
+      { id: 'power-cables', name: 'WPTC & Power Cables', desc: 'Weatherproof service & power transmission', image: '/images/vasura/wptc-cable.jpg' },
       { id: 'copper-wires', name: 'Copper Wires', desc: 'Copper conductor wiring', image: '/images/cat-wires.jpg' },
       { id: 'aluminium-wires', name: 'Aluminium Wires', desc: 'Aluminium conductor wiring', image: '/images/cat-wires.jpg' },
       { id: 'flexible-wires', name: 'Flexible Wires', desc: 'Stranded flexible connections', image: '/images/cat-wires.jpg' },
-      { id: 'single-core-wires', name: 'Single-Core Wires', desc: 'Single conductor wiring', image: '/images/cat-wires.jpg' },
-      { id: 'multi-core-wires', name: 'Multi-Core Wires', desc: 'Multiple conductor connections', image: '/images/cat-wires.jpg' },
-      { id: 'fr-wires', name: 'FR Wires', desc: 'Flame-retardant insulation', image: '/images/cat-wires.jpg' },
       { id: 'frls-wires', name: 'FRLS Wires', desc: 'Flame-retardant low-smoke insulation', image: '/images/cat-wires.jpg' },
       { id: 'hffr-wires', name: 'HFFR Wires', desc: 'Halogen-free flame-retardant insulation', image: '/images/cat-wires.jpg' },
       { id: 'earthing-wires', name: 'Earthing Wires', desc: 'Protective grounding connections', image: '/images/cat-wires.jpg' },
-      { id: 'winding-wires', name: 'Winding Wires', desc: 'Motor and transformer windings', image: '/images/cat-wires.jpg' },
-      { id: 'heat-resistant-wires', name: 'Heat-Resistant Wires', desc: 'Elevated-temperature applications', image: '/images/cat-wires.jpg' },
-    ],
-  },
-  {
-    id: 'cables',
-    name: 'Cables',
-    shortName: 'Cables',
-    image: '/images/cat-cables.jpg',
-    description: 'Heavy-duty LT/HT armoured power cables, control cables, solar, LAN, and fire survival cables.',
-    specsCollect: 'Core count, size, conductor, insulation, armour, voltage grade, length',
-    subcategories: [
-      { id: 'power-cables', name: 'Power Cables', desc: 'Electrical power transmission', image: '/images/cat-cables.jpg' },
       { id: 'control-cables', name: 'Control Cables', desc: 'Equipment control signals', image: '/images/cat-cables.jpg' },
       { id: 'armoured-power-cables', name: 'Armoured Cables', desc: 'Mechanical protection layer', image: '/images/cat-cables.jpg' },
-      { id: 'unarmoured-cables', name: 'Unarmoured Cables', desc: 'Installations without armour', image: '/images/cat-cables.jpg' },
       { id: 'lt-cables', name: 'LT Cables', desc: 'Low-voltage distribution', image: '/images/cat-cables.jpg' },
       { id: 'ht-cables', name: 'HT Cables', desc: 'High-voltage distribution', image: '/images/cat-cables.jpg' },
       { id: 'xlpe-cables', name: 'XLPE Cables', desc: 'Cross-linked polyethylene insulation', image: '/images/cat-cables.jpg' },
-      { id: 'submersible-cables', name: 'Submersible Cables', desc: 'Submersible pump connections', image: '/images/cat-cables.jpg' },
       { id: 'solar-cables', name: 'Solar Cables', desc: 'Photovoltaic DC connections', image: '/images/cat-cables.jpg' },
       { id: 'lan-cables', name: 'LAN Cables', desc: 'Network data connections', image: '/images/cat-cables.jpg' },
       { id: 'coaxial-cables', name: 'Coaxial Cables', desc: 'Shielded RF signal transmission', image: '/images/cat-cables.jpg' },
@@ -344,13 +331,29 @@ export const CATEGORIES = RAW_CATEGORIES.map((cat) => ({
   })),
 }));
 
+export function findCategoryById(id) {
+  if (!id) return null;
+  if (id === 'wires' || id === 'cables' || id === 'wires-cables') {
+    return CATEGORIES.find((c) => c.id === 'wires-cables') || null;
+  }
+  return CATEGORIES.find((c) => c.id === id) || null;
+}
+
+export function productMatchesCategory(prod, catId) {
+  if (!prod || !catId) return false;
+  if (catId === 'wires-cables') {
+    return prod.categoryId === 'wires' || prod.categoryId === 'cables' || prod.categoryId === 'wires-cables';
+  }
+  return prod.categoryId === catId;
+}
+
 export const BRANDS = [
   { id: 'orient', name: 'Orient Electric', code: 'ORI', logo: '/images/brands/orient.png', accent: '#E85A1B', tagline: 'Aero Series, BLDC Pro, Vintage, Decorative & Classic Fans', description: 'Aerodynamic BLDC, IoT voice-enabled, vintage, decorative, classic, TPW, exhaust, and industrial fans.', categories: ['fans'] },
   { id: 'schneider', name: 'Schneider Electric', code: 'SCH', logo: '/images/brands/schneider.png', accent: '#16A34A', tagline: 'Industrial Switchgear, MCBs & Modular Ranges', description: 'Precision energy management and circuit protection.', categories: ['switchgear-protection', 'switches-fittings'] },
   { id: 'lauritz-knudsen', name: 'Lauritz Knudsen', code: 'LK', logo: '/images/brands/lauritz-knudsen.png', accent: '#00569C', tagline: 'Tripper MCBs, Tripbox NXT DBs, DY MCCBs & Modular Ranges', description: 'Lauritz Knudsen Electrical & Automation (formerly L&T Switchgear) circuit protection, distribution boards, and wiring accessories.', categories: ['switchgear-protection', 'switches-fittings'] },
   { id: 'luker', name: 'LUKER', code: 'LUK', logo: '/images/brands/luker.png', accent: '#0F4C81', tagline: 'Commercial, Decorative & Architectural LED Lighting', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
   { id: 'sturlite', name: 'Sturlite', code: 'STU', logo: '/images/brands/sturlite.png', accent: '#1E293B', tagline: 'LED, Decorative, Architectural, Flood, Street & Solar Lighting', description: 'August 2026 Sturlite range of LED Bulbs, Battens, Decorative COB & Track Lights, Profile/Rope/Strip Lights, Magnetic Track, Wall & Gate Lights, Solar Lights, Floodlights, Street Lights & High Bay.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
-  { id: 'vasura', name: 'Vasura', code: 'VAS', logo: '/images/brands/vasura.png', accent: '#005A8D', tagline: 'FR Single-Core Wires, Submersible Flat, Multicore Flexible & WPTC Cables', description: 'IS-694:1990 bright annealed electrolytic bare copper FR wires, submersible flat cables, multicore flexible cables, and WPTC service cables.', categories: ['wires', 'cables'] },
+  { id: 'vasura', name: 'Vasura', code: 'VAS', logo: '/images/brands/vasura.png', accent: '#005A8D', tagline: 'FR Single-Core Wires, Submersible Flat, Multicore Flexible & WPTC Cables', description: 'IS-694:1990 bright annealed electrolytic bare copper FR wires, submersible flat cables, multicore flexible cables, and WPTC service cables.', categories: ['wires-cables'] },
 ];
 
 // Products are sourced exclusively from uploaded manufacturer PDF catalogues.
@@ -543,6 +546,7 @@ const COLLECTION_CATEGORY_MAP = {
   'led-lighting': 'Lights',
   'decorative-lighting': 'Lights',
   'outdoor-industrial-lighting': 'Lights',
+  'wires-cables': 'Home Wires',
   wires: 'Home Wires',
   cables: 'Home Wires',
   'switchgear-protection': 'Switch Gears',

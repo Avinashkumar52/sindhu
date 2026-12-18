@@ -19,7 +19,7 @@ import {
   List,
   X,
 } from 'lucide-react';
-import { CATEGORIES, PRODUCTS, BRANDS } from '../data/catalogue';
+import { CATEGORIES, PRODUCTS, BRANDS, findCategoryById, productMatchesCategory } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -177,7 +177,7 @@ export function ProductListingPage({ forcedCategoryId = null }) {
   const urlSize = searchParams.get('size');
 
   const activeCategoryId = categoryId || forcedCategoryId;
-  const routeCategory = activeCategoryId ? CATEGORIES.find((c) => c.id === activeCategoryId) : null;
+  const routeCategory = findCategoryById(activeCategoryId);
   const routeSubcategory =
     routeCategory && subcategoryId
       ? routeCategory.subcategories.find((s) => s.id === subcategoryId)
@@ -227,13 +227,13 @@ export function ProductListingPage({ forcedCategoryId = null }) {
   const scopedBaseProducts = useMemo(() => {
     if (routeSubcategory && routeCategory) {
       const subMatches = PRODUCTS.filter(
-        (p) => p.categoryId === routeCategory.id && p.subcategoryId === routeSubcategory.id
+        (p) => productMatchesCategory(p, routeCategory.id) && p.subcategoryId === routeSubcategory.id
       );
       if (subMatches.length > 0) return subMatches;
-      return PRODUCTS.filter((p) => p.categoryId === routeCategory.id);
+      return PRODUCTS.filter((p) => productMatchesCategory(p, routeCategory.id));
     }
     if (routeCategory) {
-      return PRODUCTS.filter((p) => p.categoryId === routeCategory.id);
+      return PRODUCTS.filter((p) => productMatchesCategory(p, routeCategory.id));
     }
     return PRODUCTS;
   }, [routeCategory, routeSubcategory]);

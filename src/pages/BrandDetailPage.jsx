@@ -12,7 +12,7 @@ import {
   LayoutGrid,
   List,
 } from 'lucide-react';
-import { BRANDS, CATEGORIES, PRODUCTS } from '../data/catalogue';
+import { BRANDS, CATEGORIES, PRODUCTS, findCategoryById, productMatchesCategory } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -29,7 +29,7 @@ function BrandProductCard({ product, brandName, viewMode, onQuickView }) {
   const inRfq = rfqItems.some((i) => i.product.id === product.id);
   const isWishlisted = wishlistIds.includes(product.id);
   const catName =
-    CATEGORIES.find((c) => c.id === product.categoryId)?.name || product.collectionCategory;
+    findCategoryById(product.categoryId)?.name || product.collectionCategory;
 
   return (
     <div className={`collection-card ${viewMode === 'list' ? 'list-mode' : ''}`}>
@@ -154,9 +154,9 @@ export function BrandDetailPage() {
 
   const brandCategories = useMemo(
     () =>
-      CATEGORIES.filter((c) => brandProducts.some((p) => p.categoryId === c.id)).map((c) => ({
+      CATEGORIES.filter((c) => brandProducts.some((p) => productMatchesCategory(p, c.id))).map((c) => ({
         ...c,
-        count: brandProducts.filter((p) => p.categoryId === c.id).length,
+        count: brandProducts.filter((p) => productMatchesCategory(p, c.id)).length,
       })),
     [brandProducts]
   );
@@ -165,7 +165,7 @@ export function BrandDetailPage() {
     let list =
       selectedCat === 'all'
         ? brandProducts
-        : brandProducts.filter((p) => p.categoryId === selectedCat);
+        : brandProducts.filter((p) => productMatchesCategory(p, selectedCat));
 
     if (sortBy === 'best-selling') {
       list = [...list].sort((a, b) => Number(b.bestSeller) - Number(a.bestSeller));

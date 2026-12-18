@@ -427,10 +427,10 @@ select {
   color: var(--slate-900);
 }
 
-/* Homepage 9-Category Strip */
+/* Homepage 8-Category Strip */
 .home-categories-grid {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 12px;
 }
 

@@ -11,7 +11,7 @@ import {
   Plus,
   Minus,
 } from 'lucide-react';
-import { CATEGORIES, PRODUCTS, BRANDS, DOWNLOADS, CONTACT_INFO } from '../data/catalogue';
+import { CATEGORIES, PRODUCTS, BRANDS, DOWNLOADS, CONTACT_INFO, findCategoryById, productMatchesCategory } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { downloadDocument } from '../utils/downloadHelper';
@@ -19,7 +19,7 @@ import { downloadDocument } from '../utils/downloadHelper';
 export function ProductDetailPage() {
   const { productId } = useParams();
   const product = PRODUCTS.find((p) => p.id === productId) || PRODUCTS[0];
-  const category = CATEGORIES.find((c) => c.id === product.categoryId) || CATEGORIES[1];
+  const category = findCategoryById(product.categoryId) || CATEGORIES[1];
   const brand = BRANDS.find((b) => b.id === product.brandId);
   const subcategory =
     category.subcategories.find((s) => s.id === product.subcategoryId) || category.subcategories[0];
@@ -28,7 +28,11 @@ export function ProductDetailPage() {
   const isCompared = compareIds.includes(product.id);
   const { rfqItems, addRfqItem } = useRfq();
   const inRfq = rfqItems.some((i) => i.product.id === product.id);
-  const categoryDownload = DOWNLOADS.find((d) => d.categoryId === category.id);
+  const categoryDownload = DOWNLOADS.find(
+    (d) =>
+      d.categoryId === category.id ||
+      (category.id === 'wires-cables' && (d.categoryId === 'wires' || d.categoryId === 'cables'))
+  );
 
   const galleryImages =
     product.images && product.images.length > 0
@@ -41,7 +45,7 @@ export function ProductDetailPage() {
   const [qty, setQty] = useState(1);
 
   const relatedProducts = PRODUCTS.filter(
-    (p) => p.categoryId === category.id && p.id !== product.id
+    (p) => productMatchesCategory(p, category.id) && p.id !== product.id
   ).slice(0, 4);
 
   const whatsappMessage = encodeURIComponent(

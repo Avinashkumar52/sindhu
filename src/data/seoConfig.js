@@ -93,6 +93,7 @@ export function resolveSeoForPath(pathname, search = '') {
   if (match) {
     const slug = match[1];
     if (slug === 'switches-fittings') return CATEGORY_SEO['switches-electrical-fittings'];
+    if (slug === 'wires-cables') return CATEGORY_SEO.wires;
     if (CATEGORY_SEO[slug]) return CATEGORY_SEO[slug];
   }
 

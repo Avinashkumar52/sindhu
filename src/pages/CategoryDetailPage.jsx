@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronRight, FileDown, CheckCircle2 } from 'lucide-react';
-import { CATEGORIES, DOWNLOADS } from '../data/catalogue';
+import { CATEGORIES, DOWNLOADS, findCategoryById } from '../data/catalogue';
 import { downloadDocument } from '../utils/downloadHelper';
 
 export function CategoryDetailPage() {
   const { categoryId } = useParams();
-  const category = CATEGORIES.find((c) => c.id === categoryId) || CATEGORIES[1];
-  const categoryDownloads = DOWNLOADS.filter((d) => d.categoryId === category.id);
+  const category = findCategoryById(categoryId) || CATEGORIES[1];
+  const categoryDownloads = DOWNLOADS.filter(
+    (d) =>
+      d.categoryId === category.id ||
+      (category.id === 'wires-cables' && (d.categoryId === 'wires' || d.categoryId === 'cables'))
+  );
   const [downloadedId, setDownloadedId] = useState(null);
 
   const handleDownload = (item) => {

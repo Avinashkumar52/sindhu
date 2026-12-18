@@ -94,6 +94,7 @@ export default function App() {
                           <Route path="/products/led-lighting" element={<LightsCollectionPage />} />
                           <Route path="/products/decorative-lighting" element={<LightsCollectionPage />} />
                           <Route path="/products/outdoor-industrial-lighting" element={<LightsCollectionPage />} />
+                          <Route path="/products/wires-cables" element={<ProductListingPage forcedCategoryId="wires-cables" />} />
                           <Route path="/products/wires" element={<ProductListingPage forcedCategoryId="wires" />} />
                           <Route path="/products/cables" element={<ProductListingPage forcedCategoryId="cables" />} />
                           <Route path="/products/switchgear-protection" element={<SwitchGearsCollectionPage />} />

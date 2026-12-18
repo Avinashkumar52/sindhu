@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Plus, X, Scale, Mail, Trash2 } from 'lucide-react';
-import { PRODUCTS, BRANDS, CATEGORIES } from '../data/catalogue';
+import { PRODUCTS, BRANDS, findCategoryById } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 
 export function ComparePage() {
@@ -21,7 +21,7 @@ export function ComparePage() {
   };
 
   const getBrandName = (brandId) => BRANDS.find((b) => b.id === brandId)?.name || '—';
-  const getCatName = (catId) => CATEGORIES.find((c) => c.id === catId)?.name || '—';
+  const getCatName = (catId) => findCategoryById(catId)?.name || '—';
 
   const specRows = [
     { label: 'Category', render: (p) => getCatName(p.categoryId) },

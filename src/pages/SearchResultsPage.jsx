@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Scale, Check, FileDown } from 'lucide-react';
-import { PRODUCTS, CATEGORIES, DOWNLOADS, BRANDS } from '../data/catalogue';
+import { PRODUCTS, CATEGORIES, DOWNLOADS, BRANDS, findCategoryById } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 import { downloadDocument } from '../utils/downloadHelper';
 
@@ -25,7 +25,7 @@ export function SearchResultsPage() {
   const matchingProducts = useMemo(() => {
     if (!lower) return PRODUCTS;
     return PRODUCTS.filter((p) => {
-      const cat = CATEGORIES.find((c) => c.id === p.categoryId);
+      const cat = findCategoryById(p.categoryId);
       const brand = BRANDS.find((b) => b.id === p.brandId);
       const searchable = [
         p.name,
