@@ -217,10 +217,6 @@ export function Layout({ children }) {
                 About Us
               </NavLink>
 
-              <NavLink to="/company" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
-                Company
-              </NavLink>
-
               <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
                 Contact Us
               </NavLink>
@@ -418,9 +414,6 @@ export function Layout({ children }) {
               )}
               <NavLink to="/about" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 About Us
-              </NavLink>
-              <NavLink to="/company" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
-                Company
               </NavLink>
               <NavLink to="/contact" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Contact Us
