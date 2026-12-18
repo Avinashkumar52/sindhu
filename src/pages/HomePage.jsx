@@ -220,34 +220,8 @@ export function HomePage() {
       </section>
 
       <section className="container">
-        {/* Why Shop With Sindhu Electricals? */}
-        <div className="section-divider-heading">
-          <span className="line" />
-          <h2>Why Shop With Sindhu Electricals?</h2>
-          <span className="line" />
-        </div>
-
-        <div className="surface-panel why-shop-panel">
-          <div className="why-shop-grid">
-            {WHY_SHOP_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="why-shop-item">
-                  <div className="why-shop-icon-box">
-                    <Icon size={21} strokeWidth={2} />
-                  </div>
-                  <div className="why-shop-body">
-                    <h3>{item.title}</h3>
-                    <p>{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Featured Products */}
-        <div className="home-lower-grid" style={{ gridTemplateColumns: '1fr', marginBottom: 40 }}>
+        <div className="home-lower-grid" style={{ gridTemplateColumns: '1fr', marginBottom: 32 }}>
           <div className="surface-panel">
             <div className="panel-header">
               <h3>Featured Products</h3>
@@ -265,6 +239,32 @@ export function HomePage() {
                 </Link>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* Why Shop With Sindhu Electricals? */}
+        <div className="section-divider-heading">
+          <span className="line" />
+          <h2>Why Shop With Sindhu Electricals?</h2>
+          <span className="line" />
+        </div>
+
+        <div className="surface-panel why-shop-panel" style={{ marginBottom: 40 }}>
+          <div className="why-shop-grid">
+            {WHY_SHOP_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="why-shop-item">
+                  <div className="why-shop-icon-box">
+                    <Icon size={21} strokeWidth={2} />
+                  </div>
+                  <div className="why-shop-body">
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
