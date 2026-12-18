@@ -5,6 +5,7 @@ import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { downloadDocument } from '../utils/downloadHelper';
 import { POPULAR_SEARCHES, getProductQuickSpec, runSmartSearch } from '../utils/smartSearch';
+import { ResilientImage } from '../components/ResilientImage';
 
 const PRODUCTS_PAGE_SIZE = 36;
 
@@ -212,7 +213,7 @@ export function SearchResultsPage() {
                   Products ({matchingProducts.length})
                 </h2>
                 <div className="cards-grid-3">
-                  {visibleProducts.map((product) => {
+                  {visibleProducts.map((product, idx) => {
                     const isCompared = compareIds.includes(product.id);
                     const inCart = rfqItems.some((item) => item.productId === product.id);
                     const quickSpec = getProductQuickSpec(product);
@@ -223,11 +224,12 @@ export function SearchResultsPage() {
                         style={{ justifyContent: 'space-between', gap: 10 }}
                       >
                         <Link to={`/product/${product.id}`} style={{ width: '100%' }}>
-                          <img
+                          <ResilientImage
                             src={product.image}
                             alt={product.name}
                             className="catalogue-card-img"
-                            loading="lazy"
+                            loading={idx < 6 ? 'eager' : 'lazy'}
+                            fallbackSrc="/images/cat-led.jpg"
                           />
                           <div className="catalogue-card-title">{product.name}</div>
                           <div className="catalogue-card-meta">

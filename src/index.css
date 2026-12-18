@@ -551,6 +551,7 @@ select {
   width: 92%;
   height: 92%;
   object-fit: contain;
+  display: block;
 }
 
 .home-cat-title {
@@ -679,6 +680,10 @@ select {
   width: 100%;
   height: 92px;
   object-fit: contain;
+  display: block;
+  background: var(--white);
+  border-radius: 8px;
+  padding: 4px;
   margin-bottom: 8px;
 }
 
@@ -1273,6 +1278,10 @@ select {
 }
 
 @media (max-width: 520px) {
+  .home-categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
   .brands-row {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -2642,9 +2651,12 @@ select {
 }
 
 .collection-card-img-link img {
+  width: 100%;
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  display: block;
 }
 
 .wishlist-heart-btn {
@@ -2668,6 +2680,11 @@ select {
   position: absolute;
   top: 10px;
   left: 10px;
+  z-index: 3;
+  max-width: calc(100% - 54px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 10.5px;
   font-weight: 800;
   padding: 3px 8px;
@@ -2884,7 +2901,27 @@ select {
   .collection-grid.cols-3,
   .collection-grid.cols-4 {
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
+  }
+  .collection-card-media {
+    height: 148px;
+    padding: 10px;
+  }
+  .collection-card-body {
+    padding: 10px 11px 12px;
+    gap: 6px;
+  }
+  .collection-card-title {
+    font-size: 13.5px;
+  }
+  .collection-card-actions .btn-primary {
+    flex: 1 1 100%;
+  }
+  .collection-card-actions .btn-outline {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 6px !important;
+    font-size: 12px !important;
   }
   .collection-card.list-mode {
     flex-direction: column;
@@ -3088,7 +3125,11 @@ select {
   }
   .brand-marquee-logo-img {
     max-height: 36px;
-    max-width: 120px;
+    max-width: 104px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
   }
 }
 

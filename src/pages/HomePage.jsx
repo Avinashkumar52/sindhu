@@ -16,6 +16,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { BRANDS, CATEGORIES, PRODUCTS } from '../data/catalogue';
+import { ResilientImage } from '../components/ResilientImage';
 
 const WHY_SHOP_ITEMS = [
   {
@@ -162,11 +163,13 @@ export function HomePage() {
                     className="hero-slide"
                     aria-hidden={slideIdx !== idx}
                   >
-                    <img
+                    <ResilientImage
                       src={slide.image}
                       alt={slide.alt}
                       className="hero-bg-img"
                       loading={idx === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={idx === 0 ? 'high' : undefined}
+                      fallbackSrc="/images/hero-products.jpg"
                     />
                     <div className="hero-overlay" />
 
@@ -245,7 +248,13 @@ export function HomePage() {
           {CATEGORIES.map((cat) => (
             <Link key={cat.id} to={`/categories/${cat.id}`} className="home-cat-card">
               <div className="home-cat-thumb">
-                <img src={cat.image} alt={cat.name} />
+                <ResilientImage
+                  src={cat.image}
+                  alt={cat.name}
+                  loading="eager"
+                  fetchPriority="high"
+                  fallbackSrc="/images/cat-led.jpg"
+                />
               </div>
               <div className="home-cat-title">{cat.name}</div>
             </Link>
@@ -272,7 +281,12 @@ export function HomePage() {
                     tabIndex={dupIdx === 1 ? -1 : undefined}
                   >
                     {brand.logo ? (
-                      <img src={brand.logo} alt={brand.name} className="brand-marquee-logo-img" />
+                      <ResilientImage
+                        src={brand.logo}
+                        alt={brand.name}
+                        className="brand-marquee-logo-img"
+                        loading="eager"
+                      />
                     ) : (
                       <span className="brand-marquee-wordmark">{brand.name.toUpperCase()}</span>
                     )}
@@ -299,7 +313,7 @@ export function HomePage() {
             <div className="featured-mini-grid">
               {featuredProducts.map((prod) => (
                 <Link key={prod.id} to={`/product/${prod.id}`} className="mini-product-card">
-                  <img src={prod.image} alt={prod.name} />
+                  <ResilientImage src={prod.image} alt={prod.name} loading="eager" fallbackSrc="/images/cat-led.jpg" />
                   <div className="title">{prod.name}</div>
                 </Link>
               ))}

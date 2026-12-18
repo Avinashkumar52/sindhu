@@ -24,6 +24,7 @@ import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
 import { QuickViewModal } from '../components/QuickViewModal';
+import { ResilientImage } from '../components/ResilientImage';
 
 const FAN_FILTER_OPTIONS = {
   series: [
@@ -120,7 +121,7 @@ function getFinishSwatch(name) {
   return '#CBD5E1';
 }
 
-function FanProductCard({ product, viewMode, onQuickView }) {
+function FanProductCard({ product, viewMode, onQuickView, cardIdx = 0 }) {
   const [imgIdx, setImgIdx] = useState(0);
   const { compareIds, toggleCompare } = useCompare();
   const { rfqItems, addRfqItem } = useRfq();
@@ -148,7 +149,13 @@ function FanProductCard({ product, viewMode, onQuickView }) {
         </span>
 
         <Link to={`/product/${product.id}`} className="collection-card-img-link">
-          <img src={images[imgIdx]} alt={product.name} loading="lazy" />
+          <ResilientImage
+            src={images[imgIdx]}
+            alt={product.name}
+            loading={cardIdx < 6 ? 'eager' : 'lazy'}
+            fetchPriority={cardIdx < 2 ? 'high' : undefined}
+            fallbackSrc="/images/cat-fans.jpg"
+          />
         </Link>
 
         {images.length > 1 && (
@@ -754,12 +761,13 @@ export function FansCollectionPage() {
             ) : (
               <>
                 <div className={viewMode === 'list' ? 'collection-list-stack' : `collection-grid cols-${viewCols}`}>
-                  {displayedFans.map((fan) => (
+                  {displayedFans.map((fan, idx) => (
                     <FanProductCard
                       key={fan.id}
                       product={fan}
                       viewMode={viewMode}
                       onQuickView={setQuickViewProduct}
+                      cardIdx={idx}
                     />
                   ))}
                 </div>

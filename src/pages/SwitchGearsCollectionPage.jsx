@@ -34,8 +34,9 @@ import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
 import { QuickViewModal } from '../components/QuickViewModal';
+import { ResilientImage } from '../components/ResilientImage';
 
-function SwitchGearCard({ product, viewMode, onQuickView }) {
+function SwitchGearCard({ product, viewMode, onQuickView, cardIdx = 0 }) {
   const [imgIdx, setImgIdx] = useState(0);
   const { compareIds, toggleCompare } = useCompare();
   const { rfqItems, addRfqItem } = useRfq();
@@ -63,7 +64,13 @@ function SwitchGearCard({ product, viewMode, onQuickView }) {
         </span>
 
         <Link to={`/product/${product.id}`} className="collection-card-img-link">
-          <img src={images[imgIdx]} alt={product.name} loading="lazy" />
+          <ResilientImage
+            src={images[imgIdx]}
+            alt={product.name}
+            loading={cardIdx < 6 ? 'eager' : 'lazy'}
+            fetchPriority={cardIdx < 2 ? 'high' : undefined}
+            fallbackSrc="/images/cat-switchgear.jpg"
+          />
         </Link>
 
         {images.length > 1 && (
@@ -660,12 +667,13 @@ export function SwitchGearsCollectionPage() {
             ) : (
               <>
                 <div className={viewMode === 'list' ? 'collection-list-stack' : `collection-grid cols-${viewCols}`}>
-                  {displayedItems.map((sg) => (
+                  {displayedItems.map((sg, idx) => (
                     <SwitchGearCard
                       key={sg.id}
                       product={sg}
                       viewMode={viewMode}
                       onQuickView={setQuickViewProduct}
+                      cardIdx={idx}
                     />
                   ))}
                 </div>
