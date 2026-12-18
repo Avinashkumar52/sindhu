@@ -44,17 +44,81 @@ const FAN_FILTER_OPTIONS = {
 };
 
 const FINISH_SWATCHES = {
-  'Walnut Brown': '#6B4226',
+  White: '#FFFFFF',
   'Matte White': '#F8FAFC',
-  'Metallic Grey': '#94A3B8',
-  'Espresso Brown': '#3E2723',
-  'Champagne Gold': '#D4AF37',
-  Rosewood: '#7F1D1D',
-  'Matte Black': '#111827',
+  'Pixel White': '#F1F5F9',
+  'Frost White': '#F8FAFC',
+  'Silver Pearl White': '#E2E8F0',
+  'Matte White Antique Gold': 'linear-gradient(135deg, #F8FAFC 50%, #C9A24D 100%)',
+  Ivory: '#FDF8E4',
   'Pearl Ivory': '#FEF3C7',
+  'Royal Beige': '#E7D3B0',
+  'Crème Latte': '#DFC7A7',
+  'Platinum Gold': '#D4AF37',
+  'Dune Gold': '#C9A96E',
+  'Champagne Gold': '#D4AF37',
+  'Desert Gold': '#C89D54',
+  'Flame Gold': '#C9822B',
+  'Platinum Silver': '#CBD5E1',
+  'Glacier Grey': '#94A3B8',
+  'Cloud Grey': '#9CA3AF',
+  'Seal Grey': '#64748B',
+  'Metallic Grey': '#94A3B8',
+  'Charcoal Grey': '#374151',
+  'Matte Space Grey': '#475569',
   'Brushed Nickel': '#CBD5E1',
-  'Teak Wood': '#B45309',
+  'Brushed Brass': '#B5943C',
+  'Pewter Finish': '#7C8288',
+  'Brushed Copper': '#B86B43',
+  'Antique Copper': '#8C4A2F',
+  'Metallic Bronze': '#7C5338',
+  'Metallic Bronze Copper': '#94563B',
+  'Wooden Finish Antique Copper': '#7A462B',
+  'Tangerine Brown': '#9E4A24',
+  'Caramel Brown': '#A46233',
+  'Clay Brown': '#8A5A44',
+  'Truffle Brown': '#5C4033',
+  'Coco Brown': '#4A3124',
+  'Champagne Brown': '#8A6B52',
+  'Rusty Brown': '#7C3E26',
+  'Galaxy Brown': '#4B352A',
+  'Walnut Brown': '#6B4226',
+  'Espresso Brown': '#3E2723',
+  'Matte Brown': '#5A3825',
+  Brown: '#6D4C41',
+  'Honeymaple Wood': '#C88A4B',
+  'Dark Teak Wood': '#5E3A22',
+  'Teak Wood': '#9A5B25',
+  'Ash Wood': '#B79C7C',
+  'Truffle Wood': '#664935',
+  Rosewood: '#7F1D1D',
+  'Dark Olive': '#4A5D23',
+  'Industrial Green': '#166534',
+  'Ice Blue': '#93C5FD',
+  'Knight Blue': '#1E3A8A',
+  'Matte Blue': '#1D4ED8',
+  'Matte Black': '#111827',
+  'Cosmos Black': '#0F172A',
+  'Black (Underlight)': '#1F2937',
+  Black: '#111827',
+  'Eleganza EZ 02': '#7E5B45',
+  'Eleganza EZ 01': '#D6CFC7',
 };
+
+function getFinishSwatch(name) {
+  if (FINISH_SWATCHES[name]) return FINISH_SWATCHES[name];
+  const n = (name || '').toLowerCase();
+  if (n.includes('black') || n.includes('cosmos')) return '#111827';
+  if (n.includes('ice') && n.includes('blue')) return '#93C5FD';
+  if (n.includes('blue')) return '#1E3A8A';
+  if (n.includes('olive') || n.includes('green')) return '#4A5D23';
+  if (n.includes('gold') || n.includes('brass')) return '#D4AF37';
+  if (n.includes('copper') || n.includes('bronze')) return '#B86B43';
+  if (n.includes('white') || n.includes('ivory')) return '#F8FAFC';
+  if (n.includes('wood') || n.includes('teak') || n.includes('brown') || n.includes('latte') || n.includes('beige')) return '#7C4D2B';
+  if (n.includes('grey') || n.includes('silver')) return '#64748B';
+  return '#CBD5E1';
+}
 
 function FanProductCard({ product, viewMode, onQuickView }) {
   const [imgIdx, setImgIdx] = useState(0);
@@ -599,7 +663,13 @@ export function FansCollectionPage() {
                         checked={selectedFinishes.includes(val)}
                         onChange={() => toggleValue(setSelectedFinishes, val)}
                       />
-                      <span className="color-dot" style={{ background: FINISH_SWATCHES[val] || '#CBD5E1' }} />
+                      <span
+                        className="color-dot"
+                        style={{
+                          background: getFinishSwatch(val),
+                          border: '1px solid rgba(15, 23, 42, 0.22)',
+                        }}
+                      />
                       <span style={{ flex: 1 }}>{val}</span>
                       <span className="filter-count">({countFor((p) => p.finish === val)})</span>
                     </label>
