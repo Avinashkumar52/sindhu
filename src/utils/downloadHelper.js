@@ -75,8 +75,8 @@ function addSindhuHeader(cmds, rightTitle = 'PRODUCT CATALOGUE') {
   cmds.push('0.961 0.773 0.094 rg');
   cmds.push('0 765 595 5 re f');
 
-  cmds.push('BT /F2 22 Tf 1 1 1 rg 40 806 Td (SINDHU) Tj ET');
-  cmds.push('BT /F1 9 Tf 1 1 1 rg 40 788 Td (ELECTRICALS & POWER SOLUTIONS) Tj ET');
+  cmds.push('BT /F2 22 Tf 1 1 1 rg 40 806 Td (SINDHU ELECTRICALS) Tj ET');
+  cmds.push('BT /F1 9 Tf 1 1 1 rg 40 788 Td (& SMART HOME SOLUTIONS) Tj ET');
   cmds.push(`BT /F2 11 Tf 1 1 1 rg 370 810 Td (${escapePdfText(rightTitle)}) Tj ET`);
   cmds.push(`BT /F1 8.5 Tf 1 1 1 rg 370 794 Td (${escapePdfText(CONTACT_INFO.phone1 + ' | ' + CONTACT_INFO.whatsapp)}) Tj ET`);
   cmds.push(`BT /F1 8.5 Tf 1 1 1 rg 370 781 Td (${escapePdfText(CONTACT_INFO.email)}) Tj ET`);
@@ -134,7 +134,7 @@ export function downloadDocument(item) {
   }
 
   cmds.push('0.796 0.835 0.882 RG 0.8 w 40 52 m 555 52 l S');
-  cmds.push(`BT /F1 9 Tf 0.392 0.455 0.545 rg 40 36 Td (${escapePdfText(`SINDHU Electricals & Power Solutions • Enquiry-Only Catalogue • ${CONTACT_INFO.email}`)}) Tj ET`);
+  cmds.push(`BT /F1 9 Tf 0.392 0.455 0.545 rg 40 36 Td (${escapePdfText(`SINDHU Electricals & Smart Home Solutions • Enquiry-Only Catalogue • ${CONTACT_INFO.email}`)}) Tj ET`);
 
   triggerBlobDownload(createPdfBlobFromCommands(cmds), `${item.id}.pdf`);
 }
@@ -238,7 +238,7 @@ export function buildEnquiryListPdf(items, meta = {}) {
 
   // Footer
   cmds.push('0.796 0.835 0.882 RG 0.8 w 40 52 m 555 52 l S');
-  cmds.push(`BT /F1 8.5 Tf 0.392 0.455 0.545 rg 40 36 Td (${escapePdfText(`SINDHU Electricals & Power Solutions • Quotation Enquiry List (No Pricing) • ${CONTACT_INFO.phone1}`)}) Tj ET`);
+  cmds.push(`BT /F1 8.5 Tf 0.392 0.455 0.545 rg 40 36 Td (${escapePdfText(`SINDHU Electricals & Smart Home Solutions • Quotation Enquiry List (No Pricing) • ${CONTACT_INFO.phone1}`)}) Tj ET`);
 
   return {
     blob: createPdfBlobFromCommands(cmds),
@@ -288,7 +288,7 @@ export function sendEnquiryPdfViaWhatsApp(items, meta = {}) {
     .join('\n');
 
   const text = [
-    'Hello SINDHU Electricals & Power Solutions,',
+    'Hello SINDHU Electricals & Smart Home Solutions,',
     '',
     'Please confirm quotation availability and pricing for the following RFQ:',
     `RFQ Reference: ${refId}`,

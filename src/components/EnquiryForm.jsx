@@ -5,7 +5,7 @@ import { CONTACT_INFO } from '../data/catalogue';
 const buildWhatsappUrl = (data) => {
   const companyWhatsapp = CONTACT_INFO.whatsapp.replace(/[^0-9]/g, '') || '917386014400';
   const text = [
-    '*New Enquiry — SINDHU Electricals & Power Solutions*',
+    '*New Enquiry — SINDHU Electricals & Smart Home Solutions*',
     '',
     `Full Name: ${data.fullName.trim()}`,
     `Phone Number: ${data.phone.trim()}`,

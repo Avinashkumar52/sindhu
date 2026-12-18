@@ -8,8 +8,8 @@ import { STURLITE_OUTDOOR_PRODUCTS, STURLITE_LED_PRODUCTS } from './sturliteLigh
 import { STURLITE_DECORATIVE_PRODUCTS } from './sturliteDecorative';
 
 export const CONTACT_INFO = {
-  company: 'SINDHU',
-  tagline: 'ELECTRICALS & POWER SOLUTIONS',
+  company: 'SINDHU ELECTRICALS',
+  tagline: '& SMART HOME SOLUTIONS',
   phone1: '+91 7386669513',
   whatsapp: '+91 7386014400',
   email: 'sindhuelectricals.5@gmail.com',

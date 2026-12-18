@@ -32,7 +32,7 @@ export function AboutPage({ mode = 'about' }) {
             Powering everyday spaces
           </h2>
           <p style={{ fontSize: 15.5, color: '#334155', maxWidth: 680, margin: 0, lineHeight: 1.65 }}>
-            SINDHU Electricals &amp; Power Solutions supplies dependable electrical products, lighting
+            SINDHU Electricals &amp; Smart Home Solutions supplies dependable electrical products, lighting
             systems, wires, cables, switchgear, and home appliances for residential, commercial, and
             industrial projects.
           </p>

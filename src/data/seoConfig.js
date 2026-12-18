@@ -1,9 +1,9 @@
-// SEO Metadata Configuration for SINDHU Electricals & Power Solutions
+// SEO Metadata Configuration for SINDHU Electricals & Smart Home Solutions
 
 export const DEFAULT_SEO = {
-  title: 'Sindhu Electricals & Power Solutions | Wholesale & Retail Electricals in Khammam',
+  title: 'Sindhu Electricals & Smart Home Solutions | Wholesale & Retail Electricals in Khammam',
   description:
-    'Sindhu Electricals & Power Solutions in Khammam offers ceiling & BLDC fans, LED & decorative lighting, outdoor industrial lights, house wires, power cables, switchgear, and modular switches.',
+    'Sindhu Electricals & Smart Home Solutions in Khammam offers ceiling & BLDC fans, LED & decorative lighting, outdoor industrial lights, house wires, power cables, switchgear, and modular switches.',
   keywords:
     'Sindhu Electricals, Khammam electricals, wholesale electrical suppliers, BLDC fans, LED lighting, wires and cables, switchgear, modular switches',
 };
@@ -114,7 +114,7 @@ export function resolveSeoForPath(pathname, search = '') {
   if (clean === '/about') {
     return {
       ...DEFAULT_SEO,
-      title: 'About Us | Sindhu Electricals & Power Solutions',
+      title: 'About Us | Sindhu Electricals & Smart Home Solutions',
       description:
         'Learn about Sindhu Electricals: our story, vision, mission, customers we serve, and retail & wholesale divisions.',
       url: '/about',

@@ -550,7 +550,7 @@ export function Layout({ children }) {
           </div>
 
           <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} SINDHU Electricals &amp; Power Solutions. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} SINDHU Electricals &amp; Smart Home Solutions. All rights reserved.</span>
             <span>Product Enquiry Catalogue • Residential | Commercial | Industrial</span>
           </div>
         </div>
