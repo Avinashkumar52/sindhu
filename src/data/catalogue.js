@@ -343,47 +343,14 @@ export const CATEGORIES = RAW_CATEGORIES.map((cat) => ({
 }));
 
 export const BRANDS = [
-  { id: 'havells', name: 'Havells', code: 'HAV', accent: '#D9232A', tagline: 'Fans, LED Lighting, Switchgear & Wires', description: 'Comprehensive residential and commercial electrical solutions.', categories: ['fans', 'led-lighting', 'wires', 'switchgear-protection', 'switches-fittings', 'home-appliances'] },
-  { id: 'legrand', name: 'Legrand', code: 'LEG', accent: '#E11D48', tagline: 'Modular Switches, DBs & Circuit Protection', description: 'Global specialist in electrical and digital building infrastructures.', categories: ['switches-fittings', 'switchgear-protection'] },
-  { id: 'polycab', name: 'Polycab', code: 'POL', accent: '#DC2626', tagline: 'FR/FRLS House Wires, Power Cables & Fans', description: 'High-conductivity copper wires, armoured cables, and FMEG.', categories: ['wires', 'cables', 'fans', 'led-lighting'] },
-  { id: 'crompton', name: 'Crompton', code: 'CRO', accent: '#0D3B7A', tagline: 'BLDC Ceiling Fans, Lighting & Water Heaters', description: 'Trusted performance across energy-efficient fans, LED luminaires, and appliances.', categories: ['fans', 'led-lighting', 'outdoor-industrial-lighting', 'home-appliances'] },
   { id: 'orient', name: 'Orient Electric', code: 'ORI', accent: '#E85A1B', tagline: 'Aero Series, BLDC Pro, Vintage, Decorative & Classic Fans', description: 'Aerodynamic BLDC, IoT voice-enabled, vintage, decorative, classic, TPW, exhaust, and industrial fans.', categories: ['fans'] },
   { id: 'schneider', name: 'Schneider Electric', code: 'SCH', accent: '#16A34A', tagline: 'Industrial Switchgear, MCBs & Modular Ranges', description: 'Precision energy management and circuit protection.', categories: ['switchgear-protection', 'switches-fittings'] },
   { id: 'lauritz-knudsen', name: 'Lauritz Knudsen', code: 'LK', accent: '#00569C', tagline: 'Tripper MCBs, Tripbox NXT DBs, DY MCCBs & Modular Ranges', description: 'Lauritz Knudsen Electrical & Automation (formerly L&T Switchgear) circuit protection, distribution boards, and wiring accessories.', categories: ['switchgear-protection', 'switches-fittings'] },
-  { id: 'philips', name: 'Philips Lighting', code: 'PHI', accent: '#0284C7', tagline: 'LED Bulbs, Panels, COB & Outdoor Luminaires', description: 'High-lumen architectural, commercial, and domestic LED lighting systems.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
   { id: 'luker', name: 'LUKER', code: 'LUK', accent: '#0F4C81', tagline: 'Commercial, Decorative & Architectural LED Lighting', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
   { id: 'vasura', name: 'Vasura', code: 'VAS', accent: '#005A8D', tagline: 'FR Single-Core Wires, Submersible Flat, Multicore Flexible & WPTC Cables', description: 'IS-694:1990 bright annealed electrolytic bare copper FR wires, submersible flat cables, multicore flexible cables, and WPTC service cables.', categories: ['wires', 'cables'] },
 ];
 
-const CURATED_PRODUCTS = [];
-
-// Generate a complete product entry for remaining subcategories not covered by dedicated brand catalogues
-const GENERATED_PRODUCTS = CATEGORIES.filter((cat) => !['fans', 'led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting', 'switchgear-protection', 'switches-fittings'].includes(cat.id)).flatMap((cat, catIdx) =>
-  cat.subcategories
-    .filter((sub) => !CURATED_PRODUCTS.some((p) => p.categoryId === cat.id && p.subcategoryId === sub.id))
-    .map((sub, subIdx) => ({
-      id: `${cat.id}-${sub.id}`,
-      name: sub.name,
-      modelNumber: `SIN-${String(catIdx + 1).padStart(2, '0')}-${String(subIdx + 1).padStart(2, '0')}`,
-      categoryId: cat.id,
-      subcategoryId: sub.id,
-      brandId: (cat.id === 'decorative-lighting' ? BRANDS.filter((b) => b.categories.includes(cat.id)) : BRANDS.filter((b) => b.id !== 'luker'))[(catIdx + subIdx) % (cat.id === 'decorative-lighting' ? BRANDS.filter((b) => b.categories.includes(cat.id)).length : BRANDS.filter((b) => b.id !== 'luker').length)].id,
-      image: sub.image || cat.image,
-      productType: sub.name,
-      wattage: 'Standard Rating',
-      wattageOptions: 'Multiple ratings & sizes available on enquiry',
-      powerConsumption: `Engineered per ${cat.name} specification`,
-      dimensions: 'Standard & custom dimensions available',
-      warranty: 'Manufacturer Warranty Applicable',
-      variants: ['Standard Finish', 'Heavy-Duty / Commercial Grade'],
-      standards: `IS / IEC Certified (${cat.specsCollect})`,
-      shape: 'Standard',
-      mountingType: 'Standard Installation',
-      beamAngle: sub.desc,
-      application: 'Residential / Commercial / Industrial',
-      overview: `${sub.name} — ${sub.desc}. Available in multiple ratings, finishes, and capacities for residential, commercial, and industrial requirements.`,
-    }))
-);
+// Products are sourced exclusively from uploaded manufacturer PDF catalogues.
 
 const HOME_WIRE_PRODUCTS = [
   {
@@ -651,7 +618,7 @@ export const SWITCHGEAR_VOLTAGES = ['240V AC', '415V AC'];
 export const SWITCHGEAR_CURRENTS = ['63–100A', '100A', '100 A'];
 export const SWITCHGEAR_SHORT_CIRCUIT = ['6 kA', '10 kA', '15 kA', '25 kA'];
 
-export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
+export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS].map(
   (prod, idx) => {
     const cat = CATEGORIES.find((c) => c.id === prod.categoryId);
     const collectionCategory =
@@ -666,7 +633,6 @@ export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUC
       ...prod,
       collectionCategory,
       inStock: typeof prod.inStock === 'boolean' ? prod.inStock : idx % 9 !== 8,
-      price: prod.price || (isSg ? 950 + (idx % 12) * 450 : undefined),
       sgProductType: prod.sgProductType || (isSg ? SWITCHGEAR_PRODUCT_TYPES[idx % SWITCHGEAR_PRODUCT_TYPES.length] : undefined),
       wayConfig: prod.wayConfig || (isSg ? SWITCHGEAR_WAYS[idx % SWITCHGEAR_WAYS.length] : undefined),
       poleType: prod.poleType || (isSg ? SWITCHGEAR_POLES[idx % SWITCHGEAR_POLES.length] : undefined),
