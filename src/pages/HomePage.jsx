@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -6,6 +6,7 @@ import {
   Handshake,
   Box,
   Headset,
+  ChevronLeft,
   ChevronRight,
   ShieldCheck,
   Tag,
@@ -66,6 +67,8 @@ const HERO_SLIDES = [
     segments: ['Residential', 'Commercial', 'Industrial'],
     ctaText: 'Explore Products',
     ctaLink: '/collection',
+    image: '/images/hero-products.jpg',
+    alt: 'SINDHU Complete Range of Electrical Products and Power Solutions',
   },
   {
     eyebrow: 'Energy-Efficient',
@@ -73,6 +76,8 @@ const HERO_SLIDES = [
     segments: ['Homes', 'Offices', 'Showrooms'],
     ctaText: 'Browse LED Lighting',
     ctaLink: '/categories/led-lighting',
+    image: '/images/hero-lighting.jpg',
+    alt: 'SINDHU Energy-Efficient LED Lighting and BLDC Ceiling Fans',
   },
   {
     eyebrow: 'Safety & Reliability',
@@ -80,12 +85,44 @@ const HERO_SLIDES = [
     segments: ['FR / FRLS Wires', 'Armoured Cables', 'MCBs & DBs'],
     ctaText: 'View Switchgear',
     ctaLink: '/categories/switchgear-protection',
+    image: '/images/hero-switchgear.jpg',
+    alt: 'SINDHU Wires, Cables and Switchgear Protection',
   },
 ];
 
 export function HomePage() {
   const [slideIdx, setSlideIdx] = useState(0);
-  const currentSlide = HERO_SLIDES[slideIdx];
+  const [isPaused, setIsPaused] = useState(false);
+  const touchStartX = useRef(null);
+
+  useEffect(() => {
+    if (isPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const goToPrev = () => {
+    setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  const goToNext = () => {
+    setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const diff = touchStartX.current - endX;
+    if (diff > 40) goToNext();
+    else if (diff < -40) goToPrev();
+    touchStartX.current = null;
+  };
 
   const featuredProducts = [
     PRODUCTS.find((p) => p.collectionCategory === 'Fans'),
@@ -101,45 +138,95 @@ export function HomePage() {
       {/* Hero Banner */}
       <section className="hero-section">
         <div className="container">
-          <div className="hero-card">
-            <img
-              src="/images/hero-products.jpg"
-              alt="SINDHU Complete Range of Electrical Products and Power Solutions"
-              className="hero-bg-img"
-            />
-            <div className="hero-overlay" />
+          <div
+            className="hero-card"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured electrical solutions"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onFocus={() => setIsPaused(true)}
+            onBlur={() => setIsPaused(false)}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            <div
+              className="hero-slides-track"
+              style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+            >
+              {HERO_SLIDES.map((slide, idx) => {
+                const HeadingTag = idx === 0 ? 'h1' : 'h2';
+                return (
+                  <div
+                    key={slide.ctaLink}
+                    className="hero-slide"
+                    aria-hidden={slideIdx !== idx}
+                  >
+                    <img
+                      src={slide.image}
+                      alt={slide.alt}
+                      className="hero-bg-img"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                    />
+                    <div className="hero-overlay" />
 
-            <div className="hero-content">
-              <div className="hero-eyebrow">{currentSlide.eyebrow}</div>
-              <h1 className="hero-title" style={{ whiteSpace: 'pre-line' }}>
-                {currentSlide.title}
-              </h1>
+                    <div className="hero-content">
+                      <div className="hero-eyebrow">{slide.eyebrow}</div>
+                      <HeadingTag className="hero-title" style={{ whiteSpace: 'pre-line' }}>
+                        {slide.title}
+                      </HeadingTag>
 
-              <div className="hero-segments">
-                {currentSlide.segments.map((seg, i) => (
-                  <React.Fragment key={seg}>
-                    {i > 0 && <span className="sep">|</span>}
-                    <span className={i === 0 ? 'seg-first' : ''}>{seg}</span>
-                  </React.Fragment>
-                ))}
-              </div>
+                      <div className="hero-segments">
+                        {slide.segments.map((seg, i) => (
+                          <React.Fragment key={seg}>
+                            {i > 0 && <span className="sep">|</span>}
+                            <span className={i === 0 ? 'seg-first' : ''}>{seg}</span>
+                          </React.Fragment>
+                        ))}
+                      </div>
 
-              <Link to={currentSlide.ctaLink} className="btn-primary">
-                <span>{currentSlide.ctaText}</span>
-                <ArrowRight size={17} />
-              </Link>
+                      <Link
+                        to={slide.ctaLink}
+                        className="btn-primary"
+                        tabIndex={slideIdx === idx ? 0 : -1}
+                      >
+                        <span>{slide.ctaText}</span>
+                        <ArrowRight size={17} />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+
+            <button
+              type="button"
+              className="hero-arrow hero-arrow-prev"
+              onClick={goToPrev}
+              aria-label="Previous slide"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              className="hero-arrow hero-arrow-next"
+              onClick={goToNext}
+              aria-label="Next slide"
+            >
+              <ChevronRight size={20} />
+            </button>
           </div>
 
           {/* 3 Carousel Dots */}
           <div className="hero-dots" aria-label="Hero slide selector">
-            {HERO_SLIDES.map((_, idx) => (
+            {HERO_SLIDES.map((slide, idx) => (
               <button
-                key={idx}
+                key={slide.ctaLink}
                 type="button"
                 className={`hero-dot ${slideIdx === idx ? 'active' : ''}`}
                 onClick={() => setSlideIdx(idx)}
-                aria-label={`Slide ${idx + 1}`}
+                aria-label={`Slide ${idx + 1}: ${slide.eyebrow} ${slide.title.replace(/\n/g, ' ')}`}
+                aria-pressed={slideIdx === idx}
               />
             ))}
           </div>
