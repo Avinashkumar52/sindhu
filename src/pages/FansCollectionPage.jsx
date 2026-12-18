@@ -195,14 +195,31 @@ export function FansCollectionPage() {
     []
   );
 
+  const getBrandName = (p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+
+  const urlScopedFans = useMemo(
+    () =>
+      fanBaseProducts.filter((p) => {
+        if (urlType && p.productType !== urlType) return false;
+        if (urlUse && p.fanUse !== urlUse) return false;
+        if (urlSegment && p.fanSegment !== urlSegment) return false;
+        if (urlFinishGroup && p.fanFinishGroup !== urlFinishGroup) return false;
+        if (urlFeature && urlFeature !== 'Remote' && urlFeature !== 'Regulator') {
+          if (!p.fanFeatures || !p.fanFeatures.includes(urlFeature)) return false;
+        }
+        return true;
+      }),
+    [fanBaseProducts, urlType, urlUse, urlSegment, urlFinishGroup, urlFeature]
+  );
+
   const availableBrands = useMemo(
     () =>
-      Array.from(
-        new Set(
-          fanBaseProducts.map((p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU')
-        )
-      ),
-    [fanBaseProducts]
+      Array.from(new Set(urlScopedFans.map(getBrandName))).sort((a, b) => {
+        if (a === 'SINDHU') return 1;
+        if (b === 'SINDHU') return -1;
+        return a.localeCompare(b);
+      }),
+    [urlScopedFans]
   );
 
   const [selectedSeries, setSelectedSeries] = useState(urlSeries ? [urlSeries] : []);
@@ -318,7 +335,21 @@ export function FansCollectionPage() {
     setVisibleCount(9);
   };
 
-  const countFor = (predicate) => fanBaseProducts.filter(predicate).length;
+  const companyScopedFans = useMemo(() => {
+    if (!selectedBrands.length) return urlScopedFans;
+    return urlScopedFans.filter((p) => selectedBrands.includes(getBrandName(p)));
+  }, [urlScopedFans, selectedBrands]);
+
+  const countFor = (predicate) => companyScopedFans.filter(predicate).length;
+  const brandCountFor = (brandName) => urlScopedFans.filter((p) => getBrandName(p) === brandName).length;
+
+  const availableSeries = FAN_FILTER_OPTIONS.series.filter((val) => countFor((p) => p.fanSeries === val) > 0);
+  const availableSweeps = FAN_FILTER_OPTIONS.sweepSize.filter((val) => countFor((p) => p.sweepSize === val) > 0);
+  const availableMotors = FAN_FILTER_OPTIONS.motorTech.filter((val) => countFor((p) => p.motorTech === val) > 0);
+  const availableControllers = FAN_FILTER_OPTIONS.controllerType.filter((val) => countFor((p) => p.controllerType === val) > 0);
+  const availableSpeeds = FAN_FILTER_OPTIONS.speedCount.filter((val) => countFor((p) => p.speedCount === val) > 0);
+  const availableFinishes = FAN_FILTER_OPTIONS.finish.filter((val) => countFor((p) => p.finish === val) > 0);
+
   const displayedFans = filteredFans.slice(0, visibleCount);
 
   return (
@@ -425,148 +456,160 @@ export function FansCollectionPage() {
               </div>
             </div>
 
-            {/* Fan Series */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('series')}>
-                <span>Fan Series</span>
-                {openSections.series ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.series &&
-                FAN_FILTER_OPTIONS.series.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedSeries.includes(val)}
-                      onChange={() => toggleValue(setSelectedSeries, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.fanSeries === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {/* Brands (Companies) */}
+            {availableBrands.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
+                  <span>Brands</span>
+                  {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.brands &&
+                  availableBrands.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedBrands.includes(val)}
+                        onChange={() => toggleValue(setSelectedBrands, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({brandCountFor(val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
 
-            {/* Brands */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
-                <span>Brands</span>
-                {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.brands &&
-                availableBrands.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedBrands.includes(val)}
-                      onChange={() => toggleValue(setSelectedBrands, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">
-                      ({countFor((p) => (BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU') === val)})
-                    </span>
-                  </label>
-                ))}
-            </div>
+            {/* Fan Series */}
+            {availableSeries.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('series')}>
+                  <span>Fan Series</span>
+                  {openSections.series ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.series &&
+                  availableSeries.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedSeries.includes(val)}
+                        onChange={() => toggleValue(setSelectedSeries, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.fanSeries === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
 
             {/* Sweep Size */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('sweepSize')}>
-                <span>Sweep Size</span>
-                {openSections.sweepSize ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.sweepSize &&
-                FAN_FILTER_OPTIONS.sweepSize.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedSweeps.includes(val)}
-                      onChange={() => toggleValue(setSelectedSweeps, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.sweepSize === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {availableSweeps.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('sweepSize')}>
+                  <span>Sweep Size</span>
+                  {openSections.sweepSize ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.sweepSize &&
+                  availableSweeps.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedSweeps.includes(val)}
+                        onChange={() => toggleValue(setSelectedSweeps, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.sweepSize === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
 
             {/* Motor Technology */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('motorTech')}>
-                <span>Motor Technology</span>
-                {openSections.motorTech ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.motorTech &&
-                FAN_FILTER_OPTIONS.motorTech.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedMotors.includes(val)}
-                      onChange={() => toggleValue(setSelectedMotors, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.motorTech === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {availableMotors.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('motorTech')}>
+                  <span>Motor Technology</span>
+                  {openSections.motorTech ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.motorTech &&
+                  availableMotors.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedMotors.includes(val)}
+                        onChange={() => toggleValue(setSelectedMotors, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.motorTech === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
 
             {/* Controller Type */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('controllerType')}>
-                <span>Controller Type</span>
-                {openSections.controllerType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.controllerType &&
-                FAN_FILTER_OPTIONS.controllerType.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedControllers.includes(val)}
-                      onChange={() => toggleValue(setSelectedControllers, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.controllerType === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {availableControllers.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('controllerType')}>
+                  <span>Controller Type</span>
+                  {openSections.controllerType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.controllerType &&
+                  availableControllers.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedControllers.includes(val)}
+                        onChange={() => toggleValue(setSelectedControllers, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.controllerType === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
 
             {/* Number of Speed */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('speedCount')}>
-                <span>Number of Speed</span>
-                {openSections.speedCount ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.speedCount &&
-                FAN_FILTER_OPTIONS.speedCount.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedSpeeds.includes(val)}
-                      onChange={() => toggleValue(setSelectedSpeeds, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.speedCount === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {availableSpeeds.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('speedCount')}>
+                  <span>Number of Speed</span>
+                  {openSections.speedCount ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.speedCount &&
+                  availableSpeeds.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedSpeeds.includes(val)}
+                        onChange={() => toggleValue(setSelectedSpeeds, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.speedCount === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
 
             {/* Color / Finish */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('finish')}>
-                <span>Color / Finish</span>
-                {openSections.finish ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.finish &&
-                FAN_FILTER_OPTIONS.finish.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedFinishes.includes(val)}
-                      onChange={() => toggleValue(setSelectedFinishes, val)}
-                    />
-                    <span className="color-dot" style={{ background: FINISH_SWATCHES[val] || '#CBD5E1' }} />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.finish === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {availableFinishes.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('finish')}>
+                  <span>Color / Finish</span>
+                  {openSections.finish ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.finish &&
+                  availableFinishes.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedFinishes.includes(val)}
+                        onChange={() => toggleValue(setSelectedFinishes, val)}
+                      />
+                      <span className="color-dot" style={{ background: FINISH_SWATCHES[val] || '#CBD5E1' }} />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.finish === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
           </aside>
 
           {/* Right Column */}

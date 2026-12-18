@@ -169,8 +169,6 @@ export function SwitchGearsCollectionPage() {
   );
 
   const [selectedBrands, setSelectedBrands] = useState([]);
-  const [priceFrom, setPriceFrom] = useState('');
-  const [priceTo, setPriceTo] = useState('');
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [selectedWays, setSelectedWays] = useState([]);
   const [selectedPoles, setSelectedPoles] = useState([]);
@@ -181,7 +179,6 @@ export function SwitchGearsCollectionPage() {
 
   const [openSections, setOpenSections] = useState({
     brands: true,
-    price: true,
     productType: true,
     wayConfig: true,
     poleType: true,
@@ -209,16 +206,11 @@ export function SwitchGearsCollectionPage() {
   };
 
   const filteredSwitchGears = useMemo(() => {
-    const minP = priceFrom !== '' ? Number(priceFrom) : null;
-    const maxP = priceTo !== '' ? Number(priceTo) : null;
-
     let list = sgBaseProducts.filter((p) => {
       if (selectedBrands.length) {
         const bName = BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
         if (!selectedBrands.includes(bName)) return false;
       }
-      if (minP !== null && Number.isFinite(minP) && (p.price || 0) < minP) return false;
-      if (maxP !== null && Number.isFinite(maxP) && (p.price || 0) > maxP) return false;
       if (selectedTypes.length && !selectedTypes.includes(p.sgProductType)) return false;
       if (selectedWays.length && !selectedWays.includes(p.wayConfig)) return false;
       if (selectedPoles.length && !selectedPoles.includes(p.poleType)) return false;
@@ -244,8 +236,6 @@ export function SwitchGearsCollectionPage() {
   }, [
     sgBaseProducts,
     selectedBrands,
-    priceFrom,
-    priceTo,
     selectedTypes,
     selectedWays,
     selectedPoles,
@@ -258,9 +248,6 @@ export function SwitchGearsCollectionPage() {
 
   const activeChips = [
     ...selectedBrands.map((v) => ({ label: v, clear: () => toggleValue(setSelectedBrands, v) })),
-    ...(priceFrom !== '' || priceTo !== ''
-      ? [{ label: `Price: ${priceFrom || '0'} – ${priceTo || 'Any'}`, clear: () => { setPriceFrom(''); setPriceTo(''); } }]
-      : []),
     ...selectedTypes.map((v) => ({ label: v, clear: () => toggleValue(setSelectedTypes, v) })),
     ...selectedWays.map((v) => ({ label: `${v} Way`, clear: () => toggleValue(setSelectedWays, v) })),
     ...selectedPoles.map((v) => ({ label: v, clear: () => toggleValue(setSelectedPoles, v) })),
@@ -272,8 +259,6 @@ export function SwitchGearsCollectionPage() {
 
   const clearAllFilters = () => {
     setSelectedBrands([]);
-    setPriceFrom('');
-    setPriceTo('');
     setSelectedTypes([]);
     setSelectedWays([]);
     setSelectedPoles([]);
@@ -284,10 +269,27 @@ export function SwitchGearsCollectionPage() {
     setVisibleCount(12);
   };
 
-  const countFor = (predicate) => sgBaseProducts.filter(predicate).length;
+  const getBrandName = (p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+
+  const companyScopedSg = useMemo(() => {
+    if (!selectedBrands.length) return sgBaseProducts;
+    return sgBaseProducts.filter((p) => selectedBrands.includes(getBrandName(p)));
+  }, [sgBaseProducts, selectedBrands]);
+
+  const countFor = (predicate) => companyScopedSg.filter(predicate).length;
+  const brandCountFor = (brandName) => sgBaseProducts.filter((p) => getBrandName(p) === brandName).length;
+
+  const availableTypes = SWITCHGEAR_PRODUCT_TYPES.filter((val) => countFor((p) => p.sgProductType === val) > 0);
+  const availableWays = SWITCHGEAR_WAYS.filter((val) => countFor((p) => p.wayConfig === val) > 0);
+  const availablePoles = SWITCHGEAR_POLES.filter((val) => countFor((p) => p.poleType === val) > 0);
+  const availablePhases = SWITCHGEAR_PHASES.filter((val) => countFor((p) => p.phase === val) > 0);
+  const availableVoltages = SWITCHGEAR_VOLTAGES.filter((val) => countFor((p) => p.ratedVoltage === val) > 0);
+  const availableCurrents = SWITCHGEAR_CURRENTS.filter((val) => countFor((p) => p.ratedCurrent === val) > 0);
+  const availableSc = SWITCHGEAR_SHORT_CIRCUIT.filter((val) => countFor((p) => p.shortCircuitCapacity === val) > 0);
+
   const displayedItems = filteredSwitchGears.slice(0, visibleCount);
-  const visibleWays = showMoreWays ? SWITCHGEAR_WAYS : SWITCHGEAR_WAYS.slice(0, 3);
-  const visiblePoles = showMorePoles ? SWITCHGEAR_POLES : SWITCHGEAR_POLES.slice(0, 3);
+  const visibleWays = showMoreWays ? availableWays : availableWays.slice(0, 3);
+  const visiblePoles = showMorePoles ? availablePoles : availablePoles.slice(0, 3);
 
   return (
     <div className="page-container" style={{ paddingTop: 0 }}>
@@ -394,218 +396,196 @@ export function SwitchGearsCollectionPage() {
             </div>
 
             {/* 1. Brands */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
-                <span>Brands</span>
-                {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.brands &&
-                availableBrands.map((val) => (
-                  <label key={val} className="filter-option sg-check-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedBrands.includes(val)}
-                      onChange={() => toggleValue(setSelectedBrands, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">
-                      ({countFor((p) => (BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU') === val)})
-                    </span>
-                  </label>
-                ))}
-            </div>
-
-            {/* 2. Price (From & To Range) */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('price')}>
-                <span>Price</span>
-                {openSections.price ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.price && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
-                  <div>
-                    <label htmlFor="sg-price-from" style={{ fontSize: 11.5, color: '#64748B', display: 'block', marginBottom: 4 }}>
-                      From
-                    </label>
-                    <input
-                      id="sg-price-from"
-                      type="number"
-                      min="0"
-                      placeholder="0"
-                      value={priceFrom}
-                      onChange={(e) => setPriceFrom(e.target.value)}
-                      className="sg-range-input"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="sg-price-to" style={{ fontSize: 11.5, color: '#64748B', display: 'block', marginBottom: 4 }}>
-                      To
-                    </label>
-                    <input
-                      id="sg-price-to"
-                      type="number"
-                      min="0"
-                      placeholder="10000"
-                      value={priceTo}
-                      onChange={(e) => setPriceTo(e.target.value)}
-                      className="sg-range-input"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 3. Product Type */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('productType')}>
-                <span>Product Type</span>
-                {openSections.productType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.productType &&
-                SWITCHGEAR_PRODUCT_TYPES.map((val) => (
-                  <label key={val} className="filter-option sg-check-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedTypes.includes(val)}
-                      onChange={() => toggleValue(setSelectedTypes, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.sgProductType === val)})</span>
-                  </label>
-                ))}
-            </div>
-
-            {/* 4. Way Configuration (with Show More / Show Less) */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('wayConfig')}>
-                <span>Way Configuration</span>
-                {openSections.wayConfig ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.wayConfig && (
-                <>
-                  {visibleWays.map((val) => (
+            {availableBrands.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
+                  <span>Brands</span>
+                  {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.brands &&
+                  availableBrands.map((val) => (
                     <label key={val} className="filter-option sg-check-option">
                       <input
                         type="checkbox"
-                        checked={selectedWays.includes(val)}
-                        onChange={() => toggleValue(setSelectedWays, val)}
-                      />
-                      <span style={{ flex: 1 }}>{val} Way</span>
-                      <span className="filter-count">({countFor((p) => p.wayConfig === val)})</span>
-                    </label>
-                  ))}
-                  <button type="button" className="show-more-btn" onClick={() => setShowMoreWays((v) => !v)}>
-                    {showMoreWays ? 'Show Less' : `Show More (${SWITCHGEAR_WAYS.length - 3})`}
-                  </button>
-                </>
-              )}
-            </div>
-
-            {/* 5. Pole Type (with Show More / Show Less) */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('poleType')}>
-                <span>Pole Type</span>
-                {openSections.poleType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.poleType && (
-                <>
-                  {visiblePoles.map((val) => (
-                    <label key={val} className="filter-option sg-check-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedPoles.includes(val)}
-                        onChange={() => toggleValue(setSelectedPoles, val)}
+                        checked={selectedBrands.includes(val)}
+                        onChange={() => toggleValue(setSelectedBrands, val)}
                       />
                       <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({countFor((p) => p.poleType === val)})</span>
+                      <span className="filter-count">({brandCountFor(val)})</span>
                     </label>
                   ))}
-                  <button type="button" className="show-more-btn" onClick={() => setShowMorePoles((v) => !v)}>
-                    {showMorePoles ? 'Show Less' : `Show More (${SWITCHGEAR_POLES.length - 3})`}
-                  </button>
-                </>
-              )}
-            </div>
+              </div>
+            )}
 
-            {/* 6. Phase */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('phase')}>
-                <span>Phase</span>
-                {openSections.phase ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.phase &&
-                SWITCHGEAR_PHASES.map((val) => (
-                  <label key={val} className="filter-option sg-check-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedPhases.includes(val)}
-                      onChange={() => toggleValue(setSelectedPhases, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.phase === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {/* 2. Product Type */}
+            {availableTypes.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('productType')}>
+                  <span>Product Type</span>
+                  {openSections.productType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.productType &&
+                  availableTypes.map((val) => (
+                    <label key={val} className="filter-option sg-check-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedTypes.includes(val)}
+                        onChange={() => toggleValue(setSelectedTypes, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.sgProductType === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
 
-            {/* 7. Rated Voltage */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('ratedVoltage')}>
-                <span>Rated Voltage</span>
-                {openSections.ratedVoltage ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.ratedVoltage &&
-                SWITCHGEAR_VOLTAGES.map((val) => (
-                  <label key={val} className="filter-option sg-check-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedVoltages.includes(val)}
-                      onChange={() => toggleValue(setSelectedVoltages, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.ratedVoltage === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {/* 3. Way Configuration (with Show More / Show Less) */}
+            {availableWays.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('wayConfig')}>
+                  <span>Way Configuration</span>
+                  {openSections.wayConfig ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.wayConfig && (
+                  <>
+                    {visibleWays.map((val) => (
+                      <label key={val} className="filter-option sg-check-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedWays.includes(val)}
+                          onChange={() => toggleValue(setSelectedWays, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val} Way</span>
+                        <span className="filter-count">({countFor((p) => p.wayConfig === val)})</span>
+                      </label>
+                    ))}
+                    {availableWays.length > 3 && (
+                      <button type="button" className="show-more-btn" onClick={() => setShowMoreWays((v) => !v)}>
+                        {showMoreWays ? 'Show Less' : `Show More (${availableWays.length - 3})`}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
 
-            {/* 8. Rated Current */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('ratedCurrent')}>
-                <span>Rated Current</span>
-                {openSections.ratedCurrent ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.ratedCurrent &&
-                SWITCHGEAR_CURRENTS.map((val) => (
-                  <label key={val} className="filter-option sg-check-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedCurrents.includes(val)}
-                      onChange={() => toggleValue(setSelectedCurrents, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.ratedCurrent === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {/* 4. Pole Type (with Show More / Show Less) */}
+            {availablePoles.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('poleType')}>
+                  <span>Pole Type</span>
+                  {openSections.poleType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.poleType && (
+                  <>
+                    {visiblePoles.map((val) => (
+                      <label key={val} className="filter-option sg-check-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedPoles.includes(val)}
+                          onChange={() => toggleValue(setSelectedPoles, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({countFor((p) => p.poleType === val)})</span>
+                      </label>
+                    ))}
+                    {availablePoles.length > 3 && (
+                      <button type="button" className="show-more-btn" onClick={() => setShowMorePoles((v) => !v)}>
+                        {showMorePoles ? 'Show Less' : `Show More (${availablePoles.length - 3})`}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
 
-            {/* 9. Short-Circuit Withstand Capacity */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('shortCircuit')}>
-                <span>Short-Circuit Withstand Capacity</span>
-                {openSections.shortCircuit ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.shortCircuit &&
-                SWITCHGEAR_SHORT_CIRCUIT.map((val) => (
-                  <label key={val} className="filter-option sg-check-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedSc.includes(val)}
-                      onChange={() => toggleValue(setSelectedSc, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.shortCircuitCapacity === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {/* 5. Phase */}
+            {availablePhases.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('phase')}>
+                  <span>Phase</span>
+                  {openSections.phase ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.phase &&
+                  availablePhases.map((val) => (
+                    <label key={val} className="filter-option sg-check-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedPhases.includes(val)}
+                        onChange={() => toggleValue(setSelectedPhases, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.phase === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
+
+            {/* 6. Rated Voltage */}
+            {availableVoltages.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('ratedVoltage')}>
+                  <span>Rated Voltage</span>
+                  {openSections.ratedVoltage ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.ratedVoltage &&
+                  availableVoltages.map((val) => (
+                    <label key={val} className="filter-option sg-check-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedVoltages.includes(val)}
+                        onChange={() => toggleValue(setSelectedVoltages, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.ratedVoltage === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
+
+            {/* 7. Rated Current */}
+            {availableCurrents.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('ratedCurrent')}>
+                  <span>Rated Current</span>
+                  {openSections.ratedCurrent ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.ratedCurrent &&
+                  availableCurrents.map((val) => (
+                    <label key={val} className="filter-option sg-check-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedCurrents.includes(val)}
+                        onChange={() => toggleValue(setSelectedCurrents, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.ratedCurrent === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
+
+            {/* 8. Short-Circuit Withstand Capacity */}
+            {availableSc.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('shortCircuit')}>
+                  <span>Short-Circuit Withstand Capacity</span>
+                  {openSections.shortCircuit ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.shortCircuit &&
+                  availableSc.map((val) => (
+                    <label key={val} className="filter-option sg-check-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedSc.includes(val)}
+                        onChange={() => toggleValue(setSelectedSc, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.shortCircuitCapacity === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
           </aside>
 
           {/* Right Column */}
@@ -675,7 +655,7 @@ export function SwitchGearsCollectionPage() {
               <div className="surface-panel" style={{ textAlign: 'center', padding: 48 }}>
                 <h3 style={{ color: '#0B356E', marginBottom: 8 }}>No Matching Switch Gears Found</h3>
                 <p style={{ margin: '0 0 18px', color: '#475569' }}>
-                  Try adjusting your filters or price range to view available products.
+                  Try adjusting your filters to view available products.
                 </p>
                 <button type="button" className="btn-primary" onClick={clearAllFilters}>
                   Clear All Filters

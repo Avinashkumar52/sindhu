@@ -258,10 +258,24 @@ export function LightsCollectionPage() {
     setVisibleCount(12);
   };
 
-  const countFor = (predicate) => lightBaseProducts.filter(predicate).length;
+  const getBrandName = (p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+
+  const companyScopedLights = useMemo(() => {
+    if (!selectedBrands.length) return lightBaseProducts;
+    return lightBaseProducts.filter((p) => selectedBrands.includes(getBrandName(p)));
+  }, [lightBaseProducts, selectedBrands]);
+
+  const countFor = (predicate) => companyScopedLights.filter(predicate).length;
+  const brandCountFor = (brandName) => lightBaseProducts.filter((p) => getBrandName(p) === brandName).length;
+
+  const availableTypes = LIGHTING_PRODUCT_TYPES.filter((val) => countFor((p) => p.lightingType === val) > 0);
+  const availableWattages = LIGHTING_WATTAGES.filter((val) => countFor((p) => p.wattageValue === val) > 0);
+  const availableIpRatings = LIGHTING_IP_RATINGS.filter((val) => countFor((p) => p.ipRating === val) > 0);
+  const availableApps = LIGHTING_APPLICATIONS.filter((val) => countFor((p) => p.lightingApp === val) > 0);
+
   const displayedLights = filteredLights.slice(0, visibleCount);
-  const visibleTypesList = showMoreTypes ? LIGHTING_PRODUCT_TYPES : LIGHTING_PRODUCT_TYPES.slice(0, 5);
-  const visibleWattagesList = showMoreWattages ? LIGHTING_WATTAGES : LIGHTING_WATTAGES.slice(0, 5);
+  const visibleTypesList = showMoreTypes ? availableTypes : availableTypes.slice(0, 5);
+  const visibleWattagesList = showMoreWattages ? availableWattages : availableWattages.slice(0, 5);
 
   return (
     <div className="page-container" style={{ paddingTop: 0 }}>
@@ -368,130 +382,138 @@ export function LightsCollectionPage() {
             </div>
 
             {/* Brands */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
-                <span>Brands</span>
-                {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.brands &&
-                availableBrands.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedBrands.includes(val)}
-                      onChange={() => toggleValue(setSelectedBrands, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">
-                      ({countFor((p) => (BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU') === val)})
-                    </span>
-                  </label>
-                ))}
-            </div>
+            {availableBrands.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
+                  <span>Brands</span>
+                  {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.brands &&
+                  availableBrands.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedBrands.includes(val)}
+                        onChange={() => toggleValue(setSelectedBrands, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({brandCountFor(val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
 
             {/* Lighting Products (with Show More / Show Less) */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('lightingTypes')}>
-                <span>Lighting Products</span>
-                {openSections.lightingTypes ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.lightingTypes && (
-                <>
-                  {visibleTypesList.map((val) => (
-                    <label key={val} className="filter-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedTypes.includes(val)}
-                        onChange={() => toggleValue(setSelectedTypes, val)}
-                      />
-                      <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({countFor((p) => p.lightingType === val)})</span>
-                    </label>
-                  ))}
-                  {LIGHTING_PRODUCT_TYPES.length > 5 && (
-                    <button
-                      type="button"
-                      className="show-more-btn"
-                      onClick={() => setShowMoreTypes((v) => !v)}
-                    >
-                      {showMoreTypes ? 'Show Less' : `Show More (${LIGHTING_PRODUCT_TYPES.length - 5})`}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
+            {availableTypes.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('lightingTypes')}>
+                  <span>Lighting Products</span>
+                  {openSections.lightingTypes ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.lightingTypes && (
+                  <>
+                    {visibleTypesList.map((val) => (
+                      <label key={val} className="filter-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedTypes.includes(val)}
+                          onChange={() => toggleValue(setSelectedTypes, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({countFor((p) => p.lightingType === val)})</span>
+                      </label>
+                    ))}
+                    {availableTypes.length > 5 && (
+                      <button
+                        type="button"
+                        className="show-more-btn"
+                        onClick={() => setShowMoreTypes((v) => !v)}
+                      >
+                        {showMoreTypes ? 'Show Less' : `Show More (${availableTypes.length - 5})`}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
 
             {/* Wattage (W) (with Show More / Show Less) */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('wattages')}>
-                <span>Wattage (W)</span>
-                {openSections.wattages ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.wattages && (
-                <>
-                  {visibleWattagesList.map((val) => (
+            {availableWattages.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('wattages')}>
+                  <span>Wattage (W)</span>
+                  {openSections.wattages ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.wattages && (
+                  <>
+                    {visibleWattagesList.map((val) => (
+                      <label key={val} className="filter-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedWattages.includes(val)}
+                          onChange={() => toggleValue(setSelectedWattages, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({countFor((p) => p.wattageValue === val)})</span>
+                      </label>
+                    ))}
+                    {availableWattages.length > 5 && (
+                      <button
+                        type="button"
+                        className="show-more-btn"
+                        onClick={() => setShowMoreWattages((v) => !v)}
+                      >
+                        {showMoreWattages ? 'Show Less' : `Show More (${availableWattages.length - 5})`}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* IP Rating */}
+            {availableIpRatings.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('ipRating')}>
+                  <span>IP Rating</span>
+                  {openSections.ipRating ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.ipRating &&
+                  availableIpRatings.map((val) => (
                     <label key={val} className="filter-option">
                       <input
                         type="checkbox"
-                        checked={selectedWattages.includes(val)}
-                        onChange={() => toggleValue(setSelectedWattages, val)}
+                        checked={selectedIpRatings.includes(val)}
+                        onChange={() => toggleValue(setSelectedIpRatings, val)}
                       />
                       <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({countFor((p) => p.wattageValue === val)})</span>
+                      <span className="filter-count">({countFor((p) => p.ipRating === val)})</span>
                     </label>
                   ))}
-                  {LIGHTING_WATTAGES.length > 5 && (
-                    <button
-                      type="button"
-                      className="show-more-btn"
-                      onClick={() => setShowMoreWattages((v) => !v)}
-                    >
-                      {showMoreWattages ? 'Show Less' : `Show More (${LIGHTING_WATTAGES.length - 5})`}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-
-            {/* IP Rating */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('ipRating')}>
-                <span>IP Rating</span>
-                {openSections.ipRating ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.ipRating &&
-                LIGHTING_IP_RATINGS.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedIpRatings.includes(val)}
-                      onChange={() => toggleValue(setSelectedIpRatings, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.ipRating === val)})</span>
-                  </label>
-                ))}
-            </div>
+              </div>
+            )}
 
             {/* Application */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('application')}>
-                <span>Application</span>
-                {openSections.application ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.application &&
-                LIGHTING_APPLICATIONS.map((val) => (
-                  <label key={val} className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedApps.includes(val)}
-                      onChange={() => toggleValue(setSelectedApps, val)}
-                    />
-                    <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => p.lightingApp === val)})</span>
-                  </label>
-                ))}
-            </div>
+            {availableApps.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('application')}>
+                  <span>Application</span>
+                  {openSections.application ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.application &&
+                  availableApps.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedApps.includes(val)}
+                        onChange={() => toggleValue(setSelectedApps, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.lightingApp === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
           </aside>
 
           {/* Right Column */}

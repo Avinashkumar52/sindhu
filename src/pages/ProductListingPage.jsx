@@ -26,7 +26,6 @@ import { useWishlist } from '../context/WishlistContext';
 import { QuickViewModal } from '../components/QuickViewModal';
 
 const FILTER_OPTIONS = {
-  availability: ['In Stock', 'Out of Stock'],
   color: ['Black', 'Blue', 'Gray', 'Green', 'Grey', 'Red', 'White', 'Yellow'],
   category: ['Fans', 'Lights', 'Home Wires', 'Switch Gears', 'Water Heater'],
   cableSize: ['1.00 SQMM', '1.50 SQMM', '2.50 SQMM', '4.00 SQMM', '6.00 SQMM'],
@@ -302,7 +301,37 @@ export function ProductListingPage() {
     setVisibleCount(12);
   };
 
-  const countFor = (predicate) => scopedBaseProducts.filter(predicate).length;
+  const getBrandName = (p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+
+  const categoryScopedProducts = useMemo(() => {
+    if (!selectedCategories.length) return scopedBaseProducts;
+    return scopedBaseProducts.filter((p) => selectedCategories.includes(p.collectionCategory));
+  }, [scopedBaseProducts, selectedCategories]);
+
+  const availableBrands = useMemo(
+    () =>
+      Array.from(new Set(categoryScopedProducts.map(getBrandName))).sort((a, b) => {
+        if (a === 'SINDHU') return 1;
+        if (b === 'SINDHU') return -1;
+        return a.localeCompare(b);
+      }),
+    [categoryScopedProducts]
+  );
+
+  const companyScopedProducts = useMemo(() => {
+    if (!selectedBrands.length) return categoryScopedProducts;
+    return categoryScopedProducts.filter((p) => selectedBrands.includes(getBrandName(p)));
+  }, [categoryScopedProducts, selectedBrands]);
+
+  const countFor = (predicate) => companyScopedProducts.filter(predicate).length;
+  const brandCountFor = (brandName) => categoryScopedProducts.filter((p) => getBrandName(p) === brandName).length;
+  const categoryCountFor = (cat) => scopedBaseProducts.filter((p) => p.collectionCategory === cat).length;
+
+  const availableCategories = FILTER_OPTIONS.category.filter((val) => categoryCountFor(val) > 0);
+  const availableColors = FILTER_OPTIONS.color.filter((val) => countFor((p) => p.color === val) > 0);
+  const availableSizes = FILTER_OPTIONS.cableSize.filter((val) => countFor((p) => p.cableSize === val) > 0);
+  const availableLengths = FILTER_OPTIONS.cableLength.filter((val) => countFor((p) => p.cableLength === val) > 0);
+  const availableTypes = FILTER_OPTIONS.productType.filter((val) => countFor((p) => p.wireType === val) > 0);
 
   const bannerTitle =
     routeSubcategory?.name ||
@@ -454,153 +483,159 @@ export function ProductListingPage() {
               </div>
             </div>
 
-            {/* Brands */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
-                <span>Brands</span>
-                {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.brands &&
-                Array.from(
-                  new Set(
-                    PRODUCTS.filter(
-                      (p) => selectedCategories.length === 0 || selectedCategories.includes(p.collectionCategory)
-                    ).map((p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU')
-                  )
-                ).map((val) => {
-                  const cnt = countFor((p) => (BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU') === val);
-                  return (
-                    <label key={val} className="filter-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedBrands.includes(val)}
-                        onChange={() => toggleValue(setSelectedBrands, val)}
-                      />
-                      <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({cnt})</span>
-                    </label>
-                  );
-                })}
-            </div>
+            {/* Brands (Companies) */}
+            {availableBrands.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
+                  <span>Brands</span>
+                  {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.brands &&
+                  availableBrands.map((val) => {
+                    const cnt = brandCountFor(val);
+                    return (
+                      <label key={val} className="filter-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedBrands.includes(val)}
+                          onChange={() => toggleValue(setSelectedBrands, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({cnt})</span>
+                      </label>
+                    );
+                  })}
+              </div>
+            )}
 
             {/* Color */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('color')}>
-                <span>Color</span>
-                {openSections.color ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.color &&
-                FILTER_OPTIONS.color.map((val) => {
-                  const cnt = countFor((p) => p.color === val);
-                  return (
-                    <label key={val} className="filter-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedColors.includes(val)}
-                        onChange={() => toggleValue(setSelectedColors, val)}
-                      />
-                      <span
-                        className="color-dot"
-                        style={{ background: COLOR_SWATCHES[val] || '#CBD5E1' }}
-                      />
-                      <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({cnt})</span>
-                    </label>
-                  );
-                })}
-            </div>
+            {availableColors.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('color')}>
+                  <span>Color</span>
+                  {openSections.color ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.color &&
+                  availableColors.map((val) => {
+                    const cnt = countFor((p) => p.color === val);
+                    return (
+                      <label key={val} className="filter-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedColors.includes(val)}
+                          onChange={() => toggleValue(setSelectedColors, val)}
+                        />
+                        <span
+                          className="color-dot"
+                          style={{ background: COLOR_SWATCHES[val] || '#CBD5E1' }}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({cnt})</span>
+                      </label>
+                    );
+                  })}
+              </div>
+            )}
 
             {/* Product Category */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('category')}>
-                <span>Product Category</span>
-                {openSections.category ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.category &&
-                FILTER_OPTIONS.category.map((val) => {
-                  const cnt = countFor((p) => p.collectionCategory === val);
-                  return (
-                    <label key={val} className="filter-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedCategories.includes(val)}
-                        onChange={() => toggleValue(setSelectedCategories, val)}
-                      />
-                      <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({cnt})</span>
-                    </label>
-                  );
-                })}
-            </div>
+            {!routeCategory && availableCategories.length > 1 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('category')}>
+                  <span>Product Category</span>
+                  {openSections.category ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.category &&
+                  availableCategories.map((val) => {
+                    const cnt = categoryCountFor(val);
+                    return (
+                      <label key={val} className="filter-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedCategories.includes(val)}
+                          onChange={() => toggleValue(setSelectedCategories, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({cnt})</span>
+                      </label>
+                    );
+                  })}
+              </div>
+            )}
 
             {/* Cable Size */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('cableSize')}>
-                <span>Cable Size</span>
-                {openSections.cableSize ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.cableSize &&
-                FILTER_OPTIONS.cableSize.map((val) => {
-                  const cnt = countFor((p) => p.cableSize === val);
-                  return (
-                    <label key={val} className="filter-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedSizes.includes(val)}
-                        onChange={() => toggleValue(setSelectedSizes, val)}
-                      />
-                      <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({cnt})</span>
-                    </label>
-                  );
-                })}
-            </div>
+            {availableSizes.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('cableSize')}>
+                  <span>Cable Size</span>
+                  {openSections.cableSize ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.cableSize &&
+                  availableSizes.map((val) => {
+                    const cnt = countFor((p) => p.cableSize === val);
+                    return (
+                      <label key={val} className="filter-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedSizes.includes(val)}
+                          onChange={() => toggleValue(setSelectedSizes, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({cnt})</span>
+                      </label>
+                    );
+                  })}
+              </div>
+            )}
 
             {/* Cable Length */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('cableLength')}>
-                <span>Cable Length</span>
-                {openSections.cableLength ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.cableLength &&
-                FILTER_OPTIONS.cableLength.map((val) => {
-                  const cnt = countFor((p) => p.cableLength === val);
-                  return (
-                    <label key={val} className="filter-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedLengths.includes(val)}
-                        onChange={() => toggleValue(setSelectedLengths, val)}
-                      />
-                      <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({cnt})</span>
-                    </label>
-                  );
-                })}
-            </div>
+            {availableLengths.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('cableLength')}>
+                  <span>Cable Length</span>
+                  {openSections.cableLength ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.cableLength &&
+                  availableLengths.map((val) => {
+                    const cnt = countFor((p) => p.cableLength === val);
+                    return (
+                      <label key={val} className="filter-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedLengths.includes(val)}
+                          onChange={() => toggleValue(setSelectedLengths, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({cnt})</span>
+                      </label>
+                    );
+                  })}
+              </div>
+            )}
 
             {/* Product Type */}
-            <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('productType')}>
-                <span>Product Type</span>
-                {openSections.productType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              {openSections.productType &&
-                FILTER_OPTIONS.productType.map((val) => {
-                  const cnt = countFor((p) => p.wireType === val);
-                  return (
-                    <label key={val} className="filter-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedTypes.includes(val)}
-                        onChange={() => toggleValue(setSelectedTypes, val)}
-                      />
-                      <span style={{ flex: 1 }}>{val}</span>
-                      <span className="filter-count">({cnt})</span>
-                    </label>
-                  );
-                })}
-            </div>
+            {availableTypes.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('productType')}>
+                  <span>Product Type</span>
+                  {openSections.productType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.productType &&
+                  availableTypes.map((val) => {
+                    const cnt = countFor((p) => p.wireType === val);
+                    return (
+                      <label key={val} className="filter-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedTypes.includes(val)}
+                          onChange={() => toggleValue(setSelectedTypes, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({cnt})</span>
+                      </label>
+                    );
+                  })}
+              </div>
+            )}
           </aside>
 
           {/* Right Column: Toolbar, Chips, Grid/List, Load More */}
