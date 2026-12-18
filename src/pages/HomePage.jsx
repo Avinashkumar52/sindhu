@@ -100,9 +100,9 @@ export function HomePage() {
     if (isPaused) return undefined;
     const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 4500);
+    }, 2600);
     return () => window.clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, slideIdx]);
 
   const goToPrev = () => {
     setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
@@ -144,8 +144,6 @@ export function HomePage() {
             role="region"
             aria-roledescription="carousel"
             aria-label="Featured electrical solutions"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
             onFocus={() => setIsPaused(true)}
             onBlur={() => setIsPaused(false)}
             onTouchStart={handleTouchStart}
@@ -167,7 +165,7 @@ export function HomePage() {
                       src={slide.image}
                       alt={slide.alt}
                       className="hero-bg-img"
-                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      loading="eager"
                       fetchPriority={idx === 0 ? 'high' : undefined}
                       fallbackSrc="/images/hero-products.jpg"
                     />
