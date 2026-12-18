@@ -1,15 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  Phone,
-  MessageCircle,
-  Mail,
   Search,
   ChevronDown,
   ChevronRight,
   Menu,
   X,
-  User,
   Heart,
   ShoppingCart,
   Trash2,
@@ -171,7 +167,7 @@ export function Layout({ children }) {
         onMouseLeave={closeMega}
       >
         <div className="container">
-          {/* Desktop Top Bar: Logo + Large Search + Account / Wishlist / Cart + Contacts */}
+          {/* Desktop Top Bar: Logo + Right Search Pill */}
           <div className="header-top">
             <Link to="/" aria-label="SINDHU Home" onClick={closeMega}>
               <BrandLogo />
@@ -179,65 +175,6 @@ export function Layout({ children }) {
 
             <div className="header-top-search">
               <SmartSearchBar fullWidth />
-            </div>
-
-            <div className="header-actions-group">
-              <div className="header-contacts-compact">
-                <a href={`tel:${CONTACT_INFO.phone1.replace(/\s+/g, '')}`} className="contact-pill" title={CONTACT_INFO.phone1}>
-                  <span className="contact-icon-circle">
-                    <Phone size={13} />
-                  </span>
-                  <span>{CONTACT_INFO.phone1}</span>
-                </a>
-                <a
-                  href={`https://wa.me/${CONTACT_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="contact-pill"
-                  title={`WhatsApp ${CONTACT_INFO.whatsapp}`}
-                >
-                  <span className="contact-icon-circle whatsapp">
-                    <MessageCircle size={13} />
-                  </span>
-                </a>
-              </div>
-
-              <div className="header-icon-actions">
-                <Link
-                  to="/enquiry"
-                  className="header-action-btn"
-                  aria-label="User Account & Enquiries"
-                  title="Enquiry Account"
-                >
-                  <User size={20} />
-                </Link>
-
-                <button
-                  type="button"
-                  className="header-action-btn"
-                  onClick={openWishlist}
-                  aria-label={`Open wishlist (${wishlistIds.length})`}
-                  title="Wishlist"
-                >
-                  <Heart size={20} />
-                  {wishlistIds.length > 0 && (
-                    <span className="header-action-badge">{wishlistIds.length}</span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  className="header-action-btn"
-                  onClick={openDrawer}
-                  aria-label={`Open enquiry cart (${totalUnits})`}
-                  title="Enquiry Cart"
-                >
-                  <ShoppingCart size={20} />
-                  {totalUnits > 0 && (
-                    <span className="header-action-badge yellow">{totalUnits}</span>
-                  )}
-                </button>
-              </div>
             </div>
           </div>
 
