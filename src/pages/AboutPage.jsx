@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ShieldCheck, Zap, Building2, ArrowRight } from 'lucide-react';
+import { ChevronRight, ShieldCheck, Zap, Building2, ArrowRight, Store, Briefcase } from 'lucide-react';
 
 export function AboutPage() {
   return (
@@ -74,6 +74,65 @@ export function AboutPage() {
               requirements and home construction to bulk material supply and project-based
               solutions, we support customers at every stage.
             </p>
+          </div>
+        </div>
+
+        {/* Our Business Divisions */}
+        <div style={{ marginBottom: 28 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: '#0B356E', marginBottom: 14 }}>
+            Our Business Divisions
+          </h2>
+          <div className="cards-grid-2" style={{ gap: 18 }}>
+            <div className="surface-panel" style={{ borderTop: '3px solid #0B356E' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                <Store size={24} color="#0B356E" />
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: '#0B356E',
+                    background: '#EEF5FD',
+                    padding: '4px 10px',
+                    borderRadius: 999,
+                  }}
+                >
+                  Retail &amp; Services
+                </span>
+              </div>
+              <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0B356E', marginBottom: 8 }}>
+                SINDHU ELECTRICALS &amp; SMART HOME SOLUTIONS
+              </h3>
+              <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, margin: 0 }}>
+                Providing complete electrical, plumbing, sanitary, agricultural and smart home
+                solutions with personalised product selection, technical guidance, installation
+                support and after-sales services.
+              </p>
+            </div>
+
+            <div className="surface-panel" style={{ borderTop: '3px solid #FFCF25' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                <Briefcase size={24} color="#0B356E" />
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: '#0B356E',
+                    background: '#FEF9C3',
+                    padding: '4px 10px',
+                    borderRadius: 999,
+                  }}
+                >
+                  Wholesale &amp; Distribution
+                </span>
+              </div>
+              <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0B356E', marginBottom: 8 }}>
+                SINDHU ELECTRICALS AND POWER SOLUTIONS
+              </h3>
+              <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, margin: 0 }}>
+                Supporting retailers, dealers, contractors and project buyers through wholesale
+                supply, product distribution, bulk procurement and dedicated business support.
+              </p>
+            </div>
           </div>
         </div>
 
