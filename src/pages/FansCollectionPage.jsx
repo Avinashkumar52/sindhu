@@ -19,7 +19,7 @@ import {
   List,
   X,
 } from 'lucide-react';
-import { PRODUCTS, FAN_FINISHES } from '../data/catalogue';
+import { PRODUCTS, BRANDS, FAN_FINISHES } from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -36,7 +36,6 @@ const FAN_FILTER_OPTIONS = {
     'Exhaust Fans',
     'Industrial Fans',
   ],
-  availability: ['In Stock', 'Out of Stock'],
   sweepSize: ['1200 mm', 'Below 1200 mm', 'Above 1200 mm'],
   motorTech: ['BLDC', 'Regular'],
   controllerType: ['Regulator', 'Remote'],
@@ -80,8 +79,8 @@ function FanProductCard({ product, viewMode, onQuickView }) {
           <Heart size={16} fill={isWishlisted ? '#DC2626' : 'none'} color={isWishlisted ? '#DC2626' : '#475569'} />
         </button>
 
-        <span className={`stock-badge-corner ${product.inStock ? 'in' : 'out'}`}>
-          {product.inStock ? 'In Stock' : 'Out of Stock'}
+        <span className="stock-badge-corner in">
+          {BRANDS.find((b) => b.id === product.brandId)?.name || 'SINDHU'}
         </span>
 
         <Link to={`/product/${product.id}`} className="collection-card-img-link">
@@ -196,8 +195,18 @@ export function FansCollectionPage() {
     []
   );
 
+  const availableBrands = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          fanBaseProducts.map((p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU')
+        )
+      ),
+    [fanBaseProducts]
+  );
+
   const [selectedSeries, setSelectedSeries] = useState(urlSeries ? [urlSeries] : []);
-  const [selectedAvailability, setSelectedAvailability] = useState([]);
+  const [selectedBrands, setSelectedBrands] = useState([]);
   const [selectedSweeps, setSelectedSweeps] = useState([]);
   const [selectedMotors, setSelectedMotors] = useState(urlMotor ? [urlMotor] : []);
   const [selectedControllers, setSelectedControllers] = useState(
@@ -214,7 +223,7 @@ export function FansCollectionPage() {
 
   const [openSections, setOpenSections] = useState({
     series: true,
-    availability: true,
+    brands: true,
     sweepSize: true,
     motorTech: true,
     controllerType: true,
@@ -247,9 +256,9 @@ export function FansCollectionPage() {
       }
 
       if (selectedSeries.length && !selectedSeries.includes(p.fanSeries)) return false;
-      if (selectedAvailability.length) {
-        const label = p.inStock ? 'In Stock' : 'Out of Stock';
-        if (!selectedAvailability.includes(label)) return false;
+      if (selectedBrands.length) {
+        const bName = BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+        if (!selectedBrands.includes(bName)) return false;
       }
       if (selectedSweeps.length && !selectedSweeps.includes(p.sweepSize)) return false;
       if (selectedMotors.length && !selectedMotors.includes(p.motorTech)) return false;
@@ -279,7 +288,7 @@ export function FansCollectionPage() {
     urlFinishGroup,
     urlFeature,
     selectedSeries,
-    selectedAvailability,
+    selectedBrands,
     selectedSweeps,
     selectedMotors,
     selectedControllers,
@@ -290,7 +299,7 @@ export function FansCollectionPage() {
 
   const activeChips = [
     ...selectedSeries.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSeries, v) })),
-    ...selectedAvailability.map((v) => ({ label: v, clear: () => toggleValue(setSelectedAvailability, v) })),
+    ...selectedBrands.map((v) => ({ label: v, clear: () => toggleValue(setSelectedBrands, v) })),
     ...selectedSweeps.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSweeps, v) })),
     ...selectedMotors.map((v) => ({ label: `${v} Motor`, clear: () => toggleValue(setSelectedMotors, v) })),
     ...selectedControllers.map((v) => ({ label: v, clear: () => toggleValue(setSelectedControllers, v) })),
@@ -300,7 +309,7 @@ export function FansCollectionPage() {
 
   const clearAllFilters = () => {
     setSelectedSeries([]);
-    setSelectedAvailability([]);
+    setSelectedBrands([]);
     setSelectedSweeps([]);
     setSelectedMotors([]);
     setSelectedControllers([]);
@@ -436,22 +445,24 @@ export function FansCollectionPage() {
                 ))}
             </div>
 
-            {/* Availability */}
+            {/* Brands */}
             <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('availability')}>
-                <span>Availability</span>
-                {openSections.availability ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
+                <span>Brands</span>
+                {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
-              {openSections.availability &&
-                FAN_FILTER_OPTIONS.availability.map((val) => (
+              {openSections.brands &&
+                availableBrands.map((val) => (
                   <label key={val} className="filter-option">
                     <input
                       type="checkbox"
-                      checked={selectedAvailability.includes(val)}
-                      onChange={() => toggleValue(setSelectedAvailability, val)}
+                      checked={selectedBrands.includes(val)}
+                      onChange={() => toggleValue(setSelectedBrands, val)}
                     />
                     <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => (p.inStock ? 'In Stock' : 'Out of Stock') === val)})</span>
+                    <span className="filter-count">
+                      ({countFor((p) => (BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU') === val)})
+                    </span>
                   </label>
                 ))}
             </div>

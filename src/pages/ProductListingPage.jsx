@@ -76,8 +76,8 @@ function ProductGridCard({ product, viewMode, onQuickView }) {
           <Heart size={16} fill={isWishlisted ? '#DC2626' : 'none'} color={isWishlisted ? '#DC2626' : '#475569'} />
         </button>
 
-        <span className={`stock-badge-corner ${product.inStock ? 'in' : 'out'}`}>
-          {product.inStock ? 'In Stock' : 'Out of Stock'}
+        <span className="stock-badge-corner in">
+          {BRANDS.find((b) => b.id === product.brandId)?.name || 'SINDHU'}
         </span>
 
         <Link to={`/product/${product.id}`} className="collection-card-img-link">
@@ -191,7 +191,7 @@ export function ProductListingPage() {
       ? routeCategory.subcategories.find((s) => s.id === subcategoryId)
       : null;
 
-  const [selectedAvailability, setSelectedAvailability] = useState([]);
+  const [selectedBrands, setSelectedBrands] = useState([]);
   const [selectedColors, setSelectedColors] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState(urlCat ? [urlCat] : []);
   const [selectedSizes, setSelectedSizes] = useState(urlSize ? [urlSize] : []);
@@ -206,7 +206,7 @@ export function ProductListingPage() {
   }, [urlCat, urlType, urlLength, urlSize]);
 
   const [openSections, setOpenSections] = useState({
-    availability: true,
+    brands: true,
     color: true,
     category: true,
     cableSize: true,
@@ -248,9 +248,9 @@ export function ProductListingPage() {
 
   const filteredProducts = useMemo(() => {
     let list = scopedBaseProducts.filter((p) => {
-      if (selectedAvailability.length) {
-        const label = p.inStock ? 'In Stock' : 'Out of Stock';
-        if (!selectedAvailability.includes(label)) return false;
+      if (selectedBrands.length) {
+        const bName = BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+        if (!selectedBrands.includes(bName)) return false;
       }
       if (selectedColors.length && !selectedColors.includes(p.color)) return false;
       if (selectedCategories.length && !selectedCategories.includes(p.collectionCategory)) return false;
@@ -274,7 +274,7 @@ export function ProductListingPage() {
     return list;
   }, [
     scopedBaseProducts,
-    selectedAvailability,
+    selectedBrands,
     selectedColors,
     selectedCategories,
     selectedSizes,
@@ -284,7 +284,7 @@ export function ProductListingPage() {
   ]);
 
   const activeChips = [
-    ...selectedAvailability.map((v) => ({ label: v, clear: () => toggleValue(setSelectedAvailability, v) })),
+    ...selectedBrands.map((v) => ({ label: v, clear: () => toggleValue(setSelectedBrands, v) })),
     ...selectedColors.map((v) => ({ label: `Color: ${v}`, clear: () => toggleValue(setSelectedColors, v) })),
     ...selectedCategories.map((v) => ({ label: v, clear: () => toggleValue(setSelectedCategories, v) })),
     ...selectedSizes.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSizes, v) })),
@@ -293,7 +293,7 @@ export function ProductListingPage() {
   ];
 
   const clearAllFilters = () => {
-    setSelectedAvailability([]);
+    setSelectedBrands([]);
     setSelectedColors([]);
     setSelectedCategories([]);
     setSelectedSizes([]);
@@ -454,21 +454,27 @@ export function ProductListingPage() {
               </div>
             </div>
 
-            {/* Availability */}
+            {/* Brands */}
             <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('availability')}>
-                <span>Availability</span>
-                {openSections.availability ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
+                <span>Brands</span>
+                {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
-              {openSections.availability &&
-                FILTER_OPTIONS.availability.map((val) => {
-                  const cnt = countFor((p) => (p.inStock ? 'In Stock' : 'Out of Stock') === val);
+              {openSections.brands &&
+                Array.from(
+                  new Set(
+                    PRODUCTS.filter(
+                      (p) => selectedCategories.length === 0 || selectedCategories.includes(p.collectionCategory)
+                    ).map((p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU')
+                  )
+                ).map((val) => {
+                  const cnt = countFor((p) => (BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU') === val);
                   return (
                     <label key={val} className="filter-option">
                       <input
                         type="checkbox"
-                        checked={selectedAvailability.includes(val)}
-                        onChange={() => toggleValue(setSelectedAvailability, val)}
+                        checked={selectedBrands.includes(val)}
+                        onChange={() => toggleValue(setSelectedBrands, val)}
                       />
                       <span style={{ flex: 1 }}>{val}</span>
                       <span className="filter-count">({cnt})</span>

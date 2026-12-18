@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
+import { BRANDS } from '../data/catalogue';
 
 export function QuickViewModal({ product, onClose }) {
   const [imgIdx, setImgIdx] = useState(0);
@@ -80,8 +81,8 @@ export function QuickViewModal({ product, onClose }) {
 
           <div className="qv-info">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-              <span className={`stock-pill ${product.inStock ? 'in' : 'out'}`}>
-                {product.inStock ? 'In Stock' : 'Out of Stock'}
+              <span className="stock-pill in">
+                {BRANDS.find((b) => b.id === product.brandId)?.name || 'SINDHU'}
               </span>
               {product.rating && (
                 <span className="rating-pill">

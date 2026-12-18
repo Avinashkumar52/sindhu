@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import {
   PRODUCTS,
+  BRANDS,
   SWITCHGEAR_PRODUCT_TYPES,
   SWITCHGEAR_WAYS,
   SWITCHGEAR_POLES,
@@ -57,8 +58,8 @@ function SwitchGearCard({ product, viewMode, onQuickView }) {
           <Heart size={16} fill={isWishlisted ? '#DC2626' : 'none'} color={isWishlisted ? '#DC2626' : '#475569'} />
         </button>
 
-        <span className={`stock-badge-corner ${product.inStock ? 'in' : 'out'}`}>
-          {product.inStock ? 'In Stock' : 'Out of Stock'}
+        <span className="stock-badge-corner in">
+          {BRANDS.find((b) => b.id === product.brandId)?.name || 'SINDHU'}
         </span>
 
         <Link to={`/product/${product.id}`} className="collection-card-img-link">
@@ -157,7 +158,17 @@ export function SwitchGearsCollectionPage() {
     []
   );
 
-  const [selectedAvailability, setSelectedAvailability] = useState([]);
+  const availableBrands = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          sgBaseProducts.map((p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU')
+        )
+      ),
+    [sgBaseProducts]
+  );
+
+  const [selectedBrands, setSelectedBrands] = useState([]);
   const [priceFrom, setPriceFrom] = useState('');
   const [priceTo, setPriceTo] = useState('');
   const [selectedTypes, setSelectedTypes] = useState([]);
@@ -169,7 +180,7 @@ export function SwitchGearsCollectionPage() {
   const [selectedSc, setSelectedSc] = useState([]);
 
   const [openSections, setOpenSections] = useState({
-    availability: true,
+    brands: true,
     price: true,
     productType: true,
     wayConfig: true,
@@ -202,9 +213,9 @@ export function SwitchGearsCollectionPage() {
     const maxP = priceTo !== '' ? Number(priceTo) : null;
 
     let list = sgBaseProducts.filter((p) => {
-      if (selectedAvailability.length) {
-        const label = p.inStock ? 'In Stock' : 'Out of Stock';
-        if (!selectedAvailability.includes(label)) return false;
+      if (selectedBrands.length) {
+        const bName = BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+        if (!selectedBrands.includes(bName)) return false;
       }
       if (minP !== null && Number.isFinite(minP) && (p.price || 0) < minP) return false;
       if (maxP !== null && Number.isFinite(maxP) && (p.price || 0) > maxP) return false;
@@ -232,7 +243,7 @@ export function SwitchGearsCollectionPage() {
     return list;
   }, [
     sgBaseProducts,
-    selectedAvailability,
+    selectedBrands,
     priceFrom,
     priceTo,
     selectedTypes,
@@ -246,7 +257,7 @@ export function SwitchGearsCollectionPage() {
   ]);
 
   const activeChips = [
-    ...selectedAvailability.map((v) => ({ label: v, clear: () => toggleValue(setSelectedAvailability, v) })),
+    ...selectedBrands.map((v) => ({ label: v, clear: () => toggleValue(setSelectedBrands, v) })),
     ...(priceFrom !== '' || priceTo !== ''
       ? [{ label: `Price: ${priceFrom || '0'} – ${priceTo || 'Any'}`, clear: () => { setPriceFrom(''); setPriceTo(''); } }]
       : []),
@@ -260,7 +271,7 @@ export function SwitchGearsCollectionPage() {
   ];
 
   const clearAllFilters = () => {
-    setSelectedAvailability([]);
+    setSelectedBrands([]);
     setPriceFrom('');
     setPriceTo('');
     setSelectedTypes([]);
@@ -382,22 +393,24 @@ export function SwitchGearsCollectionPage() {
               </div>
             </div>
 
-            {/* 1. Availability */}
+            {/* 1. Brands */}
             <div className="filter-group">
-              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('availability')}>
-                <span>Availability</span>
-                {openSections.availability ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              <button type="button" className="filter-group-toggle" onClick={() => toggleSection('brands')}>
+                <span>Brands</span>
+                {openSections.brands ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
-              {openSections.availability &&
-                ['In Stock', 'Out of Stock'].map((val) => (
+              {openSections.brands &&
+                availableBrands.map((val) => (
                   <label key={val} className="filter-option sg-check-option">
                     <input
                       type="checkbox"
-                      checked={selectedAvailability.includes(val)}
-                      onChange={() => toggleValue(setSelectedAvailability, val)}
+                      checked={selectedBrands.includes(val)}
+                      onChange={() => toggleValue(setSelectedBrands, val)}
                     />
                     <span style={{ flex: 1 }}>{val}</span>
-                    <span className="filter-count">({countFor((p) => (p.inStock ? 'In Stock' : 'Out of Stock') === val)})</span>
+                    <span className="filter-count">
+                      ({countFor((p) => (BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU') === val)})
+                    </span>
                   </label>
                 ))}
             </div>
