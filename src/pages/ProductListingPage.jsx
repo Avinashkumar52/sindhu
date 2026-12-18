@@ -175,7 +175,7 @@ function ProductGridCard({ product, viewMode, onQuickView }) {
   );
 }
 
-export function ProductListingPage() {
+export function ProductListingPage({ forcedCategoryId = null }) {
   const { categoryId, subcategoryId } = useParams();
   const [searchParams] = useSearchParams();
 
@@ -184,7 +184,8 @@ export function ProductListingPage() {
   const urlLength = searchParams.get('length');
   const urlSize = searchParams.get('size');
 
-  const routeCategory = categoryId ? CATEGORIES.find((c) => c.id === categoryId) : null;
+  const activeCategoryId = categoryId || forcedCategoryId;
+  const routeCategory = activeCategoryId ? CATEGORIES.find((c) => c.id === activeCategoryId) : null;
   const routeSubcategory =
     routeCategory && subcategoryId
       ? routeCategory.subcategories.find((s) => s.id === subcategoryId)

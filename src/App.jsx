@@ -5,6 +5,7 @@ import { RfqProvider } from './context/RfqContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
+import { resolveSeoForPath } from './data/seoConfig';
 
 const AllCategoriesPage = lazy(() => import('./pages/AllCategoriesPage').then((m) => ({ default: m.AllCategoriesPage })));
 const CategoryDetailPage = lazy(() => import('./pages/CategoryDetailPage').then((m) => ({ default: m.CategoryDetailPage })));
@@ -25,10 +26,39 @@ const LightsCollectionPage = lazy(() => import('./pages/LightsCollectionPage').t
 const SwitchGearsCollectionPage = lazy(() => import('./pages/SwitchGearsCollectionPage').then((m) => ({ default: m.SwitchGearsCollectionPage })));
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  useEffect(() => {
+    const seo = resolveSeoForPath(pathname, search);
+    document.title = seo.title;
+
+    const ensureMeta = (attr, key, content) => {
+      let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    ensureMeta('name', 'description', seo.description);
+    ensureMeta('name', 'keywords', seo.keywords);
+    ensureMeta('property', 'og:title', seo.title);
+    ensureMeta('property', 'og:description', seo.description);
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', `${window.location.origin}${seo.url || pathname}`);
+  }, [pathname, search]);
+
   return null;
 }
 
@@ -60,6 +90,15 @@ export default function App() {
                           <Route path="/fans" element={<FansCollectionPage />} />
                           <Route path="/lights" element={<LightsCollectionPage />} />
                           <Route path="/switch-gears" element={<SwitchGearsCollectionPage />} />
+                          <Route path="/products/fans" element={<FansCollectionPage />} />
+                          <Route path="/products/led-lighting" element={<LightsCollectionPage />} />
+                          <Route path="/products/decorative-lighting" element={<LightsCollectionPage />} />
+                          <Route path="/products/outdoor-industrial-lighting" element={<LightsCollectionPage />} />
+                          <Route path="/products/wires" element={<ProductListingPage forcedCategoryId="wires" />} />
+                          <Route path="/products/cables" element={<ProductListingPage forcedCategoryId="cables" />} />
+                          <Route path="/products/switchgear-protection" element={<SwitchGearsCollectionPage />} />
+                          <Route path="/products/switches-electrical-fittings" element={<SwitchGearsCollectionPage />} />
+                          <Route path="/products/home-appliances" element={<ProductListingPage forcedCategoryId="home-appliances" />} />
                           <Route path="/collection" element={<ProductListingPage />} />
                           <Route path="/categories" element={<AllCategoriesPage />} />
                           <Route path="/categories/:categoryId" element={<CategoryDetailPage />} />
