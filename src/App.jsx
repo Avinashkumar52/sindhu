@@ -111,7 +111,8 @@ export default function App() {
                           <Route path="/compare" element={<ComparePage />} />
                           <Route path="/downloads" element={<DownloadCentrePage />} />
                           <Route path="/rfq" element={<RfqPage />} />
-                          <Route path="/about" element={<AboutPage />} />
+                          <Route path="/about" element={<AboutPage mode="about" />} />
+                          <Route path="/company" element={<AboutPage mode="company" />} />
                           <Route path="/contact" element={<ContactPage />} />
                           <Route path="/enquiry" element={<EnquiryPage />} />
                           <Route path="/search" element={<SearchResultsPage />} />

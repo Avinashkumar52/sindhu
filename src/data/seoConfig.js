@@ -102,6 +102,24 @@ export function resolveSeoForPath(pathname, search = '') {
   if (clean === '/switch-gears' || queryCategory === 'switch gears') return CATEGORY_SEO['switchgear-protection'];
   if (queryCategory === 'home wires') return CATEGORY_SEO.wires;
   if (queryCategory === 'water heater') return CATEGORY_SEO['home-appliances'];
+  if (clean === '/company') {
+    return {
+      ...DEFAULT_SEO,
+      title: 'Company Profile & Business Divisions | Sindhu Electricals',
+      description:
+        'Explore Sindhu Electricals retail smart home solutions and wholesale power distribution divisions serving Khammam and across India.',
+      url: '/company',
+    };
+  }
+  if (clean === '/about') {
+    return {
+      ...DEFAULT_SEO,
+      title: 'About Us | Sindhu Electricals & Power Solutions',
+      description:
+        'Learn about Sindhu Electricals: our story, vision, mission, customers we serve, and retail & wholesale divisions.',
+      url: '/about',
+    };
+  }
   if (clean.startsWith('/policies')) {
     return {
       ...DEFAULT_SEO,

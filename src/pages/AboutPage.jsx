@@ -2,18 +2,23 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, ShieldCheck, Zap, Building2, ArrowRight, Store, Briefcase } from 'lucide-react';
 
-export function AboutPage() {
+export function AboutPage({ mode = 'about' }) {
+  const isCompany = mode === 'company';
   return (
     <div className="page-container">
       <div className="container">
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
           <ChevronRight size={14} />
-          <span className="current">About us</span>
+          <span className="current">{isCompany ? 'Company' : 'About us'}</span>
         </nav>
 
-        <h1 className="page-title">About us</h1>
-        <p className="page-subtitle">Company profile &amp; business introduction</p>
+        <h1 className="page-title">{isCompany ? 'Company' : 'About us'}</h1>
+        <p className="page-subtitle">
+          {isCompany
+            ? 'Our business divisions, retail & wholesale operations'
+            : 'Company profile & business introduction'}
+        </p>
 
         <div
           className="surface-panel"
