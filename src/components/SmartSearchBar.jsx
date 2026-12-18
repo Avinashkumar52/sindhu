@@ -37,6 +37,9 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
     }
     return '';
   });
+  const [expanded, setExpanded] = useState(() =>
+    Boolean(autoFocus || (location.pathname === '/search' && new URLSearchParams(location.search).get('q')))
+  );
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -44,6 +47,7 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
     if (location.pathname === '/search') {
       const urlQ = new URLSearchParams(location.search).get('q') || '';
       setQuery(urlQ);
+      if (urlQ) setExpanded(true);
     }
   }, [location.pathname, location.search]);
 
@@ -51,11 +55,14 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
     const handleClickOutside = (e) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
         setOpen(false);
+        if (!query.trim() && !autoFocus) {
+          setExpanded(false);
+        }
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [query, autoFocus]);
 
   const suggestions = useMemo(() => {
     const q = query.trim();
@@ -114,6 +121,19 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
     }
   };
 
+  const activateExpand = () => {
+    if (!expanded) {
+      setExpanded(true);
+      setOpen(true);
+      window.setTimeout(() => {
+        inputRef.current?.focus();
+      }, 60);
+    } else {
+      setOpen(true);
+      inputRef.current?.focus();
+    }
+  };
+
   const handleKeyDown = (e) => {
     if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       setOpen(true);
@@ -122,6 +142,9 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
     if (e.key === 'Escape') {
       setOpen(false);
       setActiveIndex(-1);
+      if (!query.trim() && !autoFocus) {
+        setExpanded(false);
+      }
       inputRef.current?.blur();
       return;
     }
@@ -155,41 +178,77 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
     return runningIdx;
   };
 
+  const isExpanded = expanded || Boolean(query.trim()) || autoFocus;
+
   return (
     <div
       ref={wrapperRef}
-      className="header-search"
+      className={`header-search ${isExpanded ? 'is-expanded' : 'is-collapsed'}`}
       style={fullWidth ? { maxWidth: '100%' } : undefined}
     >
-      <form onSubmit={handleSubmit} role="search">
-        <Search size={16} className="header-search-icon" />
-        <input
-          ref={inputRef}
-          type="text"
-          value={query}
-          autoFocus={autoFocus}
-          onFocus={() => setOpen(true)}
-          onKeyDown={handleKeyDown}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
+      <form onSubmit={handleSubmit} role="search" className="smart-search-morph-form">
+        <div
+          className="smart-search-pill-box"
+          onClick={!isExpanded ? activateExpand : undefined}
+        >
+          {!isExpanded && (
+            <button
+              type="button"
+              className="smart-search-trigger-label"
+              onClick={activateExpand}
+              aria-label="Open smart search"
+            >
+              <span>Search</span>
+            </button>
+          )}
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            autoFocus={autoFocus}
+            tabIndex={isExpanded ? 0 : -1}
+            onFocus={() => {
+              setExpanded(true);
+              setOpen(true);
+            }}
+            onKeyDown={handleKeyDown}
+            onChange={(e) => {
+              setExpanded(true);
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            placeholder="Search products, wattage, brands..."
+            aria-label="Smart search electrical products"
+            aria-expanded={open}
+            aria-autocomplete="list"
+          />
+          {query && (
+            <button
+              type="button"
+              className="header-search-clear"
+              onClick={clearQuery}
+              aria-label="Clear search"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          className="smart-search-circle-btn"
+          aria-label="Submit search"
+          tabIndex={isExpanded ? 0 : -1}
+          onClick={(e) => {
+            if (!query.trim()) {
+              e.preventDefault();
+              setOpen(true);
+              inputRef.current?.focus();
+            }
           }}
-          placeholder="Search products, wattage, brands, datasheets..."
-          aria-label="Smart search electrical products"
-          aria-expanded={open}
-          aria-autocomplete="list"
-          style={query ? { paddingRight: 36 } : undefined}
-        />
-        {query && (
-          <button
-            type="button"
-            className="header-search-clear"
-            onClick={clearQuery}
-            aria-label="Clear search"
-          >
-            <X size={14} />
-          </button>
-        )}
+        >
+          <Search size={17} />
+        </button>
       </form>
 
       {open && (
