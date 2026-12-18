@@ -239,6 +239,29 @@ select {
   pointer-events: none;
 }
 
+.header-search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: #e2e8f0;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.header-search-clear:hover {
+  background: #cbd5e1;
+  color: var(--navy-800);
+}
+
 /* Mobile Header */
 .mobile-header-bar {
   display: none;
@@ -1265,21 +1288,22 @@ select {
 .smart-search-dropdown {
   position: absolute;
   top: calc(100% + 8px);
+  left: 0;
   right: 0;
   width: 100%;
-  min-width: 340px;
-  max-height: 420px;
+  min-width: 380px;
+  max-height: 460px;
   overflow-y: auto;
   background: var(--white);
   border: 1px solid #dce7f5;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   z-index: 80;
-  padding: 8px;
+  padding: 10px;
 }
 
 .smart-search-group {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .smart-search-group-label {
@@ -1295,7 +1319,7 @@ select {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   padding: 8px 10px;
   border: none;
   background: transparent;
@@ -1305,11 +1329,130 @@ select {
   color: var(--slate-900);
   text-align: left;
   cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
-.smart-search-item:hover {
+.smart-search-item:hover,
+.smart-search-item.is-focused {
   background: var(--blue-50);
   color: var(--navy-800);
+}
+
+.smart-search-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid #e2ebf5;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.smart-search-thumb-logo {
+  width: 46px;
+  height: 28px;
+  padding: 3px 5px;
+}
+
+.smart-search-item-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.smart-search-item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--slate-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.smart-search-item-sub {
+  font-size: 11.5px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.smart-search-chevron {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
+.smart-search-highlight {
+  background: rgba(255, 207, 37, 0.36);
+  color: var(--navy-800);
+  font-weight: 700;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.smart-search-discovery {
+  padding: 4px 2px;
+}
+
+.smart-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px;
+}
+
+.smart-search-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #d5e3f4;
+  background: #f4f8fe;
+  color: var(--navy-800);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.smart-search-chip:hover,
+.smart-search-chip.active {
+  background: var(--navy-800);
+  border-color: var(--navy-800);
+  color: #ffffff;
+}
+
+.smart-search-brand-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 8px;
+}
+
+.smart-search-brand-pill {
+  height: 40px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid #e2ebf5;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.14s, box-shadow 0.14s, transform 0.14s;
+}
+
+.smart-search-brand-pill:hover {
+  border-color: var(--navy-700);
+  box-shadow: 0 2px 8px rgba(11, 53, 110, 0.1);
+  transform: translateY(-1px);
+}
+
+.smart-search-brand-logo {
+  max-width: 100%;
+  max-height: 26px;
+  object-fit: contain;
 }
 
 .smart-search-empty {
@@ -1321,7 +1464,7 @@ select {
 .smart-search-footer-btn {
   width: 100%;
   margin-top: 4px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border: none;
   border-top: 1px solid #eef3fa;
   background: #f8fbff;
@@ -1333,8 +1476,74 @@ select {
   text-align: center;
 }
 
-.smart-search-footer-btn:hover {
+.smart-search-footer-btn:hover,
+.smart-search-footer-btn.is-focused {
   background: var(--blue-100);
+}
+
+.search-page-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 5px 6px 5px 44px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.search-page-bar-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  pointer-events: none;
+}
+
+.search-page-bar input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14.5px;
+  color: var(--slate-900);
+  min-width: 0;
+}
+
+.search-page-clear {
+  border: none;
+  background: #e2e8f0;
+  color: #475569;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.search-page-clear:hover {
+  background: #cbd5e1;
+  color: var(--navy-800);
+}
+
+.search-quick-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.search-quick-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #64748b;
 }
 
 /* Product Comparison Table & Controls */
