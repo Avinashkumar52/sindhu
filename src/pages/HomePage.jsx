@@ -101,6 +101,16 @@ export function HomePage() {
   const activeRealIdx = (trackIdx - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
 
   useEffect(() => {
+    const preloadTimer = window.setTimeout(() => {
+      HERO_SLIDES.slice(1).forEach((slide) => {
+        const img = new window.Image();
+        img.src = slide.image;
+      });
+    }, 450);
+    return () => window.clearTimeout(preloadTimer);
+  }, []);
+
+  useEffect(() => {
     if (isPaused) return undefined;
     const timer = window.setInterval(() => {
       setIsTransitioning(true);
@@ -204,7 +214,7 @@ export function HomePage() {
                       src={slide.image}
                       alt={slide.alt}
                       className="hero-bg-img"
-                      loading="eager"
+                      loading={tIdx === 1 ? 'eager' : 'lazy'}
                       fetchPriority={tIdx === 1 ? 'high' : undefined}
                       fallbackSrc="/images/hero-products.jpg"
                     />
@@ -289,7 +299,6 @@ export function HomePage() {
                   src={cat.image}
                   alt={cat.name}
                   loading="eager"
-                  fetchPriority="high"
                   fallbackSrc="/images/cat-led.jpg"
                 />
               </div>
@@ -322,7 +331,7 @@ export function HomePage() {
                         src={brand.logo}
                         alt={brand.name}
                         className="brand-marquee-logo-img"
-                        loading="eager"
+                        loading={dupIdx === 0 ? 'eager' : 'lazy'}
                       />
                     ) : (
                       <span className="brand-marquee-wordmark">{brand.name.toUpperCase()}</span>
@@ -350,7 +359,7 @@ export function HomePage() {
             <div className="featured-mini-grid">
               {featuredProducts.map((prod) => (
                 <Link key={prod.id} to={`/product/${prod.id}`} className="mini-product-card">
-                  <ResilientImage src={prod.image} alt={prod.name} loading="eager" fallbackSrc="/images/cat-led.jpg" />
+                  <ResilientImage src={prod.image} alt={prod.name} loading="lazy" fallbackSrc="/images/cat-led.jpg" />
                   <div className="title">{prod.name}</div>
                 </Link>
               ))}

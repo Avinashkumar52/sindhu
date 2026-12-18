@@ -42,110 +42,125 @@ export function tokenizeQuery(raw) {
   return rawTokens.map((t) => t.replace(/(\d+(?:\.\d+)?)\s+(w|kw|v|a|ka|mm|mtr|sqmm)/gi, '$1$2'));
 }
 
-const INDEXED_BRANDS = BRANDS.map((b) => {
-  const alias = BRAND_ALIASES[b.id] || '';
-  const catNames = (b.categories || [])
-    .map((cid) => findCategoryById(cid)?.name || cid)
-    .join(' ');
-  const haystack = normalizeText([b.name, b.code, b.tagline, b.description, catNames, alias].join(' '));
-  return { brand: b, nameLower: b.name.toLowerCase(), haystack };
-});
+let cachedIndexes = null;
 
-const INDEXED_CATEGORIES = CATEGORIES.map((c) => {
-  const subText = c.subcategories.map((s) => `${s.name} ${s.desc}`).join(' ');
-  const haystack = normalizeText([c.name, c.shortName, c.description, c.specsCollect, subText].join(' '));
-  return { category: c, nameLower: c.name.toLowerCase(), haystack };
-});
+function getSearchIndexes() {
+  if (cachedIndexes) return cachedIndexes;
 
-const INDEXED_SUBCATEGORIES = CATEGORIES.flatMap((c) =>
-  c.subcategories.map((s) => ({
-    sub: { ...s, categoryId: c.id, categoryName: c.name },
-    nameLower: s.name.toLowerCase(),
-    haystack: normalizeText([s.name, s.desc, c.name, c.shortName].join(' ')),
-  }))
-);
+  const indexedBrands = BRANDS.map((b) => {
+    const alias = BRAND_ALIASES[b.id] || '';
+    const catNames = (b.categories || [])
+      .map((cid) => findCategoryById(cid)?.name || cid)
+      .join(' ');
+    const haystack = normalizeText([b.name, b.code, b.tagline, b.description, catNames, alias].join(' '));
+    return { brand: b, nameLower: b.name.toLowerCase(), haystack };
+  });
 
-const INDEXED_DOWNLOADS = DOWNLOADS.map((d) => {
-  const targetCat = findCategoryById(d.categoryId);
-  const resolvedCategoryId = targetCat ? targetCat.id : d.categoryId;
-  const haystack = normalizeText(
-    [d.title, d.type, d.brand, d.category, d.summary, ...(d.highlights || [])].join(' ')
+  const indexedCategories = CATEGORIES.map((c) => {
+    const subText = c.subcategories.map((s) => `${s.name} ${s.desc}`).join(' ');
+    const haystack = normalizeText([c.name, c.shortName, c.description, c.specsCollect, subText].join(' '));
+    return { category: c, nameLower: c.name.toLowerCase(), haystack };
+  });
+
+  const indexedSubcategories = CATEGORIES.flatMap((c) =>
+    c.subcategories.map((s) => ({
+      sub: { ...s, categoryId: c.id, categoryName: c.name },
+      nameLower: s.name.toLowerCase(),
+      haystack: normalizeText([s.name, s.desc, c.name, c.shortName].join(' ')),
+    }))
   );
-  return {
-    download: { ...d, resolvedCategoryId },
-    titleLower: d.title.toLowerCase(),
-    haystack,
+
+  const indexedDownloads = DOWNLOADS.map((d) => {
+    const targetCat = findCategoryById(d.categoryId);
+    const resolvedCategoryId = targetCat ? targetCat.id : d.categoryId;
+    const haystack = normalizeText(
+      [d.title, d.type, d.brand, d.category, d.summary, ...(d.highlights || [])].join(' ')
+    );
+    return {
+      download: { ...d, resolvedCategoryId },
+      titleLower: d.title.toLowerCase(),
+      haystack,
+    };
+  });
+
+  const indexedProducts = PRODUCTS.map((p) => {
+    const cat = findCategoryById(p.categoryId);
+    const sub = cat?.subcategories?.find((s) => s.id === p.subcategoryId);
+    const brand = BRAND_BY_ID[p.brandId];
+    const brandAlias = BRAND_ALIASES[p.brandId] || '';
+
+    const fields = [
+      p.name,
+      p.modelNumber,
+      p.subtitle,
+      brand?.name,
+      brandAlias,
+      cat?.name,
+      sub?.name,
+      p.collectionCategory,
+      p.productType,
+      p.lightingType,
+      p.sgProductType,
+      p.wireType,
+      p.fanSeries,
+      p.fanSegment,
+      p.fanUse,
+      ...(p.fanFeatures || []),
+      p.wattage,
+      p.wattageValue,
+      p.wattageOptions,
+      p.powerConsumption,
+      p.ipRating,
+      p.lightingApp,
+      p.cableSize,
+      p.cableLength,
+      p.sweepSize,
+      p.motorTech,
+      p.controllerType,
+      p.speedCount,
+      p.finish,
+      p.color,
+      ...(p.variants || []),
+      p.poleType,
+      p.phase,
+      p.ratedCurrent,
+      p.ratedVoltage,
+      p.wayConfig,
+      p.shortCircuitCapacity,
+      p.dimensions,
+      p.standards,
+      p.application,
+      p.overview,
+      ...(p.highlights || []),
+    ];
+
+    const haystack = normalizeText(fields.filter(Boolean).join(' '));
+    const nameLower = (p.name || '').toLowerCase();
+    const modelLower = (p.modelNumber || '').toLowerCase();
+    const brandLower = (brand?.name || '').toLowerCase();
+    const catLower = (cat?.name || '').toLowerCase();
+
+    return {
+      product: p,
+      brand,
+      category: cat,
+      haystack,
+      nameLower,
+      modelLower,
+      brandLower,
+      catLower,
+    };
+  });
+
+  cachedIndexes = {
+    indexedBrands,
+    indexedCategories,
+    indexedSubcategories,
+    indexedDownloads,
+    indexedProducts,
   };
-});
-
-const INDEXED_PRODUCTS = PRODUCTS.map((p) => {
-  const cat = findCategoryById(p.categoryId);
-  const sub = cat?.subcategories?.find((s) => s.id === p.subcategoryId);
-  const brand = BRAND_BY_ID[p.brandId];
-  const brandAlias = BRAND_ALIASES[p.brandId] || '';
-
-  const fields = [
-    p.name,
-    p.modelNumber,
-    p.subtitle,
-    brand?.name,
-    brandAlias,
-    cat?.name,
-    sub?.name,
-    p.collectionCategory,
-    p.productType,
-    p.lightingType,
-    p.sgProductType,
-    p.wireType,
-    p.fanSeries,
-    p.fanSegment,
-    p.fanUse,
-    ...(p.fanFeatures || []),
-    p.wattage,
-    p.wattageValue,
-    p.wattageOptions,
-    p.powerConsumption,
-    p.ipRating,
-    p.lightingApp,
-    p.cableSize,
-    p.cableLength,
-    p.sweepSize,
-    p.motorTech,
-    p.controllerType,
-    p.speedCount,
-    p.finish,
-    p.color,
-    ...(p.variants || []),
-    p.poleType,
-    p.phase,
-    p.ratedCurrent,
-    p.ratedVoltage,
-    p.wayConfig,
-    p.shortCircuitCapacity,
-    p.dimensions,
-    p.standards,
-    p.application,
-    p.overview,
-    ...(p.highlights || []),
-  ];
-
-  const haystack = normalizeText(fields.filter(Boolean).join(' '));
-  const nameLower = (p.name || '').toLowerCase();
-  const modelLower = (p.modelNumber || '').toLowerCase();
-  const brandLower = (brand?.name || '').toLowerCase();
-  const catLower = (cat?.name || '').toLowerCase();
-
-  return {
-    product: p,
-    brand,
-    category: cat,
-    haystack,
-    nameLower,
-    modelLower,
-    brandLower,
-    catLower,
-  };
-});
+  return cachedIndexes;
+}
 
 function matchesAllTokens(haystack, tokens) {
   for (let i = 0; i < tokens.length; i += 1) {
@@ -177,6 +192,10 @@ export function runSmartSearch(rawQuery) {
   const tokens = tokenizeQuery(query);
 
   if (!tokens.length) {
+    const defaultDownloads = DOWNLOADS.map((d) => ({
+      ...d,
+      resolvedCategoryId: findCategoryById(d.categoryId)?.id || d.categoryId,
+    }));
     return {
       query: '',
       tokens: [],
@@ -184,12 +203,20 @@ export function runSmartSearch(rawQuery) {
       categories: CATEGORIES,
       subcategories: [],
       products: PRODUCTS,
-      downloads: INDEXED_DOWNLOADS.map((d) => d.download),
-      total: PRODUCTS.length + CATEGORIES.length + INDEXED_DOWNLOADS.length + BRANDS.length,
+      downloads: defaultDownloads,
+      total: PRODUCTS.length + CATEGORIES.length + defaultDownloads.length + BRANDS.length,
     };
   }
 
-  const brands = INDEXED_BRANDS.filter((entry) => matchesAllTokens(entry.haystack, tokens))
+  const {
+    indexedBrands,
+    indexedCategories,
+    indexedSubcategories,
+    indexedDownloads,
+    indexedProducts,
+  } = getSearchIndexes();
+
+  const brands = indexedBrands.filter((entry) => matchesAllTokens(entry.haystack, tokens))
     .map((entry) => {
       let score = 0;
       if (entry.nameLower === lower) score += 120;
@@ -203,7 +230,7 @@ export function runSmartSearch(rawQuery) {
     .sort((a, b) => b.score - a.score)
     .map((x) => x.item);
 
-  const categories = INDEXED_CATEGORIES.filter((entry) => matchesAllTokens(entry.haystack, tokens))
+  const categories = indexedCategories.filter((entry) => matchesAllTokens(entry.haystack, tokens))
     .map((entry) => {
       let score = 0;
       if (entry.nameLower === lower) score += 100;
@@ -217,7 +244,7 @@ export function runSmartSearch(rawQuery) {
     .sort((a, b) => b.score - a.score)
     .map((x) => x.item);
 
-  const subcategories = INDEXED_SUBCATEGORIES.filter((entry) => matchesAllTokens(entry.haystack, tokens))
+  const subcategories = indexedSubcategories.filter((entry) => matchesAllTokens(entry.haystack, tokens))
     .map((entry) => {
       let score = 0;
       if (entry.nameLower === lower) score += 90;
@@ -230,7 +257,7 @@ export function runSmartSearch(rawQuery) {
     .sort((a, b) => b.score - a.score)
     .map((x) => x.item);
 
-  const products = INDEXED_PRODUCTS.filter((entry) => matchesAllTokens(entry.haystack, tokens))
+  const products = indexedProducts.filter((entry) => matchesAllTokens(entry.haystack, tokens))
     .map((entry) => {
       let score = 0;
       if (entry.modelLower === lower || entry.nameLower === lower) score += 200;
@@ -254,7 +281,7 @@ export function runSmartSearch(rawQuery) {
     .sort((a, b) => b.score - a.score)
     .map((x) => x.item);
 
-  const downloads = INDEXED_DOWNLOADS.filter((entry) => matchesAllTokens(entry.haystack, tokens))
+  const downloads = indexedDownloads.filter((entry) => matchesAllTokens(entry.haystack, tokens))
     .map((entry) => {
       let score = 0;
       if (entry.titleLower.includes(lower)) score += 50;
