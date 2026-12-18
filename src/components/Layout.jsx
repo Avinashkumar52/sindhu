@@ -346,17 +346,14 @@ export function Layout({ children }) {
 
                 <div className="mega-col">
                   <Link to="/collection?category=Home+Wires" className="mega-col-title" onClick={closeMega}>
-                    Home Wires
+                    Home Wires &amp; Cables
                   </Link>
                   <ul className="mega-col-list">
-                    {MEGA_MENUS['home-wires'].wireTypes.map((wt) => (
-                      <li key={wt}>
-                        <Link to={`/collection?category=Home+Wires&type=${encodeURIComponent(wt)}`} onClick={closeMega}>
-                          {wt} (45 / 90 / 180 MTR)
-                        </Link>
-                      </li>
-                    ))}
-                    <li><Link to="/collection?category=Home+Wires" onClick={closeMega}>All Sizes (1.00–6.00 SQMM)</Link></li>
+                    <li><Link to="/categories/wires/fr-wires" onClick={closeMega}>FR Single-Core Wires</Link></li>
+                    <li><Link to="/categories/cables/submersible-cables" onClick={closeMega}>Submersible Flat Cables</Link></li>
+                    <li><Link to="/categories/cables/multi-core-wires" onClick={closeMega}>Multicore Flexible Cables</Link></li>
+                    <li><Link to="/categories/cables/power-cables" onClick={closeMega}>WPTC Service Cables</Link></li>
+                    <li><Link to="/collection?category=Home+Wires" onClick={closeMega}>All Vasura Wires &amp; Cables</Link></li>
                   </ul>
                 </div>
 
@@ -374,14 +371,16 @@ export function Layout({ children }) {
                 </div>
 
                 <div className="mega-col">
-                  <Link to="/collection?category=Water+Heater" className="mega-col-title" onClick={closeMega}>
-                    Water Heater &amp; Appliances
+                  <Link to="/brands" className="mega-col-title" onClick={closeMega}>
+                    Brands
                   </Link>
                   <ul className="mega-col-list">
-                    <li><Link to="/categories/home-appliances/instant-water-heaters" onClick={closeMega}>Instant Water Heaters</Link></li>
-                    <li><Link to="/categories/home-appliances/storage-water-heaters" onClick={closeMega}>Storage Water Heaters</Link></li>
-                    <li><Link to="/categories/home-appliances/air-coolers" onClick={closeMega}>Air Coolers &amp; ACs</Link></li>
-                    <li><Link to="/categories/home-appliances/voltage-stabilizers" onClick={closeMega}>Voltage Stabilizers</Link></li>
+                    <li><Link to="/brands/orient" onClick={closeMega}>Orient Electric (Fans)</Link></li>
+                    <li><Link to="/brands/luker" onClick={closeMega}>LUKER (Lighting)</Link></li>
+                    <li><Link to="/brands/sturlite" onClick={closeMega}>Sturlite (LED &amp; Outdoor)</Link></li>
+                    <li><Link to="/brands/schneider" onClick={closeMega}>Schneider Electric</Link></li>
+                    <li><Link to="/brands/lauritz-knudsen" onClick={closeMega}>Lauritz Knudsen</Link></li>
+                    <li><Link to="/brands/vasura" onClick={closeMega}>Vasura (Wires &amp; Cables)</Link></li>
                   </ul>
                   <Link
                     to="/collection"
@@ -418,20 +417,17 @@ export function Layout({ children }) {
               <NavLink to="/collection" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 All Products
               </NavLink>
-              <NavLink to="/collection?category=Fans" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+              <NavLink to="/fans" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Fans
               </NavLink>
-              <NavLink to="/collection?category=Lights" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+              <NavLink to="/lights" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Lights
               </NavLink>
               <NavLink to="/collection?category=Home+Wires" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Home Wires
               </NavLink>
-              <NavLink to="/collection?category=Switch+Gears" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+              <NavLink to="/switch-gears" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Switch Gears
-              </NavLink>
-              <NavLink to="/collection?category=Water+Heater" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
-                Water Heater
               </NavLink>
               <NavLink to="/categories" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 All Categories
@@ -569,11 +565,11 @@ export function Layout({ children }) {
             <div>
               <div className="footer-heading">Top Categories</div>
               <ul className="footer-links">
-                <li><Link to="/collection?category=Fans">Fans</Link></li>
-                <li><Link to="/collection?category=Lights">Lights</Link></li>
-                <li><Link to="/collection?category=Home+Wires">Home Wires</Link></li>
-                <li><Link to="/collection?category=Switch+Gears">Switch Gears</Link></li>
-                <li><Link to="/collection?category=Water+Heater">Water Heater</Link></li>
+                <li><Link to="/fans">Fans</Link></li>
+                <li><Link to="/lights">Lights</Link></li>
+                <li><Link to="/collection?category=Home+Wires">Home Wires &amp; Cables</Link></li>
+                <li><Link to="/switch-gears">Switch Gears</Link></li>
+                <li><Link to="/brands">Brands</Link></li>
               </ul>
             </div>
 
