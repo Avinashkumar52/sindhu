@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Phone,
@@ -138,12 +138,33 @@ export function Layout({ children }) {
   const { totalUnits, openDrawer, addRfqItem } = useRfq();
   const { wishlistIds, wishlistProducts, isWishlistOpen, openWishlist, closeWishlist, removeWishlist } = useWishlist();
   const navigate = useNavigate();
+  const headerRef = useRef(null);
+  const hoverOpenTimeRef = useRef(0);
 
   const closeMega = () => setActiveMega(null);
+
+  useEffect(() => {
+    if (!activeMega) return undefined;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setActiveMega(null);
+    };
+    const handleOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setActiveMega(null);
+      }
+    };
+    document.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleOutside);
+    };
+  }, [activeMega]);
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header
+        ref={headerRef}
         className="site-header"
         onMouseLeave={closeMega}
       >
@@ -228,14 +249,29 @@ export function Layout({ children }) {
               <button
                 type="button"
                 className={`nav-link ${activeMega === 'all-categories' ? 'active' : ''}`}
-                onMouseEnter={() => setActiveMega('all-categories')}
+                aria-expanded={activeMega === 'all-categories'}
+                aria-haspopup="true"
+                onMouseEnter={() => {
+                  if (activeMega !== 'all-categories') {
+                    hoverOpenTimeRef.current = Date.now();
+                    setActiveMega('all-categories');
+                  }
+                }}
                 onClick={() => {
-                  closeMega();
-                  navigate('/collection');
+                  if (activeMega === 'all-categories' && Date.now() - hoverOpenTimeRef.current < 350) {
+                    return;
+                  }
+                  setActiveMega((prev) => (prev === 'all-categories' ? null : 'all-categories'));
                 }}
               >
                 <span>All Categories</span>
-                <ChevronDown size={14} />
+                <ChevronDown
+                  size={14}
+                  style={{
+                    transform: activeMega === 'all-categories' ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 200ms ease',
+                  }}
+                />
               </button>
 
               <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onMouseEnter={closeMega}>
