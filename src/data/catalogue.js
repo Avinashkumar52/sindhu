@@ -3,6 +3,7 @@ import { LUKER_LED_PRODUCTS } from './lukerLed';
 import { LUKER_DECO_PRODUCTS } from './lukerDeco';
 import { SCHNEIDER_SWITCHGEAR_PRODUCTS, SCHNEIDER_SWITCHES_PRODUCTS } from './schneiderData';
 import { LAURITZ_KNUDSEN_PRODUCTS } from './lauritzKnudsen';
+import { VASURA_WIRES_PRODUCTS } from './vasuraWires';
 
 export const CONTACT_INFO = {
   company: 'SINDHU',
@@ -60,13 +61,17 @@ const SUB_IMAGE_MAP = {
   'bulkhead-lights': '/images/cat-outdoor.jpg',
   'flameproof-lights': '/images/cat-outdoor.jpg',
 
-  // Cables
-  'power-cables': '/images/cat-cables.jpg',
+  // Wires & Cables (Vasura + Industrial)
+  'fr-wires': '/images/vasura/fr-red.jpg',
+  'house-wires': '/images/vasura/fr-blue.jpg',
+  'single-core-wires': '/images/vasura/fr-yellow.jpg',
+  'multi-core-wires': '/images/vasura/multicore-flexible.jpg',
+  'power-cables': '/images/vasura/wptc-cable.jpg',
   'armoured-power-cables': '/images/cat-cables.jpg',
   'lt-power-cables': '/images/cat-cables.jpg',
   'ht-power-cables': '/images/cat-cables.jpg',
   'xlpe-cables': '/images/cat-cables.jpg',
-  'submersible-cables': '/images/cat-cables.jpg',
+  'submersible-cables': '/images/vasura/submersible-flat.jpg',
   'solar-cables': '/images/cat-cables.jpg',
   'welding-cables': '/images/cat-cables.jpg',
   'fire-survival-cables': '/images/cat-cables.jpg',
@@ -347,6 +352,7 @@ export const BRANDS = [
   { id: 'lauritz-knudsen', name: 'Lauritz Knudsen', code: 'LK', accent: '#00569C', tagline: 'Tripper MCBs, Tripbox NXT DBs, DY MCCBs & Modular Ranges', description: 'Lauritz Knudsen Electrical & Automation (formerly L&T Switchgear) circuit protection, distribution boards, and wiring accessories.', categories: ['switchgear-protection', 'switches-fittings'] },
   { id: 'philips', name: 'Philips Lighting', code: 'PHI', accent: '#0284C7', tagline: 'LED Bulbs, Panels, COB & Outdoor Luminaires', description: 'High-lumen architectural, commercial, and domestic LED lighting systems.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
   { id: 'luker', name: 'LUKER', code: 'LUK', accent: '#0F4C81', tagline: 'Commercial, Decorative & Architectural LED Lighting', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
+  { id: 'vasura', name: 'Vasura', code: 'VAS', accent: '#005A8D', tagline: 'FR Single-Core Wires, Submersible Flat, Multicore Flexible & WPTC Cables', description: 'IS-694:1990 bright annealed electrolytic bare copper FR wires, submersible flat cables, multicore flexible cables, and WPTC service cables.', categories: ['wires', 'cables'] },
 ];
 
 const CURATED_PRODUCTS = [];
@@ -645,7 +651,7 @@ export const SWITCHGEAR_VOLTAGES = ['240V AC', '415V AC'];
 export const SWITCHGEAR_CURRENTS = ['63–100A', '100A', '100 A'];
 export const SWITCHGEAR_SHORT_CIRCUIT = ['6 kA', '10 kA', '15 kA', '25 kA'];
 
-export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
+export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS, ...HOME_WIRE_PRODUCTS, ...CURATED_PRODUCTS, ...GENERATED_PRODUCTS].map(
   (prod, idx) => {
     const cat = CATEGORIES.find((c) => c.id === prod.categoryId);
     const collectionCategory =
