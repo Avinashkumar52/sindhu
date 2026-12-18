@@ -2777,7 +2777,7 @@ select {
   border-top: 2px solid rgba(255, 207, 37, 0.55);
   border-bottom: 2px solid rgba(255, 207, 37, 0.55);
   padding: 16px 0 22px;
-  margin: 18px 0 28px;
+  margin: 28px 0;
   overflow: hidden;
   position: relative;
 }

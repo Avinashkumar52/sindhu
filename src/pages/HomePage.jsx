@@ -251,33 +251,6 @@ export function HomePage() {
             </Link>
           ))}
         </div>
-
-        {/* Benefits & Get in Touch Bar */}
-        <div className="benefits-strip">
-          <div className="benefits-items">
-            <div className="benefit-item">
-              <Award size={22} className="benefit-icon" />
-              <span>Wide Product Range</span>
-            </div>
-            <div className="benefit-item">
-              <Handshake size={22} className="benefit-icon" />
-              <span>Authorised Dealership Brands</span>
-            </div>
-            <div className="benefit-item">
-              <Box size={22} className="benefit-icon" />
-              <span>Reliable Solutions</span>
-            </div>
-            <div className="benefit-item">
-              <Headset size={22} className="benefit-icon" />
-              <span>Product Enquiry Support</span>
-            </div>
-          </div>
-
-          <Link to="/contact" className="btn-primary" style={{ position: 'relative', zIndex: 2 }}>
-            <span>Get in Touch</span>
-            <ArrowRight size={16} />
-          </Link>
-        </div>
       </section>
 
       {/* Authorised Brands Infinite Marquee Strip */}
@@ -341,7 +314,7 @@ export function HomePage() {
           <span className="line" />
         </div>
 
-        <div className="surface-panel why-shop-panel" style={{ marginBottom: 40 }}>
+        <div className="surface-panel why-shop-panel">
           <div className="why-shop-grid">
             {WHY_SHOP_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -358,6 +331,33 @@ export function HomePage() {
               );
             })}
           </div>
+        </div>
+
+        {/* Benefits & Get in Touch Bar */}
+        <div className="benefits-strip" style={{ marginBottom: 36 }}>
+          <div className="benefits-items">
+            <div className="benefit-item">
+              <Award size={22} className="benefit-icon" />
+              <span>Wide Product Range</span>
+            </div>
+            <div className="benefit-item">
+              <Handshake size={22} className="benefit-icon" />
+              <span>Authorised Dealership Brands</span>
+            </div>
+            <div className="benefit-item">
+              <Box size={22} className="benefit-icon" />
+              <span>Reliable Solutions</span>
+            </div>
+            <div className="benefit-item">
+              <Headset size={22} className="benefit-icon" />
+              <span>Product Enquiry Support</span>
+            </div>
+          </div>
+
+          <Link to="/contact" className="btn-primary" style={{ position: 'relative', zIndex: 2 }}>
+            <span>Get in Touch</span>
+            <ArrowRight size={16} />
+          </Link>
         </div>
       </section>
     </div>
