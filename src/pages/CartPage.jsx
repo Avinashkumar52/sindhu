@@ -13,6 +13,7 @@ import {
   UserCheck,
   ArrowRight,
   ArrowLeft,
+  Check,
 } from 'lucide-react';
 import { PRODUCTS, BRANDS, CONTACT_INFO } from '../data/catalogue';
 import { useRfq } from '../context/RfqContext';
@@ -39,8 +40,7 @@ function formatProductSpecSummary(product) {
   const opts = product.wattageOptions;
   const formattedOpts = Array.isArray(opts) ? opts.filter(Boolean).join(' • ') : opts;
   const brand = BRANDS.find((b) => b.id === product.brandId)?.name;
-  const parts = [brand, formattedOpts || product.wattage, product.color].filter(Boolean);
-  return parts.join(' • ');
+  return [brand, formattedOpts || product.wattage, product.color].filter(Boolean).join(' • ');
 }
 
 function validateCustomerAndTerms(customer, termsAccepted) {
@@ -88,6 +88,7 @@ export function CartPage() {
     clearRfq,
   } = useRfq();
 
+  const [activeStep, setActiveStep] = useState(1);
   const [selectedProductId, setSelectedProductId] = useState('');
   const [addQty, setAddQty] = useState(1);
   const [customer, setCustomer] = useState(loadCustomerDraft);
@@ -111,6 +112,23 @@ export function CartPage() {
       // ignore storage errors
     }
   }, [customer]);
+
+  // Ensure if cart becomes empty, return safely to Step 1
+  useEffect(() => {
+    if (rfqItems.length === 0 && !submittedQuote && activeStep !== 1) {
+      setActiveStep(1);
+    }
+  }, [rfqItems.length, submittedQuote, activeStep]);
+
+  const goToStep = (step) => {
+    if (step === 2 && rfqItems.length === 0) return;
+    if (step !== 3) {
+      setSubmittedQuote(null);
+      setWaStatus(null);
+    }
+    setActiveStep(step);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleFieldChange = (field, value) => {
     setCustomer((prev) => ({ ...prev, [field]: value }));
@@ -193,6 +211,7 @@ export function CartPage() {
     if (!quote) return;
     setWaStatus(null);
     setSubmittedQuote(quote);
+    setActiveStep(3);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -205,186 +224,11 @@ export function CartPage() {
     });
     setWaStatus(res);
     setSubmittedQuote(quote);
+    setActiveStep(3);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const contactReady =
-    Boolean(customer.fullName.trim()) &&
-    customer.phone.replace(/\D/g, '').length >= 10 &&
-    EMAIL_RE.test(customer.email.trim());
-
-  if (submittedQuote) {
-    return (
-      <div className="page-container">
-        <div className="container" style={{ maxWidth: 860 }}>
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            <ChevronRight size={14} />
-            <button
-              type="button"
-              onClick={() => {
-                setSubmittedQuote(null);
-                setWaStatus(null);
-              }}
-              style={{ background: 'none', border: 'none', padding: 0, color: 'inherit', cursor: 'pointer', font: 'inherit' }}
-            >
-              Enquiry Cart
-            </button>
-            <ChevronRight size={14} />
-            <span className="current">Quotation Ready</span>
-          </nav>
-
-          <div className="form-card" style={{ textAlign: 'center', padding: '36px 28px' }}>
-            <CheckCircle2 size={48} color="#16A34A" style={{ marginBottom: 12 }} />
-            <h1 style={{ fontSize: 25, fontWeight: 800, color: '#0B356E', marginBottom: 6 }}>
-              {waStatus ? 'Quotation PDF Ready & WhatsApp Opened' : 'Quotation Request Submitted'}
-            </h1>
-            <p style={{ fontSize: 14.5, color: '#475569', margin: '0 auto 20px', maxWidth: 560 }}>
-              Reference <strong>{submittedQuote.refId}</strong> has been prepared for{' '}
-              <strong>{submittedQuote.customer.fullName}</strong> ({submittedQuote.customer.phone}).
-            </p>
-
-            {waStatus && (
-              <div
-                style={{
-                  marginBottom: 20,
-                  padding: '12px 16px',
-                  borderRadius: 10,
-                  background: waStatus.mode === 'popup_blocked' ? '#FEF3C7' : '#ECFDF5',
-                  border: `1px solid ${waStatus.mode === 'popup_blocked' ? '#F59E0B' : '#A7F3D0'}`,
-                  color: waStatus.mode === 'popup_blocked' ? '#92400E' : '#065F46',
-                  fontSize: 13.5,
-                  fontWeight: 600,
-                }}
-              >
-                {waStatus.pdfError ? (
-                  `WhatsApp chat opened, but PDF download failed (${waStatus.pdfError}). Please retry "Download Quotation PDF" below.`
-                ) : waStatus.mode === 'popup_blocked' ? (
-                  <span>
-                    PDF <strong>{waStatus.filename}</strong> downloaded! Your browser blocked the WhatsApp popup —{' '}
-                    <a
-                      href={waStatus.waUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ textDecoration: 'underline', fontWeight: 800, color: '#0B356E' }}
-                    >
-                      click here to open SINDHU Electricals WhatsApp chat ({CONTACT_INFO.whatsapp})
-                    </a>{' '}
-                    and attach the PDF.
-                  </span>
-                ) : (
-                  <span>
-                    PDF <strong>{waStatus.filename}</strong> downloaded and SINDHU Electricals WhatsApp chat opened — please attach the downloaded PDF in the chat.
-                  </span>
-                )}
-              </div>
-            )}
-
-            <div className="cart-confirm-grid">
-              <div className="cart-confirm-box">
-                <div className="cart-confirm-heading">Customer Contact Details</div>
-                <div className="cart-confirm-meta">
-                  <div><strong>Name:</strong> {submittedQuote.customer.fullName}</div>
-                  <div><strong>Phone / WhatsApp:</strong> {submittedQuote.customer.phone}</div>
-                  <div><strong>Email:</strong> {submittedQuote.customer.email}</div>
-                  {submittedQuote.customer.company && (
-                    <div><strong>Company / Project:</strong> {submittedQuote.customer.company}</div>
-                  )}
-                  <div><strong>Requirement Type:</strong> {submittedQuote.customer.projectType}</div>
-                  {submittedQuote.customer.city && (
-                    <div><strong>Delivery City:</strong> {submittedQuote.customer.city}</div>
-                  )}
-                  {submittedQuote.customer.notes && (
-                    <div><strong>Notes:</strong> {submittedQuote.customer.notes}</div>
-                  )}
-                </div>
-              </div>
-
-              <div className="cart-confirm-box">
-                <div className="cart-confirm-heading">
-                  Requested Products ({submittedQuote.items.length} products • {submittedQuote.totalUnits} total units)
-                </div>
-                <table className="specs-table" style={{ margin: 0 }}>
-                  <thead>
-                    <tr>
-                      <th style={{ width: '50%' }}>Product</th>
-                      <th style={{ width: '18%' }}>Qty</th>
-                      <th style={{ width: '32%' }}>Spec / Note</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {submittedQuote.items.map((item, idx) => (
-                      <tr key={idx}>
-                        <td>{item.name}</td>
-                        <td>{item.quantity}</td>
-                        <td>{item.specNote || item.wattage || '-'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 22 }}>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() =>
-                  downloadEnquiryListPdf(submittedQuote.items, {
-                    ...submittedQuote.customer,
-                    refId: submittedQuote.refId,
-                  })
-                }
-              >
-                <FileDown size={16} />
-                <span>Download Quotation PDF</span>
-              </button>
-              <button
-                type="button"
-                className="btn-whatsapp"
-                style={{ width: 'auto', border: 'none', cursor: 'pointer', padding: '11px 18px' }}
-                onClick={() => {
-                  const res = sendEnquiryPdfViaWhatsApp(submittedQuote.items, {
-                    ...submittedQuote.customer,
-                    refId: submittedQuote.refId,
-                  });
-                  setWaStatus(res);
-                }}
-              >
-                <MessageCircle size={16} />
-                <span>Send PDF on WhatsApp</span>
-              </button>
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={() => {
-                  setSubmittedQuote(null);
-                  setWaStatus(null);
-                }}
-              >
-                <ArrowLeft size={15} />
-                <span>Back to Cart &amp; Edit</span>
-              </button>
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={() => {
-                  setSubmittedQuote(null);
-                  setWaStatus(null);
-                  clearRfq();
-                }}
-              >
-                Start Fresh Cart
-              </button>
-              <Link to="/collection" className="btn-outline">
-                Continue Browsing
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const currentStep = submittedQuote ? 3 : activeStep;
 
   return (
     <div className="page-container">
@@ -401,7 +245,7 @@ export function CartPage() {
               Enquiry Cart &amp; Quotation
             </h1>
             <p className="page-subtitle" style={{ marginBottom: 0 }}>
-              Review your selected products, fill in your customer contact details, and send your quotation via PDF or WhatsApp
+              Follow the steps in order: review your products, enter your contact details, and send your quotation
             </p>
           </div>
           <Link to="/collection" className="btn-outline">
@@ -409,146 +253,283 @@ export function CartPage() {
           </Link>
         </div>
 
-        {/* Visual Step Bar */}
-        <div className="cart-steps-bar" aria-label="Quotation progress steps">
-          <div className={`cart-step ${rfqItems.length > 0 ? 'is-done' : 'is-active'}`}>
-            <span className="cart-step-num">1</span>
+        {/* Order-Wise Stepper Bar */}
+        <div className="cart-steps-bar" role="tablist" aria-label="Quotation progress steps">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={currentStep === 1}
+            onClick={() => goToStep(1)}
+            className={`cart-step cart-step-btn ${
+              currentStep === 1 ? 'is-active' : currentStep > 1 || rfqItems.length > 0 ? 'is-done' : ''
+            }`}
+          >
+            <span className="cart-step-num">
+              {currentStep > 1 ? <Check size={13} strokeWidth={3} /> : '1'}
+            </span>
             <span>Review Cart ({rfqItems.length} {rfqItems.length === 1 ? 'item' : 'items'})</span>
-          </div>
-          <ChevronRight size={16} className="cart-step-sep" />
-          <div className={`cart-step ${contactReady ? 'is-done' : rfqItems.length > 0 ? 'is-active' : ''}`}>
-            <span className="cart-step-num">2</span>
+          </button>
+
+          <ChevronRight size={16} className="cart-step-sep" aria-hidden="true" />
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={currentStep === 2}
+            disabled={rfqItems.length === 0}
+            onClick={() => goToStep(2)}
+            className={`cart-step cart-step-btn ${
+              currentStep === 2 ? 'is-active' : currentStep === 3 ? 'is-done' : ''
+            }`}
+          >
+            <span className="cart-step-num">
+              {currentStep === 3 ? <Check size={13} strokeWidth={3} /> : '2'}
+            </span>
             <span>Customer Contact Details</span>
-          </div>
-          <ChevronRight size={16} className="cart-step-sep" />
-          <div className={`cart-step ${contactReady && termsAccepted && rfqItems.length > 0 ? 'is-active' : ''}`}>
+          </button>
+
+          <ChevronRight size={16} className="cart-step-sep" aria-hidden="true" />
+
+          <div
+            className={`cart-step ${currentStep === 3 ? 'is-active' : ''}`}
+            aria-current={currentStep === 3 ? 'step' : undefined}
+          >
             <span className="cart-step-num">3</span>
             <span>Send Quotation</span>
           </div>
         </div>
 
-        {rfqItems.length === 0 ? (
-          <div className="surface-panel" style={{ textAlign: 'center', padding: '44px 20px' }}>
-            <ShoppingCart size={44} color="#94A3B8" style={{ marginBottom: 12 }} />
-            <h2 style={{ fontSize: 20, fontWeight: 800, color: '#0B356E', margin: '0 0 8px' }}>
-              Your Enquiry Cart is Empty
-            </h2>
-            <p style={{ fontSize: 14.5, color: '#64748B', maxWidth: 460, margin: '0 auto 20px' }}>
-              Add electrical products from our catalogue or select a product below to prepare your quotation.
-            </p>
+        {/* STEP 3: Quotation Submitted / Sent Confirmation */}
+        {currentStep === 3 && submittedQuote ? (
+          <div className="cart-shell-wide">
+            <div className="form-card" style={{ textAlign: 'center', padding: '36px 28px' }}>
+              <CheckCircle2 size={48} color="#16A34A" style={{ marginBottom: 12 }} />
+              <h2 style={{ fontSize: 24, fontWeight: 800, color: '#0B356E', margin: '0 0 6px' }}>
+                {waStatus ? 'Quotation PDF Ready & WhatsApp Opened' : 'Quotation Request Submitted'}
+              </h2>
+              <p style={{ fontSize: 14.5, color: '#475569', margin: '0 auto 20px', maxWidth: 560 }}>
+                Reference <strong>{submittedQuote.refId}</strong> has been prepared for{' '}
+                <strong>{submittedQuote.customer.fullName}</strong> ({submittedQuote.customer.phone}).
+              </p>
 
-            <form
-              onSubmit={handleAddProduct}
-              style={{
-                display: 'flex',
-                gap: 8,
-                flexWrap: 'wrap',
-                maxWidth: 620,
-                margin: '0 auto 20px',
-                padding: 12,
-                background: '#F3F8FE',
-                borderRadius: 10,
-                border: '1px solid #DCE7F5',
-              }}
-            >
-              <select
-                value={selectedProductId}
-                onChange={(e) => setSelectedProductId(e.target.value)}
-                aria-label="Select product to add to cart"
-                style={{
-                  flex: 1,
-                  minWidth: 200,
-                  padding: '9px 12px',
-                  borderRadius: 8,
-                  border: '1px solid #CBD5E1',
-                  background: '#FFFFFF',
-                  fontSize: 13.5,
-                }}
-              >
-                <option value="">+ Select a product to add...</option>
-                {PRODUCTS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.wattage})
-                  </option>
-                ))}
-              </select>
-              <input
-                type="number"
-                min="1"
-                value={addQty}
-                onChange={(e) => setAddQty(e.target.value)}
-                aria-label="Quantity"
-                style={{
-                  width: 78,
-                  padding: '9px 10px',
-                  borderRadius: 8,
-                  border: '1px solid #CBD5E1',
-                  background: '#FFFFFF',
-                  fontSize: 13.5,
-                }}
-              />
-              <button
-                type="submit"
-                className="btn-primary"
-                disabled={!selectedProductId}
-                style={{ padding: '9px 16px', fontSize: 13.5, opacity: selectedProductId ? 1 : 0.55 }}
-              >
-                <Plus size={15} />
-                <span>Add to Cart</span>
-              </button>
-            </form>
+              {waStatus && (
+                <div
+                  style={{
+                    marginBottom: 20,
+                    padding: '12px 16px',
+                    borderRadius: 10,
+                    background: waStatus.mode === 'popup_blocked' ? '#FEF3C7' : '#ECFDF5',
+                    border: `1px solid ${waStatus.mode === 'popup_blocked' ? '#F59E0B' : '#A7F3D0'}`,
+                    color: waStatus.mode === 'popup_blocked' ? '#92400E' : '#065F46',
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                  }}
+                >
+                  {waStatus.pdfError ? (
+                    `WhatsApp chat opened, but PDF download failed (${waStatus.pdfError}). Please retry "Download Quotation PDF" below.`
+                  ) : waStatus.mode === 'popup_blocked' ? (
+                    <span>
+                      PDF <strong>{waStatus.filename}</strong> downloaded! Your browser blocked the WhatsApp popup —{' '}
+                      <a
+                        href={waStatus.waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ textDecoration: 'underline', fontWeight: 800, color: '#0B356E' }}
+                      >
+                        click here to open SINDHU Electricals WhatsApp chat ({CONTACT_INFO.whatsapp})
+                      </a>{' '}
+                      and attach the PDF.
+                    </span>
+                  ) : (
+                    <span>
+                      PDF <strong>{waStatus.filename}</strong> downloaded and SINDHU Electricals WhatsApp chat opened — please attach the downloaded PDF in the chat.
+                    </span>
+                  )}
+                </div>
+              )}
 
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link to="/collection" className="btn-primary">
-                Browse All Products
-              </Link>
-              <Link to="/categories" className="btn-outline">
-                Explore Categories
-              </Link>
+              <div className="cart-confirm-grid">
+                <div className="cart-confirm-box">
+                  <div className="cart-confirm-heading">Customer Contact Details</div>
+                  <div className="cart-confirm-meta">
+                    <div><strong>Name:</strong> {submittedQuote.customer.fullName}</div>
+                    <div><strong>Phone / WhatsApp:</strong> {submittedQuote.customer.phone}</div>
+                    <div><strong>Email:</strong> {submittedQuote.customer.email}</div>
+                    {submittedQuote.customer.company && (
+                      <div><strong>Company / Project:</strong> {submittedQuote.customer.company}</div>
+                    )}
+                    <div><strong>Requirement Type:</strong> {submittedQuote.customer.projectType}</div>
+                    {submittedQuote.customer.city && (
+                      <div><strong>Delivery City:</strong> {submittedQuote.customer.city}</div>
+                    )}
+                    {submittedQuote.customer.notes && (
+                      <div><strong>Notes:</strong> {submittedQuote.customer.notes}</div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="cart-confirm-box">
+                  <div className="cart-confirm-heading">
+                    Requested Products ({submittedQuote.items.length} {submittedQuote.items.length === 1 ? 'product' : 'products'} • {submittedQuote.totalUnits} total units)
+                  </div>
+                  <table className="specs-table" style={{ margin: 0 }}>
+                    <thead>
+                      <tr>
+                        <th style={{ width: '10%' }}>#</th>
+                        <th style={{ width: '44%' }}>Product</th>
+                        <th style={{ width: '16%' }}>Qty</th>
+                        <th style={{ width: '30%' }}>Spec / Note</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {submittedQuote.items.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{idx + 1}</td>
+                          <td>{item.name}</td>
+                          <td>{item.quantity}</td>
+                          <td>{item.specNote || item.wattage || '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 22 }}>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() =>
+                    downloadEnquiryListPdf(submittedQuote.items, {
+                      ...submittedQuote.customer,
+                      refId: submittedQuote.refId,
+                    })
+                  }
+                >
+                  <FileDown size={16} />
+                  <span>Download Quotation PDF</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-whatsapp"
+                  style={{ width: 'auto', border: 'none', cursor: 'pointer', padding: '11px 18px' }}
+                  onClick={() => {
+                    const res = sendEnquiryPdfViaWhatsApp(submittedQuote.items, {
+                      ...submittedQuote.customer,
+                      refId: submittedQuote.refId,
+                    });
+                    setWaStatus(res);
+                  }}
+                >
+                  <MessageCircle size={16} />
+                  <span>Send PDF on WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => goToStep(2)}
+                >
+                  <ArrowLeft size={15} />
+                  <span>Edit Contact Details</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => {
+                    setSubmittedQuote(null);
+                    setWaStatus(null);
+                    clearRfq();
+                    setActiveStep(1);
+                  }}
+                >
+                  Start Fresh Cart
+                </button>
+              </div>
             </div>
           </div>
-        ) : (
-          <div className="rfq-layout">
-            {/* Left Column: Selected Cart Items */}
+        ) : rfqItems.length === 0 ? (
+          /* Empty Cart State */
+          <div className="cart-shell-wide">
+            <div className="surface-panel" style={{ textAlign: 'center', padding: '44px 20px' }}>
+              <ShoppingCart size={44} color="#94A3B8" style={{ marginBottom: 12 }} />
+              <h2 style={{ fontSize: 20, fontWeight: 800, color: '#0B356E', margin: '0 0 8px' }}>
+                Your Enquiry Cart is Empty
+              </h2>
+              <p style={{ fontSize: 14.5, color: '#64748B', maxWidth: 460, margin: '0 auto 20px' }}>
+                Add electrical products from our catalogue or select a product below to prepare your quotation.
+              </p>
+
+              <form onSubmit={handleAddProduct} className="cart-add-bar" style={{ maxWidth: 640, margin: '0 auto 20px' }}>
+                <select
+                  value={selectedProductId}
+                  onChange={(e) => setSelectedProductId(e.target.value)}
+                  aria-label="Select product to add to cart"
+                  className="cart-select-product"
+                >
+                  <option value="">+ Select a product to add...</option>
+                  {PRODUCTS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.wattage})
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min="1"
+                  value={addQty}
+                  onChange={(e) => setAddQty(e.target.value)}
+                  aria-label="Quantity"
+                  className="cart-add-qty-input"
+                />
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={!selectedProductId}
+                  style={{ padding: '9px 16px', fontSize: 13.5, opacity: selectedProductId ? 1 : 0.55 }}
+                >
+                  <Plus size={15} />
+                  <span>Add to Cart</span>
+                </button>
+              </form>
+
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <Link to="/collection" className="btn-primary">
+                  Browse All Products
+                </Link>
+                <Link to="/categories" className="btn-outline">
+                  Explore Categories
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : currentStep === 1 ? (
+          /* STEP 1: Ordered Product List */
+          <div className="cart-shell-wide">
             <div className="surface-panel">
               <div className="panel-header" style={{ marginBottom: 14 }}>
-                <h3>
-                  Selected Products ({rfqItems.length} {rfqItems.length === 1 ? 'product' : 'products'} • {totalUnits}{' '}
+                <h2 style={{ fontSize: 19, fontWeight: 800, color: '#0B356E', margin: 0 }}>
+                  Step 1: Review Selected Products ({rfqItems.length}{' '}
+                  {rfqItems.length === 1 ? 'product' : 'products'} • {totalUnits}{' '}
                   {totalUnits === 1 ? 'unit' : 'units'})
-                </h3>
-                <button type="button" className="btn-outline" onClick={clearRfq} style={{ padding: '6px 12px', fontSize: 12.5 }}>
+                </h2>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={clearRfq}
+                  style={{ padding: '6px 12px', fontSize: 12.5 }}
+                >
                   <Trash2 size={14} />
                   <span>Clear Cart</span>
                 </button>
               </div>
 
-              {/* Quick Add Product Bar */}
-              <form
-                onSubmit={handleAddProduct}
-                style={{
-                  display: 'flex',
-                  gap: 8,
-                  flexWrap: 'wrap',
-                  marginBottom: 18,
-                  padding: 12,
-                  background: '#F3F8FE',
-                  borderRadius: 10,
-                  border: '1px solid #DCE7F5',
-                }}
-              >
+              {/* Add another product */}
+              <form onSubmit={handleAddProduct} className="cart-add-bar">
                 <select
                   value={selectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
                   aria-label="Select product to add to quotation"
-                  style={{
-                    flex: 1,
-                    minWidth: 200,
-                    padding: '9px 12px',
-                    borderRadius: 8,
-                    border: '1px solid #CBD5E1',
-                    background: '#FFFFFF',
-                    fontSize: 13.5,
-                  }}
+                  className="cart-select-product"
                 >
                   <option value="">+ Add another product...</option>
                   {PRODUCTS.map((p) => (
@@ -564,14 +545,7 @@ export function CartPage() {
                   value={addQty}
                   onChange={(e) => setAddQty(e.target.value)}
                   aria-label="Quantity"
-                  style={{
-                    width: 78,
-                    padding: '9px 10px',
-                    borderRadius: 8,
-                    border: '1px solid #CBD5E1',
-                    background: '#FFFFFF',
-                    fontSize: 13.5,
-                  }}
+                  className="cart-add-qty-input"
                 />
 
                 <button
@@ -585,12 +559,17 @@ export function CartPage() {
                 </button>
               </form>
 
+              {/* Ordered Items */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {rfqItems.map(({ product, quantity, specNote }) => (
+                {rfqItems.map(({ product, quantity, specNote }, index) => (
                   <div key={product.id} className="rfq-item-row">
+                    <span className="cart-item-index" aria-label={`Item ${index + 1}`}>
+                      {index + 1}
+                    </span>
+
                     <ResilientImage src={product.image} alt={product.name} className="rfq-item-img" />
 
-                    <div style={{ flex: 1, minWidth: 160 }}>
+                    <div style={{ flex: 1, minWidth: 180 }}>
                       <Link
                         to={`/product/${product.id}`}
                         style={{ fontWeight: 700, fontSize: 14.5, color: '#0B356E' }}
@@ -656,30 +635,15 @@ export function CartPage() {
                   </div>
                 ))}
 
-                <div
-                  style={{
-                    marginTop: 6,
-                    paddingTop: 12,
-                    borderTop: '1px solid #E2E8F0',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 10,
-                    fontSize: 14,
-                    fontWeight: 700,
-                    color: '#0B356E',
-                  }}
-                >
+                <div className="cart-summary-bar">
                   <span>Total Line Items: {rfqItems.length}</span>
                   <span>Total Units: {totalUnits}</span>
                 </div>
 
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
+                <div className="cart-step1-actions">
                   <button
                     type="button"
                     className="btn-outline"
-                    style={{ flex: 1, minWidth: 190, justifyContent: 'center' }}
                     onClick={() => downloadEnquiryListPdf(rfqItems, customer)}
                   >
                     <FileDown size={16} />
@@ -688,20 +652,42 @@ export function CartPage() {
 
                   <button
                     type="button"
-                    className="btn-primary cart-mobile-jump-btn"
-                    onClick={() => {
-                      contactSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      fieldRefs.fullName.current?.focus({ preventScroll: true });
-                    }}
+                    className="btn-primary"
+                    style={{ padding: '12px 24px', fontSize: 15 }}
+                    onClick={() => goToStep(2)}
                   >
-                    <span>Enter Contact Details</span>
-                    <ArrowRight size={15} />
+                    <span>Next: Enter Contact Details</span>
+                    <ArrowRight size={16} />
                   </button>
                 </div>
               </div>
             </div>
+          </div>
+        ) : (
+          /* STEP 2: Customer Contact Details & Send Quotation */
+          <div className="cart-shell-narrow">
+            {/* Compact Order Summary Strip */}
+            <div className="cart-order-strip">
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 14, color: '#0B356E' }}>
+                  Step 1 Summary: {rfqItems.length} {rfqItems.length === 1 ? 'Product' : 'Products'} • {totalUnits}{' '}
+                  {totalUnits === 1 ? 'Unit' : 'Units'}
+                </div>
+                <div style={{ fontSize: 12.5, color: '#475569', marginTop: 2 }}>
+                  {rfqItems.map((i, idx) => `${idx + 1}. ${i.product.name} (×${i.quantity})`).join('  •  ')}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-outline"
+                style={{ padding: '7px 14px', fontSize: 13, flexShrink: 0 }}
+                onClick={() => goToStep(1)}
+              >
+                <ArrowLeft size={14} />
+                <span>Edit Cart Items</span>
+              </button>
+            </div>
 
-            {/* Right Column: Customer Contact Details & Send Quotation */}
             <form
               id="cart-contact-section"
               ref={contactSectionRef}
@@ -713,18 +699,18 @@ export function CartPage() {
                 <span className="cart-contact-icon" aria-hidden="true">
                   <UserCheck size={18} />
                 </span>
-                <h2 style={{ fontSize: 19, fontWeight: 800, color: '#0B356E', margin: 0 }}>
-                  Customer Contact Details
+                <h2 style={{ fontSize: 20, fontWeight: 800, color: '#0B356E', margin: 0 }}>
+                  Step 2: Customer Contact Details
                 </h2>
               </div>
-              <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.45 }}>
-                Please share your contact details before sending your quotation. Fields marked{' '}
+              <p style={{ fontSize: 13.5, color: '#475569', margin: '0 0 16px', lineHeight: 1.45 }}>
+                Please enter your contact details before sending your quotation. Fields marked{' '}
                 <span style={{ color: '#DC2626', fontWeight: 700 }}>*</span> are mandatory.
               </p>
 
               <div className="form-field">
                 <label htmlFor="cartFullName">
-                  Full name <span style={{ color: '#DC2626' }}>*</span>
+                  1. Full name <span style={{ color: '#DC2626' }}>*</span>
                 </label>
                 <input
                   ref={fieldRefs.fullName}
@@ -743,54 +729,56 @@ export function CartPage() {
                 )}
               </div>
 
-              <div className="form-field">
-                <label htmlFor="cartPhone">
-                  Phone / WhatsApp number <span style={{ color: '#DC2626' }}>*</span>
-                </label>
-                <input
-                  ref={fieldRefs.phone}
-                  id="cartPhone"
-                  type="tel"
-                  required
-                  aria-required="true"
-                  aria-invalid={Boolean(errors.phone)}
-                  placeholder="+91 XXXXX XXXXX"
-                  value={customer.phone}
-                  onChange={(e) => handleFieldChange('phone', e.target.value)}
-                  style={errors.phone ? { borderColor: '#DC2626' } : undefined}
-                />
-                {errors.phone && (
-                  <div className="form-field-error">{errors.phone}</div>
-                )}
+              <div className="cart-two-col-fields">
+                <div className="form-field">
+                  <label htmlFor="cartPhone">
+                    2. Phone / WhatsApp number <span style={{ color: '#DC2626' }}>*</span>
+                  </label>
+                  <input
+                    ref={fieldRefs.phone}
+                    id="cartPhone"
+                    type="tel"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.phone)}
+                    placeholder="+91 XXXXX XXXXX"
+                    value={customer.phone}
+                    onChange={(e) => handleFieldChange('phone', e.target.value)}
+                    style={errors.phone ? { borderColor: '#DC2626' } : undefined}
+                  />
+                  {errors.phone && (
+                    <div className="form-field-error">{errors.phone}</div>
+                  )}
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="cartEmail">
+                    3. Email address <span style={{ color: '#DC2626' }}>*</span>
+                  </label>
+                  <input
+                    ref={fieldRefs.email}
+                    id="cartEmail"
+                    type="email"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.email)}
+                    placeholder="you@example.com"
+                    value={customer.email}
+                    onChange={(e) => handleFieldChange('email', e.target.value)}
+                    style={errors.email ? { borderColor: '#DC2626' } : undefined}
+                  />
+                  {errors.email && (
+                    <div className="form-field-error">{errors.email}</div>
+                  )}
+                </div>
               </div>
 
               <div className="form-field">
-                <label htmlFor="cartEmail">
-                  Email address <span style={{ color: '#DC2626' }}>*</span>
-                </label>
-                <input
-                  ref={fieldRefs.email}
-                  id="cartEmail"
-                  type="email"
-                  required
-                  aria-required="true"
-                  aria-invalid={Boolean(errors.email)}
-                  placeholder="you@example.com"
-                  value={customer.email}
-                  onChange={(e) => handleFieldChange('email', e.target.value)}
-                  style={errors.email ? { borderColor: '#DC2626' } : undefined}
-                />
-                {errors.email && (
-                  <div className="form-field-error">{errors.email}</div>
-                )}
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="cartCompany">Company / Project name</label>
+                <label htmlFor="cartCompany">4. Company / Project name (Optional)</label>
                 <input
                   id="cartCompany"
                   type="text"
-                  placeholder="Optional company or contractor name"
+                  placeholder="Optional company, contractor, or project name"
                   value={customer.company}
                   onChange={(e) => handleFieldChange('company', e.target.value)}
                 />
@@ -798,7 +786,7 @@ export function CartPage() {
 
               <div className="cart-two-col-fields">
                 <div className="form-field">
-                  <label htmlFor="cartSegment">Requirement Type</label>
+                  <label htmlFor="cartSegment">5. Requirement Type (Optional)</label>
                   <select
                     id="cartSegment"
                     value={customer.projectType}
@@ -813,7 +801,7 @@ export function CartPage() {
                 </div>
 
                 <div className="form-field">
-                  <label htmlFor="cartCity">Delivery City</label>
+                  <label htmlFor="cartCity">6. Delivery City (Optional)</label>
                   <input
                     id="cartCity"
                     type="text"
@@ -825,7 +813,7 @@ export function CartPage() {
               </div>
 
               <div className="form-field">
-                <label htmlFor="cartNotes">Additional requirements / delivery timeline</label>
+                <label htmlFor="cartNotes">7. Additional requirements / delivery timeline (Optional)</label>
                 <textarea
                   id="cartNotes"
                   rows={3}
@@ -835,7 +823,7 @@ export function CartPage() {
                 />
               </div>
 
-              <div ref={fieldRefs.terms} style={{ marginBottom: 14 }}>
+              <div ref={fieldRefs.terms} style={{ marginBottom: 16 }}>
                 <TermsConsentBox checked={termsAccepted} onChange={handleTermsChange} />
                 {errors.terms && (
                   <div className="form-field-error" style={{ marginTop: 6 }}>
@@ -871,7 +859,19 @@ export function CartPage() {
                   }}
                 >
                   <Send size={16} />
-                  <span>Submit Quotation Request ({rfqItems.length} {rfqItems.length === 1 ? 'Item' : 'Items'})</span>
+                  <span>
+                    Submit Quotation Request ({rfqItems.length} {rfqItems.length === 1 ? 'Item' : 'Items'})
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-outline"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() => goToStep(1)}
+                >
+                  <ArrowLeft size={15} />
+                  <span>Back to Step 1: Review Cart</span>
                 </button>
               </div>
             </form>
