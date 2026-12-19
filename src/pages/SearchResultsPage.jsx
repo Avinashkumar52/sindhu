@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronRight, Scale, Check, FileDown, ShoppingCart, Search, X, ArrowRight } from 'lucide-react';
-import { useCompare } from '../context/CompareContext';
-import { useRfq } from '../context/RfqContext';
+import { ChevronRight, FileDown, Search, X, ArrowRight } from 'lucide-react';
 import { downloadDocument } from '../utils/downloadHelper';
 import { POPULAR_SEARCHES, getProductQuickSpec, runSmartSearch } from '../utils/smartSearch';
-import { ResilientImage } from '../components/ResilientImage';
+import { CatalogProductCard } from '../components/CatalogProductCard';
+import { QuickViewModal } from '../components/QuickViewModal';
 
 const PRODUCTS_PAGE_SIZE = 36;
 
@@ -15,8 +14,7 @@ export function SearchResultsPage() {
   const [localInput, setLocalInput] = useState(query);
   const [activeTab, setActiveTab] = useState('all');
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PAGE_SIZE);
-  const { compareIds, toggleCompare } = useCompare();
-  const { addRfqItem, rfqItems } = useRfq();
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   useEffect(() => {
     setLocalInput(query);
@@ -212,54 +210,26 @@ export function SearchResultsPage() {
                 <h2 style={{ fontSize: 19, fontWeight: 800, color: '#0B356E', marginBottom: 14 }}>
                   Products ({matchingProducts.length})
                 </h2>
-                <div className="cards-grid-3">
-                  {visibleProducts.map((product, idx) => {
-                    const isCompared = compareIds.includes(product.id);
-                    const inCart = rfqItems.some((item) => item.productId === product.id);
-                    const quickSpec = getProductQuickSpec(product);
-                    return (
-                      <div
-                        key={product.id}
-                        className="catalogue-card"
-                        style={{ justifyContent: 'space-between', gap: 10 }}
-                      >
-                        <Link to={`/product/${product.id}`} style={{ width: '100%' }}>
-                          <ResilientImage
-                            src={product.image}
-                            alt={product.name}
-                            className="catalogue-card-img"
-                            loading={idx < 6 ? 'eager' : 'lazy'}
-                            fallbackSrc="/images/cat-led.jpg"
-                          />
-                          <div className="catalogue-card-title">{product.name}</div>
-                          <div className="catalogue-card-meta">
-                            {quickSpec || product.powerConsumption || product.modelNumber}
-                          </div>
-                        </Link>
-                        <div style={{ display: 'flex', gap: 8, width: '100%', marginTop: 4 }}>
-                          <button
-                            type="button"
-                            className="btn-primary"
-                            onClick={() => addRfqItem(product.id, 1)}
-                            style={{ flex: 1, justifyContent: 'center', padding: '8px 10px', fontSize: 13 }}
-                          >
-                            <ShoppingCart size={14} />
-                            <span>{inCart ? 'Add More' : 'Add to Cart'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            className={`btn-outline ${isCompared ? 'active' : ''}`}
-                            onClick={() => toggleCompare(product.id)}
-                            style={{ justifyContent: 'center', padding: '8px 10px', fontSize: 13 }}
-                            title={isCompared ? 'Remove from comparison' : 'Add to comparison'}
-                          >
-                            {isCompared ? <Check size={14} /> : <Scale size={14} />}
-                            <span>{isCompared ? 'Added' : 'Compare'}</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="collection-grid cols-3">
+                  {visibleProducts.map((product, idx) => (
+                    <CatalogProductCard
+                      key={product.id}
+                      product={product}
+                      cardIdx={idx}
+                      specRows={(specs, prod) =>
+                        [
+                          specs.wattage || prod.powerConsumption || getProductQuickSpec(prod),
+                          specs.color && `Color: ${specs.color}`,
+                          specs.modelNumber && `Model: ${specs.modelNumber}`,
+                        ].filter(Boolean)
+                      }
+                      onQuickView={(prod, sel) =>
+                        setQuickViewProduct(
+                          sel && Object.keys(sel).length > 0 ? { ...prod, _presetSelections: sel } : prod
+                        )
+                      }
+                    />
+                  ))}
                 </div>
 
                 {visibleCount < matchingProducts.length && (
@@ -349,6 +319,8 @@ export function SearchResultsPage() {
           </div>
         )}
       </div>
+
+      <QuickViewModal product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
     </div>
   );
 }

@@ -2,141 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ChevronRight,
-  ChevronLeft,
-  Heart,
-  Eye,
-  ShoppingCart,
-  Scale,
-  Check,
-  Star,
   LayoutGrid,
   List,
 } from 'lucide-react';
 import { BRANDS, CATEGORIES, PRODUCTS, findCategoryById, productMatchesCategory } from '../data/catalogue';
-import { useCompare } from '../context/CompareContext';
-import { useRfq } from '../context/RfqContext';
-import { useWishlist } from '../context/WishlistContext';
+import { CatalogProductCard } from '../components/CatalogProductCard';
 import { QuickViewModal } from '../components/QuickViewModal';
-import { ResilientImage } from '../components/ResilientImage';
-
-function BrandProductCard({ product, brandName, viewMode, onQuickView, cardIdx = 0 }) {
-  const [imgIdx, setImgIdx] = useState(0);
-  const { compareIds, toggleCompare } = useCompare();
-  const { rfqItems, addRfqItem } = useRfq();
-  const { wishlistIds, toggleWishlist } = useWishlist();
-
-  const images = product.images && product.images.length > 0 ? product.images : [product.image];
-  const isCompared = compareIds.includes(product.id);
-  const inRfq = rfqItems.some((i) => i.product.id === product.id);
-  const isWishlisted = wishlistIds.includes(product.id);
-  const catName =
-    findCategoryById(product.categoryId)?.name || product.collectionCategory;
-
-  return (
-    <div className={`collection-card ${viewMode === 'list' ? 'list-mode' : ''}`}>
-      <div className="collection-card-media">
-        <button
-          type="button"
-          className={`wishlist-heart-btn ${isWishlisted ? 'active' : ''}`}
-          onClick={() => toggleWishlist(product.id)}
-          aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-        >
-          <Heart size={16} fill={isWishlisted ? '#DC2626' : 'none'} color={isWishlisted ? '#DC2626' : '#475569'} />
-        </button>
-
-        <span className="stock-badge-corner in">{brandName}</span>
-
-        <Link to={`/product/${product.id}`} className="collection-card-img-link">
-          <ResilientImage
-            src={images[imgIdx]}
-            alt={product.name}
-            loading={cardIdx < 6 ? 'eager' : 'lazy'}
-            fetchPriority={cardIdx < 2 ? 'high' : undefined}
-            fallbackSrc="/images/cat-led.jpg"
-          />
-        </Link>
-
-        {images.length > 1 && (
-          <>
-            <button
-              type="button"
-              className="card-slider-btn prev"
-              onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-              aria-label="Previous image"
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <button
-              type="button"
-              className="card-slider-btn next"
-              onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-              aria-label="Next image"
-            >
-              <ChevronRight size={14} />
-            </button>
-          </>
-        )}
-      </div>
-
-      <div className="collection-card-body">
-        <div className="collection-card-topmeta">
-          <span className="collection-cat-tag">{catName}</span>
-          {product.rating && (
-            <span className="rating-pill">
-              <Star size={11} fill="#F59E0B" color="#F59E0B" />
-              <span>{product.rating}</span>
-            </span>
-          )}
-        </div>
-
-        <Link to={`/product/${product.id}`} className="collection-card-title">
-          {product.name}
-        </Link>
-
-        <div className="collection-card-specs">
-          {product.modelNumber && <span>Model: {product.modelNumber}</span>}
-          {product.wattage && <span>Spec: {product.wattage}</span>}
-          {product.ipRating && <span>{product.ipRating}</span>}
-          {product.warranty && <span>{product.warranty}</span>}
-        </div>
-
-        <div className="collection-card-actions">
-          <button
-            type="button"
-            className="btn-primary"
-            style={{ flex: 1, justifyContent: 'center', padding: '8px 10px', fontSize: 12.5 }}
-            onClick={() => addRfqItem(product.id, 1)}
-          >
-            <ShoppingCart size={14} />
-            <span>{inRfq ? 'Added to Cart' : 'Add to Cart'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="btn-outline"
-            style={{ padding: '8px 10px', fontSize: 12.5 }}
-            onClick={() => onQuickView(product)}
-            title="Quick View"
-          >
-            <Eye size={14} />
-            <span>Quick View</span>
-          </button>
-
-          <button
-            type="button"
-            className={`btn-outline ${isCompared ? 'active' : ''}`}
-            onClick={() => toggleCompare(product.id)}
-            style={{ padding: '8px 9px' }}
-            title="Compare"
-            aria-label={`Compare ${product.name}`}
-          >
-            {isCompared ? <Check size={14} /> : <Scale size={14} />}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function BrandDetailPage() {
   const { brandId } = useParams();
@@ -317,13 +188,26 @@ export function BrandDetailPage() {
         {/* Related Brand Products */}
         <div className={viewMode === 'list' ? 'collection-list-stack' : `collection-grid cols-${viewCols}`}>
           {displayedProducts.map((product, idx) => (
-            <BrandProductCard
+            <CatalogProductCard
               key={product.id}
               product={product}
-              brandName={brand.name}
               viewMode={viewMode}
-              onQuickView={setQuickViewProduct}
               cardIdx={idx}
+              badgeLabel={brand.name}
+              eyebrow={findCategoryById(product.categoryId)?.name || product.collectionCategory}
+              specRows={(specs, prod) =>
+                [
+                  specs.modelNumber && `Model: ${specs.modelNumber}`,
+                  (specs.wattage || prod.wattage) && `Spec: ${specs.wattage || prod.wattage}`,
+                  prod.ipRating,
+                  prod.warranty,
+                ].filter(Boolean)
+              }
+              onQuickView={(prod, sel) =>
+                setQuickViewProduct(
+                  sel && Object.keys(sel).length > 0 ? { ...prod, _presetSelections: sel } : prod
+                )
+              }
             />
           ))}
         </div>

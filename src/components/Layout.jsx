@@ -18,6 +18,12 @@ import { CUSTOMER_POLICIES, BUSINESS_LEGAL_POLICIES } from '../data/policiesData
 import { useCompare } from '../context/CompareContext';
 import { useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
+import {
+  extractProductVariantSchema,
+  getInitialSelections,
+  getMissingRequiredGroups,
+  resolveProductWithSelections,
+} from '../utils/variantEngine';
 
 const MEGA_MENUS = {
   fans: {
@@ -468,35 +474,63 @@ export function Layout({ children }) {
                 </div>
               ) : (
                 <div className="enquiry-drawer-list">
-                  {wishlistProducts.map((prod) => (
-                    <div key={prod.id} className="enquiry-drawer-item">
-                      <img src={prod.image} alt={prod.name} className="enquiry-drawer-item-img" />
-                      <div className="enquiry-drawer-item-info">
-                        <Link to={`/product/${prod.id}`} onClick={closeWishlist} className="enquiry-drawer-item-name">
-                          {prod.name}
-                        </Link>
-                        <div className="enquiry-drawer-item-meta">{prod.wattageOptions}</div>
-                        <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-                          <button
-                            type="button"
-                            className="btn-primary"
-                            style={{ padding: '6px 12px', fontSize: 12 }}
-                            onClick={() => addRfqItem(prod.id, 1)}
-                          >
-                            Add to Cart
-                          </button>
-                          <button
-                            type="button"
-                            className="enquiry-drawer-remove"
-                            onClick={() => removeWishlist(prod.id)}
-                            aria-label={`Remove ${prod.name}`}
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                  {wishlistProducts.map((prod) => {
+                    const schema = extractProductVariantSchema(prod);
+                    const initialSel = getInitialSelections(prod, schema, { preferDefaults: true });
+                    const missing = getMissingRequiredGroups(schema, initialSel);
+                    const resolved = resolveProductWithSelections(prod, schema, initialSel);
+                    const needsSelection = missing.length > 0;
+                    return (
+                      <div key={prod.id} className="enquiry-drawer-item">
+                        <img src={resolved.resolvedImage || prod.image} alt={prod.name} className="enquiry-drawer-item-img" />
+                        <div className="enquiry-drawer-item-info">
+                          <Link to={`/product/${prod.id}`} onClick={closeWishlist} className="enquiry-drawer-item-name">
+                            {prod.name}
+                          </Link>
+                          <div className="enquiry-drawer-item-meta">
+                            {resolved.variantSummary || prod.wattageOptions}
+                          </div>
+                          <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                            {needsSelection ? (
+                              <Link
+                                to={`/product/${prod.id}`}
+                                onClick={closeWishlist}
+                                className="btn-primary"
+                                style={{ padding: '6px 12px', fontSize: 12 }}
+                              >
+                                Select Variant
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn-primary"
+                                style={{ padding: '6px 12px', fontSize: 12 }}
+                                onClick={() =>
+                                  addRfqItem(prod.id, 1, {
+                                    variantKey: resolved.variantKey,
+                                    variantSummary: resolved.variantSummary,
+                                    selectedVariants: initialSel,
+                                    selectedModelNumber: resolved.resolvedModelNumber,
+                                    selectedImage: resolved.resolvedImage || prod.image,
+                                  })
+                                }
+                              >
+                                Add to Cart
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="enquiry-drawer-remove"
+                              onClick={() => removeWishlist(prod.id)}
+                              aria-label={`Remove ${prod.name}`}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

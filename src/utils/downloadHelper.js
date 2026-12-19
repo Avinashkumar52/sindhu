@@ -428,9 +428,9 @@ export function buildEnquiryListPdf(items, meta = {}) {
     const qty = Number(item.quantity) || 1;
     totalUnits += qty;
 
-    const rawModel = prod.modelNumber || '-';
+    const rawModel = item.selectedModelNumber || prod.modelNumber || '-';
     const rawName = prod.name || '-';
-    const rawSpec = item.specNote || prod.wattage || prod.wattageOptions || '-';
+    const rawSpec = [item.variantSummary, item.specNote].filter(Boolean).join(' | ') || prod.wattage || prod.wattageOptions || '-';
     const formattedSpec = Array.isArray(rawSpec) ? rawSpec.join(', ') : rawSpec;
 
     const modelLines = wrapTextToWidth(rawModel, cols[2] - cols[1] - 12, 8, false);
@@ -587,9 +587,11 @@ export function sendEnquiryPdfViaWhatsApp(items, meta = {}) {
     .map((i, idx) => {
       const prod = i.product || i;
       const qty = Number(i.quantity) || 1;
-      const rawSpec = i.specNote || prod.wattage || prod.wattageOptions || 'Standard';
+      const modelCode = i.selectedModelNumber || prod.modelNumber;
+      const rawSpec = [i.variantSummary, i.specNote].filter(Boolean).join(' • ') || prod.wattage || prod.wattageOptions || 'Standard';
       const spec = Array.isArray(rawSpec) ? rawSpec.join(', ') : rawSpec;
-      return `${idx + 1}. ${prod.name} (${spec}) - Qty: ${qty}`;
+      const modelPart = modelCode ? ` [${modelCode}]` : '';
+      return `${idx + 1}. ${prod.name}${modelPart} (${spec}) - Qty: ${qty}`;
     })
     .join('\n');
 

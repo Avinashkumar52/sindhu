@@ -20,6 +20,7 @@ import { useRfq } from '../context/RfqContext';
 import { downloadEnquiryListPdf, sendEnquiryPdfViaWhatsApp } from '../utils/downloadHelper';
 import { TermsConsentBox } from '../components/TermsConsentBox';
 import { ResilientImage } from '../components/ResilientImage';
+import { ProductVariantSelector, useProductVariantState } from '../components/ProductVariantSelector';
 
 const CUSTOMER_DRAFT_KEY = 'sindhu_cart_customer_v1';
 
@@ -91,6 +92,8 @@ export function CartPage() {
   const [activeStep, setActiveStep] = useState(1);
   const [selectedProductId, setSelectedProductId] = useState('');
   const [addQty, setAddQty] = useState(1);
+  const quickAddProduct = PRODUCTS.find((p) => p.id === selectedProductId) || null;
+  const quickAddVariants = useProductVariantState(quickAddProduct);
   const [customer, setCustomer] = useState(loadCustomerDraft);
   const [errors, setErrors] = useState({});
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -155,7 +158,14 @@ export function CartPage() {
   const handleAddProduct = (e) => {
     e.preventDefault();
     if (!selectedProductId) return;
-    addRfqItem(selectedProductId, Math.max(1, Number(addQty) || 1));
+    if (quickAddProduct && !quickAddVariants.validateAndMark()) return;
+    addRfqItem(selectedProductId, Math.max(1, Number(addQty) || 1), quickAddProduct ? {
+      variantKey: quickAddVariants.resolved.variantKey,
+      variantSummary: quickAddVariants.resolved.variantSummary,
+      selectedVariants: quickAddVariants.selections,
+      selectedModelNumber: quickAddVariants.resolved.resolvedModelNumber,
+      selectedImage: quickAddVariants.resolved.resolvedImage,
+    } : null);
     setSelectedProductId('');
     setAddQty(1);
   };
@@ -195,9 +205,10 @@ export function CartPage() {
       customer: cleanCustomer,
       items: rfqItems.map((i) => ({
         name: i.product.name,
-        modelNumber: i.product.modelNumber,
+        modelNumber: i.selectedModelNumber || i.product.modelNumber,
         wattage: i.product.wattage,
         wattageOptions: i.product.wattageOptions,
+        variantSummary: i.variantSummary || '',
         quantity: i.quantity,
         specNote: i.specNote,
       })),
@@ -385,9 +396,14 @@ export function CartPage() {
                       {submittedQuote.items.map((item, idx) => (
                         <tr key={idx}>
                           <td>{idx + 1}</td>
-                          <td>{item.name}</td>
+                          <td>
+                            <div>{item.name}</div>
+                            {item.modelNumber && (
+                              <div style={{ fontSize: 11.5, color: '#64748B' }}>Model: {item.modelNumber}</div>
+                            )}
+                          </td>
                           <td>{item.quantity}</td>
-                          <td>{item.specNote || item.wattage || '-'}</td>
+                          <td>{[item.variantSummary, item.specNote].filter(Boolean).join(' • ') || item.wattage || '-'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -524,45 +540,62 @@ export function CartPage() {
               </div>
 
               {/* Add another product */}
-              <form onSubmit={handleAddProduct} className="cart-add-bar">
-                <select
-                  value={selectedProductId}
-                  onChange={(e) => setSelectedProductId(e.target.value)}
-                  aria-label="Select product to add to quotation"
-                  className="cart-select-product"
-                >
-                  <option value="">+ Add another product...</option>
-                  {PRODUCTS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.wattage})
-                    </option>
-                  ))}
-                </select>
+              <form onSubmit={handleAddProduct} className="cart-add-bar" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <select
+                    value={selectedProductId}
+                    onChange={(e) => setSelectedProductId(e.target.value)}
+                    aria-label="Select product to add to quotation"
+                    className="cart-select-product"
+                  >
+                    <option value="">+ Add another product...</option>
+                    {PRODUCTS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.wattage})
+                      </option>
+                    ))}
+                  </select>
 
-                <input
-                  type="number"
-                  min="1"
-                  value={addQty}
-                  onChange={(e) => setAddQty(e.target.value)}
-                  aria-label="Quantity"
-                  className="cart-add-qty-input"
-                />
+                  <input
+                    type="number"
+                    min="1"
+                    value={addQty}
+                    onChange={(e) => setAddQty(e.target.value)}
+                    aria-label="Quantity"
+                    className="cart-add-qty-input"
+                  />
 
-                <button
-                  type="submit"
-                  className="btn-primary"
-                  disabled={!selectedProductId}
-                  style={{ padding: '9px 16px', fontSize: 13.5, opacity: selectedProductId ? 1 : 0.55 }}
-                >
-                  <Plus size={15} />
-                  <span>Add</span>
-                </button>
+                  <button
+                    type="submit"
+                    className="btn-primary"
+                    disabled={!selectedProductId}
+                    style={{ padding: '9px 16px', fontSize: 13.5, opacity: selectedProductId ? 1 : 0.55 }}
+                  >
+                    <Plus size={15} />
+                    <span>Add</span>
+                  </button>
+                </div>
+
+                {quickAddProduct && quickAddVariants.schema.groups.length > 0 && (
+                  <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #DCE7F5' }}>
+                    <ProductVariantSelector
+                      product={quickAddProduct}
+                      schema={quickAddVariants.schema}
+                      selections={quickAddVariants.selections}
+                      onChange={quickAddVariants.handleSelectChange}
+                      showValidation={quickAddVariants.showValidation}
+                    />
+                  </div>
+                )}
               </form>
 
               {/* Ordered Items */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {rfqItems.map(({ product, quantity, specNote }, index) => (
-                  <div key={product.id} className="rfq-item-row">
+                {rfqItems.map((entry, index) => {
+                  const { product, quantity, specNote, variantSummary, cartItemKey } = entry;
+                  const itemKey = cartItemKey || product.id;
+                  return (
+                  <div key={itemKey} className="rfq-item-row">
                     <span className="cart-item-index" aria-label={`Item ${index + 1}`}>
                       {index + 1}
                     </span>
@@ -576,14 +609,22 @@ export function CartPage() {
                       >
                         {product.name}
                       </Link>
+                      {product.modelNumber && (
+                        <div style={{ fontSize: 11.5, color: '#475569', fontWeight: 600, marginTop: 2 }}>
+                          Model: {product.modelNumber}
+                        </div>
+                      )}
+                      {variantSummary && (
+                        <div className="cart-variant-pill">{variantSummary}</div>
+                      )}
                       <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
                         {formatProductSpecSummary(product)}
                       </div>
                       <input
                         type="text"
-                        placeholder="Optional variant / length / wattage note (e.g. 90 MTR, 18W)"
+                        placeholder="Optional extra note (e.g. site reference or packing preference)"
                         value={specNote}
-                        onChange={(e) => updateRfqSpecNote(product.id, e.target.value)}
+                        onChange={(e) => updateRfqSpecNote(itemKey, e.target.value)}
                         style={{
                           marginTop: 7,
                           width: '100%',
@@ -600,7 +641,7 @@ export function CartPage() {
                       <button
                         type="button"
                         className="rfq-qty-btn"
-                        onClick={() => updateRfqQuantity(product.id, quantity - 1)}
+                        onClick={() => updateRfqQuantity(itemKey, quantity - 1)}
                         aria-label={`Decrease quantity of ${product.name}`}
                       >
                         <Minus size={14} />
@@ -609,14 +650,14 @@ export function CartPage() {
                         type="number"
                         min="1"
                         value={quantity}
-                        onChange={(e) => updateRfqQuantity(product.id, e.target.value)}
+                        onChange={(e) => updateRfqQuantity(itemKey, e.target.value)}
                         className="rfq-qty-input"
                         aria-label={`Quantity for ${product.name}`}
                       />
                       <button
                         type="button"
                         className="rfq-qty-btn"
-                        onClick={() => updateRfqQuantity(product.id, quantity + 1)}
+                        onClick={() => updateRfqQuantity(itemKey, quantity + 1)}
                         aria-label={`Increase quantity of ${product.name}`}
                       >
                         <Plus size={14} />
@@ -627,13 +668,14 @@ export function CartPage() {
                       type="button"
                       className="compare-remove-btn"
                       style={{ position: 'static' }}
-                      onClick={() => removeRfqItem(product.id)}
+                      onClick={() => removeRfqItem(itemKey)}
                       aria-label={`Remove ${product.name}`}
                     >
                       <Trash2 size={14} />
                     </button>
                   </div>
-                ))}
+                  );
+                })}
 
                 <div className="cart-summary-bar">
                   <span>Total Line Items: {rfqItems.length}</span>
@@ -674,7 +716,12 @@ export function CartPage() {
                   {totalUnits === 1 ? 'Unit' : 'Units'}
                 </div>
                 <div style={{ fontSize: 12.5, color: '#475569', marginTop: 2 }}>
-                  {rfqItems.map((i, idx) => `${idx + 1}. ${i.product.name} (×${i.quantity})`).join('  •  ')}
+                  {rfqItems
+                    .map(
+                      (i, idx) =>
+                        `${idx + 1}. ${i.product.name}${i.variantSummary ? ` [${i.variantSummary}]` : ''} (×${i.quantity})`
+                    )
+                    .join('  •  ')}
                 </div>
               </div>
               <button

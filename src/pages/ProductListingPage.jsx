@@ -4,14 +4,7 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
-  ChevronLeft,
   SlidersHorizontal,
-  Heart,
-  Eye,
-  ShoppingCart,
-  Scale,
-  Check,
-  Star,
   Truck,
   RotateCcw,
   ShieldCheck,
@@ -20,11 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import { CATEGORIES, PRODUCTS, BRANDS, findCategoryById, productMatchesCategory } from '../data/catalogue';
-import { useCompare } from '../context/CompareContext';
-import { useRfq } from '../context/RfqContext';
-import { useWishlist } from '../context/WishlistContext';
+import { CatalogProductCard } from '../components/CatalogProductCard';
 import { QuickViewModal } from '../components/QuickViewModal';
-import { ResilientImage } from '../components/ResilientImage';
 
 const FILTER_OPTIONS = {
   color: ['Black', 'Blue', 'Gray', 'Green', 'Grey', 'Red', 'White', 'Yellow'],
@@ -58,152 +48,6 @@ const CATEGORY_BANNER_IMG = {
   'Switch Gears': '/images/cat-switchgear.jpg',
   'Water Heater': '/images/cat-appliances.jpg',
 };
-
-function ProductGridCard({ product, viewMode, onQuickView, cardIdx = 0 }) {
-  const [imgIdx, setImgIdx] = useState(0);
-  const { compareIds, toggleCompare } = useCompare();
-  const { rfqItems, addRfqItem } = useRfq();
-  const { wishlistIds, toggleWishlist } = useWishlist();
-
-  const images = product.images && product.images.length > 0 ? product.images : [product.image];
-  const colorEntries = product.colorImages ? Object.entries(product.colorImages) : null;
-  const activeColorName =
-    colorEntries?.find(([, url]) => images[imgIdx] === url)?.[0] || product.color;
-  const isCompared = compareIds.includes(product.id);
-  const inRfq = rfqItems.some((i) => i.product.id === product.id);
-  const isWishlisted = wishlistIds.includes(product.id);
-
-  return (
-    <div className={`collection-card ${viewMode === 'list' ? 'list-mode' : ''}`}>
-      <div className="collection-card-media">
-        <button
-          type="button"
-          className={`wishlist-heart-btn ${isWishlisted ? 'active' : ''}`}
-          onClick={() => toggleWishlist(product.id)}
-          aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-        >
-          <Heart size={16} fill={isWishlisted ? '#DC2626' : 'none'} color={isWishlisted ? '#DC2626' : '#475569'} />
-        </button>
-
-        <span className="stock-badge-corner in">
-          {BRANDS.find((b) => b.id === product.brandId)?.name || 'SINDHU'}
-        </span>
-
-        <Link to={`/product/${product.id}`} className="collection-card-img-link">
-          <ResilientImage
-            src={images[imgIdx]}
-            alt={product.name}
-            loading={cardIdx < 6 ? 'eager' : 'lazy'}
-            fetchPriority={cardIdx < 2 ? 'high' : undefined}
-            fallbackSrc="/images/cat-led.jpg"
-          />
-        </Link>
-
-        {images.length > 1 && (
-          <>
-            <button
-              type="button"
-              className="card-slider-btn prev"
-              onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-              aria-label="Previous product image"
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <button
-              type="button"
-              className="card-slider-btn next"
-              onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-              aria-label="Next product image"
-            >
-              <ChevronRight size={14} />
-            </button>
-          </>
-        )}
-      </div>
-
-      <div className="collection-card-body">
-        <div className="collection-card-topmeta">
-          <span className="collection-cat-tag">
-            {product.brandId === 'luker' ? `LUKER • ${product.collectionCategory}` : product.collectionCategory}
-          </span>
-          {product.rating && (
-            <span className="rating-pill">
-              <Star size={11} fill="#F59E0B" color="#F59E0B" />
-              <span>{product.rating}</span>
-            </span>
-          )}
-        </div>
-
-        <Link to={`/product/${product.id}`} className="collection-card-title">
-          {product.name}
-        </Link>
-
-        <div className="collection-card-specs">
-          {product.cableSize && <span>Size: {product.cableSize}</span>}
-          {product.cableLength && <span>Length: {product.cableLength}</span>}
-          <span>Color: {activeColorName}</span>
-          {!product.cableSize && <span>{product.wattageOptions}</span>}
-        </div>
-
-        {colorEntries && (
-          <div className="cable-colour-dots" aria-label="Select cable colour image">
-            {colorEntries.map(([cName, cUrl]) => {
-              const idxMatch = images.indexOf(cUrl);
-              const isSelected = images[imgIdx] === cUrl;
-              return (
-                <button
-                  key={cName}
-                  type="button"
-                  title={`${cName} cable`}
-                  aria-label={`View ${cName} cable image`}
-                  className={`cable-colour-dot ${isSelected ? 'active' : ''}`}
-                  style={{ background: COLOR_SWATCHES[cName] || '#CBD5E1' }}
-                  onClick={() => {
-                    if (idxMatch !== -1) setImgIdx(idxMatch);
-                  }}
-                />
-              );
-            })}
-          </div>
-        )}
-
-        <div className="collection-card-actions">
-          <button
-            type="button"
-            className="btn-primary"
-            style={{ flex: 1, justifyContent: 'center', padding: '8px 10px', fontSize: 12.5 }}
-            onClick={() => addRfqItem(product.id, 1)}
-          >
-            <ShoppingCart size={14} />
-            <span>{inRfq ? '+1 Cart' : 'Add to Cart'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="btn-outline"
-            style={{ padding: '8px 10px', fontSize: 12.5 }}
-            onClick={() => onQuickView(product)}
-            title="Quick View"
-          >
-            <Eye size={14} />
-            <span>Quick View</span>
-          </button>
-
-          <button
-            type="button"
-            className={`btn-outline ${isCompared ? 'active' : ''}`}
-            onClick={() => toggleCompare(product.id)}
-            style={{ padding: '8px 9px' }}
-            title="Compare"
-            aria-label={`Compare ${product.name}`}
-          >
-            {isCompared ? <Check size={14} /> : <Scale size={14} />}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function ProductListingPage({ forcedCategoryId = null }) {
   const { categoryId, subcategoryId } = useParams();
@@ -758,12 +602,29 @@ export function ProductListingPage({ forcedCategoryId = null }) {
                   }
                 >
                   {displayedProducts.map((product, idx) => (
-                    <ProductGridCard
+                    <CatalogProductCard
                       key={product.id}
                       product={product}
                       viewMode={viewMode}
-                      onQuickView={setQuickViewProduct}
                       cardIdx={idx}
+                      specRows={(specs, prod) =>
+                        [
+                          (specs.wireSize || prod.cableSize) &&
+                            `Size: ${specs.wireSize || prod.cableSize}`,
+                          (specs.length || prod.cableLength) &&
+                            `Length: ${specs.length || prod.cableLength}`,
+                          (specs.color || prod.color) && `Color: ${specs.color || prod.color}`,
+                          !(specs.wireSize || prod.cableSize) &&
+                            (specs.wattage || prod.wattageOptions) &&
+                            `${specs.wattage || prod.wattageOptions}`,
+                          specs.modelNumber && `Model: ${specs.modelNumber}`,
+                        ].filter(Boolean)
+                      }
+                      onQuickView={(prod, sel) =>
+                        setQuickViewProduct(
+                          sel && Object.keys(sel).length > 0 ? { ...prod, _presetSelections: sel } : prod
+                        )
+                      }
                     />
                   ))}
                 </div>

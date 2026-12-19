@@ -10,11 +10,22 @@ import {
   MessageCircle,
   Plus,
   Minus,
+  AlertCircle,
 } from 'lucide-react';
-import { CATEGORIES, PRODUCTS, BRANDS, DOWNLOADS, CONTACT_INFO, findCategoryById, productMatchesCategory } from '../data/catalogue';
+import {
+  CATEGORIES,
+  PRODUCTS,
+  BRANDS,
+  DOWNLOADS,
+  CONTACT_INFO,
+  findCategoryById,
+  productMatchesCategory,
+} from '../data/catalogue';
 import { useCompare } from '../context/CompareContext';
-import { useRfq } from '../context/RfqContext';
+import { computeCartItemKey, useRfq } from '../context/RfqContext';
 import { downloadDocument } from '../utils/downloadHelper';
+import { ProductVariantSelector, useProductVariantState } from '../components/ProductVariantSelector';
+import { ResilientImage } from '../components/ResilientImage';
 
 export function ProductDetailPage() {
   const { productId } = useParams();
@@ -27,7 +38,6 @@ export function ProductDetailPage() {
   const { compareIds, toggleCompare } = useCompare();
   const isCompared = compareIds.includes(product.id);
   const { rfqItems, addRfqItem } = useRfq();
-  const inRfq = rfqItems.some((i) => i.product.id === product.id);
   const categoryDownload = DOWNLOADS.find(
     (d) =>
       d.categoryId === category.id ||
@@ -38,30 +48,80 @@ export function ProductDetailPage() {
     product.images && product.images.length > 0
       ? product.images
       : [product.image, category.image];
+
   const [activeThumb, setActiveThumb] = useState(0);
-  const [selectedVariant, setSelectedVariant] = useState(
-    product.variants && product.variants.length > 0 ? product.variants[0] : 'Standard'
-  );
+  const [usingVariantImg, setUsingVariantImg] = useState(false);
   const [qty, setQty] = useState(1);
 
-  const colorEntries = product.colorImages ? Object.entries(product.colorImages) : null;
-  const activeColorName =
-    colorEntries?.find(([, url]) => galleryImages[activeThumb] === url)?.[0] || product.color;
+  const {
+    schema,
+    selections,
+    handleSelectChange,
+    resolved,
+    missingGroups,
+    isSelectionComplete,
+    showValidation,
+    validateAndMark,
+  } = useProductVariantState(product);
 
   useEffect(() => {
     setActiveThumb(0);
-    setSelectedVariant(
-      product.variants && product.variants.length > 0 ? product.variants[0] : 'Standard'
-    );
-  }, [productId, product.variants]);
+    setUsingVariantImg(false);
+    setQty(1);
+  }, [productId]);
+
+  useEffect(() => {
+    if (!usingVariantImg) return;
+    if (typeof resolved.resolvedImageIndex === 'number' && galleryImages[resolved.resolvedImageIndex]) {
+      setActiveThumb(resolved.resolvedImageIndex);
+    } else if (resolved.resolvedImage) {
+      const idxMatch = galleryImages.indexOf(resolved.resolvedImage);
+      if (idxMatch !== -1) setActiveThumb(idxMatch);
+    }
+  }, [usingVariantImg, resolved.resolvedImage, resolved.resolvedImageIndex, galleryImages]);
+
+  const activeImageSrc =
+    usingVariantImg && resolved.resolvedImage
+      ? resolved.resolvedImage
+      : galleryImages[activeThumb] || product.image;
+
+  const cartItemKey = computeCartItemKey(product.id, resolved.variantKey);
+  const inExactVariantCart = rfqItems.some(
+    (item) => (item.cartItemKey || item.product?.id) === cartItemKey
+  );
+
+  const onVariantChange = (groupKey, value) => {
+    handleSelectChange(groupKey, value);
+    setUsingVariantImg(true);
+  };
 
   const relatedProducts = PRODUCTS.filter(
     (p) => productMatchesCategory(p, category.id) && p.id !== product.id
   ).slice(0, 4);
 
+  const formattedSpecsText = resolved.variantSummary || product.wattage || 'Standard';
+  const enquiryString = `${product.name} (Model: ${resolved.resolvedModelNumber || 'Standard'}, ${formattedSpecsText}, Qty: ${qty})`;
+
   const whatsappMessage = encodeURIComponent(
-    `Hello SINDHU Electricals, I would like to enquire about:\nProduct: ${product.name} (${product.modelNumber || 'Standard'})\nColour: ${activeColorName}\nVariant: ${selectedVariant}\nQuantity: ${qty}`
+    `Hello SINDHU Electricals, I would like to enquire about:\nProduct: ${product.name}\nModel: ${resolved.resolvedModelNumber || 'Standard'}\nConfiguration: ${formattedSpecsText}\nQuantity: ${qty}`
   );
+
+  const handleAddToCart = () => {
+    if (!validateAndMark()) return;
+    addRfqItem(product.id, qty, {
+      variantKey: resolved.variantKey,
+      variantSummary: resolved.variantSummary,
+      selectedVariants: selections,
+      selectedModelNumber: resolved.resolvedModelNumber,
+      selectedImage: activeImageSrc,
+    });
+  };
+
+  const handleGuardedAction = (e) => {
+    if (!validateAndMark()) {
+      e.preventDefault();
+    }
+  };
 
   return (
     <div className="page-container">
@@ -79,16 +139,19 @@ export function ProductDetailPage() {
         <div className="product-detail-card">
           <div>
             <div className="product-gallery-main">
-              <img src={galleryImages[activeThumb]} alt={product.name} />
+              <ResilientImage src={activeImageSrc} alt={product.name} fallbackSrc={category.image} />
             </div>
 
             <div className="product-thumbs">
               {galleryImages.map((src, idx) => (
                 <button
-                  key={idx}
+                  key={`${src}-${idx}`}
                   type="button"
                   className={`product-thumb-btn ${activeThumb === idx ? 'active' : ''}`}
-                  onClick={() => setActiveThumb(idx)}
+                  onClick={() => {
+                    setUsingVariantImg(false);
+                    setActiveThumb(idx);
+                  }}
                   aria-label={`View angle ${idx + 1}`}
                 >
                   <img src={src} alt={`${product.name} view ${idx + 1}`} />
@@ -102,8 +165,8 @@ export function ProductDetailPage() {
               <h1 style={{ fontSize: 28, fontWeight: 800, color: '#0B356E', margin: 0 }}>
                 {product.name}
               </h1>
-              {product.modelNumber && (
-                <span className="compare-wattage-pill">Model: {product.modelNumber}</span>
+              {resolved.resolvedModelNumber && (
+                <span className="compare-wattage-pill">Model: {resolved.resolvedModelNumber}</span>
               )}
               {brand && (
                 <span className="compare-wattage-pill">Brand: {brand.name}</span>
@@ -120,51 +183,17 @@ export function ProductDetailPage() {
               {product.overview}
             </p>
 
-            {/* Cable Colour Selector (switches photo per wire colour) */}
-            {colorEntries && (
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F172A', marginBottom: 8 }}>
-                  Cable Colour ({activeColorName})
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {colorEntries.map(([cName, cUrl]) => {
-                    const idxMatch = galleryImages.indexOf(cUrl);
-                    const isSelected = galleryImages[activeThumb] === cUrl;
-                    return (
-                      <button
-                        key={cName}
-                        type="button"
-                        onClick={() => { if (idxMatch !== -1) setActiveThumb(idxMatch); }}
-                        className={`filter-tab-btn ${isSelected ? 'active' : ''}`}
-                        style={{ padding: '6px 12px', fontSize: 12.5 }}
-                      >
-                        {cName}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Available Variants / Colours / Sizes */}
-            {product.variants && product.variants.length > 0 && (
-              <div style={{ marginBottom: 18 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F172A', marginBottom: 8 }}>
-                  Available Variants / Colours / Sizes
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {product.variants.map((variant) => (
-                    <button
-                      key={variant}
-                      type="button"
-                      onClick={() => setSelectedVariant(variant)}
-                      className={`filter-tab-btn ${selectedVariant === variant ? 'active' : ''}`}
-                      style={{ padding: '6px 12px', fontSize: 12.5 }}
-                    >
-                      {variant}
-                    </button>
-                  ))}
-                </div>
+            {/* Universal Dynamic Variant Selector */}
+            {schema.groups.length > 0 && (
+              <div className="detail-variants-panel">
+                <div className="detail-variants-heading">Configure Product Variant</div>
+                <ProductVariantSelector
+                  product={product}
+                  schema={schema}
+                  selections={selections}
+                  onChange={onVariantChange}
+                  showValidation={showValidation}
+                />
               </div>
             )}
 
@@ -179,29 +208,51 @@ export function ProductDetailPage() {
                     <td>{brand.name}</td>
                   </tr>
                 )}
+                {resolved.resolvedModelNumber && (
+                  <tr>
+                    <th>Model / Code</th>
+                    <td><strong>{resolved.resolvedModelNumber}</strong></td>
+                  </tr>
+                )}
                 <tr>
                   <th>Product Type</th>
-                  <td>{product.productType}</td>
+                  <td>{product.productType || product.lightingType}</td>
                 </tr>
                 <tr>
-                  <th>Power Consumption</th>
-                  <td>{product.powerConsumption}</td>
+                  <th>Power / Rating</th>
+                  <td>{resolved.resolvedSpecs.powerConsumption}</td>
                 </tr>
                 <tr>
-                  <th>Dimensions</th>
-                  <td>{product.dimensions}</td>
+                  <th>Dimensions / Packing</th>
+                  <td>{resolved.resolvedSpecs.dimensions}</td>
                 </tr>
                 <tr>
                   <th>Warranty</th>
                   <td>{product.warranty}</td>
                 </tr>
                 <tr>
-                  <th>Wattage / Rating Options</th>
-                  <td>{product.wattageOptions}</td>
+                  <th>Wattage / Rating Spec</th>
+                  <td>
+                    {Array.isArray(product.wattageOptions)
+                      ? product.wattageOptions.join(' • ')
+                      : resolved.resolvedSpecs.wattage || product.wattageOptions}
+                  </td>
                 </tr>
+                {(resolved.resolvedSpecs.finish || resolved.resolvedSpecs.color) && (
+                  <tr>
+                    <th>{product.collectionCategory === 'Fans' ? 'Finish' : 'Colour / Finish'}</th>
+                    <td>{resolved.resolvedSpecs.finish || resolved.resolvedSpecs.color}</td>
+                  </tr>
+                )}
+                {resolved.resolvedSpecs.poleType && (
+                  <tr>
+                    <th>Poles / Configuration</th>
+                    <td>{resolved.resolvedSpecs.poleType}</td>
+                  </tr>
+                )}
                 <tr>
                   <th>Mounting Type</th>
-                  <td>{product.mountingType}</td>
+                  <td>{product.mountingType || '-'}</td>
                 </tr>
                 <tr>
                   <th>Applicable Standards</th>
@@ -213,6 +264,15 @@ export function ProductDetailPage() {
                 </tr>
               </tbody>
             </table>
+
+            {showValidation && !isSelectionComplete && (
+              <div className="variant-selection-banner" role="alert" style={{ marginBottom: 14 }}>
+                <AlertCircle size={16} />
+                <span>
+                  Please select <strong>{missingGroups.map((g) => g.label).join(', ')}</strong> before proceeding.
+                </span>
+              </div>
+            )}
 
             {/* Quantity + Actions (No Prices / No Checkout) */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
@@ -249,15 +309,16 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() => addRfqItem(product.id, qty)}
+                onClick={handleAddToCart}
                 style={{ flex: 1, minWidth: 160, justifyContent: 'center' }}
               >
                 <ShoppingCart size={17} />
-                <span>{inRfq ? `Add ${qty} More to Cart` : 'Add to Cart'}</span>
+                <span>{inExactVariantCart ? `Add ${qty} More of Variant` : 'Add to Cart'}</span>
               </button>
 
               <Link
-                to={`/enquiry?product=${encodeURIComponent(`${product.name} (${selectedVariant}, Qty: ${qty})`)}`}
+                to={`/enquiry?product=${encodeURIComponent(enquiryString)}`}
+                onClick={handleGuardedAction}
                 className="btn-danger"
                 style={{ flex: 1, minWidth: 160 }}
               >
@@ -267,6 +328,7 @@ export function ProductDetailPage() {
 
               <a
                 href={`https://wa.me/${CONTACT_INFO.whatsapp.replace(/[^0-9]/g, '')}?text=${whatsappMessage}`}
+                onClick={handleGuardedAction}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-whatsapp"

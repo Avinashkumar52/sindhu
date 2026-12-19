@@ -8,22 +8,39 @@ import {
   Heart,
   Star,
   ExternalLink,
+  AlertCircle,
 } from 'lucide-react';
-import { useRfq } from '../context/RfqContext';
+import { computeCartItemKey, useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
 import { BRANDS } from '../data/catalogue';
+import { ProductVariantSelector, useProductVariantState } from './ProductVariantSelector';
 
 export function QuickViewModal({ product, onClose }) {
   const [imgIdx, setImgIdx] = useState(0);
-  const { addRfqItem } = useRfq();
+  const [usingVariantImg, setUsingVariantImg] = useState(false);
+  const { rfqItems, addRfqItem } = useRfq();
   const { wishlistIds, toggleWishlist } = useWishlist();
+
+  const {
+    schema,
+    selections,
+    handleSelectChange,
+    resolved,
+    missingGroups,
+    isSelectionComplete,
+    showValidation,
+    validateAndMark,
+  } = useProductVariantState(product, {
+    initialSelections: product?._presetSelections || null,
+  });
 
   useEffect(() => {
     setImgIdx(0);
-  }, [product?.id]);
+    setUsingVariantImg(Boolean(product?._presetSelections));
+  }, [product?.id, product?._presetSelections]);
 
   useEffect(() => {
-    if (!product) return;
+    if (!product) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
@@ -31,13 +48,48 @@ export function QuickViewModal({ product, onClose }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [product, onClose]);
 
+  const images =
+    product?.images && product.images.length > 0 ? product.images : product ? [product.image] : [];
+
+  useEffect(() => {
+    if (!usingVariantImg || !product) return;
+    if (typeof resolved.resolvedImageIndex === 'number' && images[resolved.resolvedImageIndex]) {
+      setImgIdx(resolved.resolvedImageIndex);
+    } else if (resolved.resolvedImage) {
+      const idxMatch = images.indexOf(resolved.resolvedImage);
+      if (idxMatch !== -1) setImgIdx(idxMatch);
+    }
+  }, [usingVariantImg, resolved.resolvedImage, resolved.resolvedImageIndex, images, product]);
+
   if (!product) return null;
 
-  const images = product.images && product.images.length > 0 ? product.images : [product.image];
-  const colorEntries = product.colorImages ? Object.entries(product.colorImages) : null;
-  const activeColorName =
-    colorEntries?.find(([, url]) => images[imgIdx] === url)?.[0] || product.color;
+  const activeImageSrc =
+    usingVariantImg && resolved.resolvedImage
+      ? resolved.resolvedImage
+      : images[imgIdx] || product.image;
+
   const isWishlisted = wishlistIds.includes(product.id);
+  const cartItemKey = computeCartItemKey(product.id, resolved.variantKey);
+  const inExactVariantCart = rfqItems.some(
+    (item) => (item.cartItemKey || item.product?.id) === cartItemKey
+  );
+
+  const onVariantChange = (groupKey, value) => {
+    handleSelectChange(groupKey, value);
+    setUsingVariantImg(true);
+  };
+
+  const handleAddToCart = () => {
+    if (!validateAndMark()) return;
+    addRfqItem(product.id, 1, {
+      variantKey: resolved.variantKey,
+      variantSummary: resolved.variantSummary,
+      selectedVariants: selections,
+      selectedModelNumber: resolved.resolvedModelNumber,
+      selectedImage: activeImageSrc,
+    });
+    onClose();
+  };
 
   return (
     <div className="qv-backdrop" onClick={onClose} role="presentation">
@@ -59,13 +111,16 @@ export function QuickViewModal({ product, onClose }) {
 
         <div className="qv-grid">
           <div className="qv-gallery">
-            <img src={images[imgIdx]} alt={product.name} />
+            <img src={activeImageSrc} alt={product.name} />
             {images.length > 1 && (
               <>
                 <button
                   type="button"
                   className="card-slider-btn prev"
-                  onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
+                  onClick={() => {
+                    setUsingVariantImg(false);
+                    setImgIdx((i) => (i - 1 + images.length) % images.length);
+                  }}
                   aria-label="Previous image"
                 >
                   <ChevronLeft size={16} />
@@ -73,7 +128,10 @@ export function QuickViewModal({ product, onClose }) {
                 <button
                   type="button"
                   className="card-slider-btn next"
-                  onClick={() => setImgIdx((i) => (i + 1) % images.length)}
+                  onClick={() => {
+                    setUsingVariantImg(false);
+                    setImgIdx((i) => (i + 1) % images.length);
+                  }}
                   aria-label="Next image"
                 >
                   <ChevronRight size={16} />
@@ -99,7 +157,8 @@ export function QuickViewModal({ product, onClose }) {
               {product.name}
             </h2>
             <div style={{ fontSize: 13, color: '#64748B', marginBottom: 12 }}>
-              {product.brandId === 'luker' ? 'LUKER • ' : ''}{product.collectionCategory} • Model: {product.modelNumber}
+              {product.brandId === 'luker' ? 'LUKER • ' : ''}{product.collectionCategory} • Model:{' '}
+              <strong style={{ color: '#0B356E' }}>{resolved.resolvedModelNumber}</strong>
             </div>
 
             <p style={{ fontSize: 14, color: '#334155', lineHeight: 1.55, margin: '0 0 14px' }}>
@@ -108,53 +167,49 @@ export function QuickViewModal({ product, onClose }) {
 
             <div className="qv-specs">
               {product.cableSize && (
-                <div><strong>Cable Size:</strong> {product.cableSize}</div>
+                <div><strong>Cable Size:</strong> {selections.wireSize || product.cableSize}</div>
               )}
-              {product.cableLength && (
-                <div><strong>Length:</strong> {product.cableLength}</div>
+              {(selections.length || product.cableLength) && (
+                <div><strong>Length:</strong> {selections.length || product.cableLength}</div>
               )}
-              <div><strong>Color:</strong> {activeColorName}</div>
+              {resolved.resolvedSpecs.dimensions && (
+                <div><strong>Dimensions:</strong> {resolved.resolvedSpecs.dimensions}</div>
+              )}
+              <div><strong>Color / Finish:</strong> {resolved.resolvedSpecs.finish || resolved.resolvedSpecs.color}</div>
               <div><strong>Type:</strong> {product.wireType || product.productType}</div>
               <div><strong>Warranty:</strong> {product.warranty}</div>
             </div>
 
-            {colorEntries && (
-              <div style={{ marginTop: 12 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0F172A', marginBottom: 6 }}>
-                  Cable Colour Preview ({activeColorName})
-                </div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {colorEntries.map(([cName, cUrl]) => {
-                    const idxMatch = images.indexOf(cUrl);
-                    const isSelected = images[imgIdx] === cUrl;
-                    return (
-                      <button
-                        key={cName}
-                        type="button"
-                        onClick={() => { if (idxMatch !== -1) setImgIdx(idxMatch); }}
-                        className={`filter-tab-btn ${isSelected ? 'active' : ''}`}
-                        style={{ padding: '4px 10px', fontSize: 12 }}
-                      >
-                        {cName}
-                      </button>
-                    );
-                  })}
-                </div>
+            {schema.groups.length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                <ProductVariantSelector
+                  product={product}
+                  schema={schema}
+                  selections={selections}
+                  onChange={onVariantChange}
+                  showValidation={showValidation}
+                />
               </div>
             )}
 
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
+            {showValidation && !isSelectionComplete && (
+              <div className="variant-selection-banner" role="alert" style={{ marginTop: 10 }}>
+                <AlertCircle size={15} />
+                <span>
+                  Please select {missingGroups.map((g) => g.label).join(', ')} before adding to cart.
+                </span>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
               <button
                 type="button"
                 className="btn-primary"
                 style={{ flex: 1, justifyContent: 'center' }}
-                onClick={() => {
-                  addRfqItem(product.id, 1);
-                  onClose();
-                }}
+                onClick={handleAddToCart}
               >
                 <ShoppingCart size={16} />
-                <span>Add to Cart</span>
+                <span>{inExactVariantCart ? 'Add More of Variant' : 'Add to Cart'}</span>
               </button>
 
               <button
