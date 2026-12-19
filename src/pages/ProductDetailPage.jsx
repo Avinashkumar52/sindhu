@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ChevronRight,
@@ -44,12 +44,23 @@ export function ProductDetailPage() {
   );
   const [qty, setQty] = useState(1);
 
+  const colorEntries = product.colorImages ? Object.entries(product.colorImages) : null;
+  const activeColorName =
+    colorEntries?.find(([, url]) => galleryImages[activeThumb] === url)?.[0] || product.color;
+
+  useEffect(() => {
+    setActiveThumb(0);
+    setSelectedVariant(
+      product.variants && product.variants.length > 0 ? product.variants[0] : 'Standard'
+    );
+  }, [productId, product.variants]);
+
   const relatedProducts = PRODUCTS.filter(
     (p) => productMatchesCategory(p, category.id) && p.id !== product.id
   ).slice(0, 4);
 
   const whatsappMessage = encodeURIComponent(
-    `Hello SINDHU Electricals, I would like to enquire about:\nProduct: ${product.name} (${product.modelNumber || 'Standard'})\nVariant: ${selectedVariant}\nQuantity: ${qty}`
+    `Hello SINDHU Electricals, I would like to enquire about:\nProduct: ${product.name} (${product.modelNumber || 'Standard'})\nColour: ${activeColorName}\nVariant: ${selectedVariant}\nQuantity: ${qty}`
   );
 
   return (
@@ -108,6 +119,32 @@ export function ProductDetailPage() {
             <p style={{ fontSize: 14.5, lineHeight: 1.6, color: '#334155', margin: '0 0 18px' }}>
               {product.overview}
             </p>
+
+            {/* Cable Colour Selector (switches photo per wire colour) */}
+            {colorEntries && (
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F172A', marginBottom: 8 }}>
+                  Cable Colour ({activeColorName})
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {colorEntries.map(([cName, cUrl]) => {
+                    const idxMatch = galleryImages.indexOf(cUrl);
+                    const isSelected = galleryImages[activeThumb] === cUrl;
+                    return (
+                      <button
+                        key={cName}
+                        type="button"
+                        onClick={() => { if (idxMatch !== -1) setActiveThumb(idxMatch); }}
+                        className={`filter-tab-btn ${isSelected ? 'active' : ''}`}
+                        style={{ padding: '6px 12px', fontSize: 12.5 }}
+                      >
+                        {cName}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Available Variants / Colours / Sizes */}
             {product.variants && product.variants.length > 0 && (

@@ -34,6 +34,9 @@ export function QuickViewModal({ product, onClose }) {
   if (!product) return null;
 
   const images = product.images && product.images.length > 0 ? product.images : [product.image];
+  const colorEntries = product.colorImages ? Object.entries(product.colorImages) : null;
+  const activeColorName =
+    colorEntries?.find(([, url]) => images[imgIdx] === url)?.[0] || product.color;
   const isWishlisted = wishlistIds.includes(product.id);
 
   return (
@@ -110,10 +113,35 @@ export function QuickViewModal({ product, onClose }) {
               {product.cableLength && (
                 <div><strong>Length:</strong> {product.cableLength}</div>
               )}
-              <div><strong>Color:</strong> {product.color}</div>
+              <div><strong>Color:</strong> {activeColorName}</div>
               <div><strong>Type:</strong> {product.wireType || product.productType}</div>
               <div><strong>Warranty:</strong> {product.warranty}</div>
             </div>
+
+            {colorEntries && (
+              <div style={{ marginTop: 12 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0F172A', marginBottom: 6 }}>
+                  Cable Colour Preview ({activeColorName})
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {colorEntries.map(([cName, cUrl]) => {
+                    const idxMatch = images.indexOf(cUrl);
+                    const isSelected = images[imgIdx] === cUrl;
+                    return (
+                      <button
+                        key={cName}
+                        type="button"
+                        onClick={() => { if (idxMatch !== -1) setImgIdx(idxMatch); }}
+                        className={`filter-tab-btn ${isSelected ? 'active' : ''}`}
+                        style={{ padding: '4px 10px', fontSize: 12 }}
+                      >
+                        {cName}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
               <button

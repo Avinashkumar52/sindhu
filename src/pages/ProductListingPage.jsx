@@ -66,6 +66,9 @@ function ProductGridCard({ product, viewMode, onQuickView, cardIdx = 0 }) {
   const { wishlistIds, toggleWishlist } = useWishlist();
 
   const images = product.images && product.images.length > 0 ? product.images : [product.image];
+  const colorEntries = product.colorImages ? Object.entries(product.colorImages) : null;
+  const activeColorName =
+    colorEntries?.find(([, url]) => images[imgIdx] === url)?.[0] || product.color;
   const isCompared = compareIds.includes(product.id);
   const inRfq = rfqItems.some((i) => i.product.id === product.id);
   const isWishlisted = wishlistIds.includes(product.id);
@@ -138,9 +141,31 @@ function ProductGridCard({ product, viewMode, onQuickView, cardIdx = 0 }) {
         <div className="collection-card-specs">
           {product.cableSize && <span>Size: {product.cableSize}</span>}
           {product.cableLength && <span>Length: {product.cableLength}</span>}
-          <span>Color: {product.color}</span>
+          <span>Color: {activeColorName}</span>
           {!product.cableSize && <span>{product.wattageOptions}</span>}
         </div>
+
+        {colorEntries && (
+          <div className="cable-colour-dots" aria-label="Select cable colour image">
+            {colorEntries.map(([cName, cUrl]) => {
+              const idxMatch = images.indexOf(cUrl);
+              const isSelected = images[imgIdx] === cUrl;
+              return (
+                <button
+                  key={cName}
+                  type="button"
+                  title={`${cName} cable`}
+                  aria-label={`View ${cName} cable image`}
+                  className={`cable-colour-dot ${isSelected ? 'active' : ''}`}
+                  style={{ background: COLOR_SWATCHES[cName] || '#CBD5E1' }}
+                  onClick={() => {
+                    if (idxMatch !== -1) setImgIdx(idxMatch);
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
 
         <div className="collection-card-actions">
           <button

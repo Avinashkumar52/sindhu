@@ -1,6 +1,14 @@
 // VASURA WIRES & CABLES — 2026 Product Catalogue (No Prices)
 // Lines: FR Single-Core Wires, Submersible Flat Cables, Multicore Flexible Cables, WPTC Cables
 
+const VASURA_FR_COLOR_IMAGES = {
+  Red: '/images/vasura/fr-red.jpg',
+  Yellow: '/images/vasura/fr-yellow.jpg',
+  Blue: '/images/vasura/fr-blue.jpg',
+  Green: '/images/vasura/fr-green.jpg',
+  Black: '/images/vasura/fr-black.jpg',
+};
+
 export const VASURA_WIRES_PRODUCTS = [
   // ── 1. FR Single-Core Wires (5 colours × sizes 1.00 / 1.50 / 2.50 / 4.00 / 6.00 / 10.00 SQMM) ──
   {
@@ -16,6 +24,7 @@ export const VASURA_WIRES_PRODUCTS = [
     cableSize: '1.00 SQMM',
     cableLength: '90 MTR',
     color: 'Red',
+    colorImages: VASURA_FR_COLOR_IMAGES,
     inStock: true,
     rating: 4.9,
     bestSeller: true,
@@ -52,6 +61,7 @@ export const VASURA_WIRES_PRODUCTS = [
     cableSize: '1.50 SQMM',
     cableLength: '90 MTR',
     color: 'Yellow',
+    colorImages: VASURA_FR_COLOR_IMAGES,
     inStock: true,
     rating: 4.9,
     bestSeller: true,
@@ -88,6 +98,7 @@ export const VASURA_WIRES_PRODUCTS = [
     cableSize: '2.50 SQMM',
     cableLength: '90 MTR',
     color: 'Blue',
+    colorImages: VASURA_FR_COLOR_IMAGES,
     inStock: true,
     rating: 4.9,
     bestSeller: true,
@@ -124,6 +135,7 @@ export const VASURA_WIRES_PRODUCTS = [
     cableSize: '4.00 SQMM',
     cableLength: '90 MTR',
     color: 'Green',
+    colorImages: VASURA_FR_COLOR_IMAGES,
     inStock: true,
     rating: 4.8,
     bestSeller: false,
@@ -160,6 +172,7 @@ export const VASURA_WIRES_PRODUCTS = [
     cableSize: '6.00 SQMM',
     cableLength: '180 MTR',
     color: 'Black',
+    colorImages: VASURA_FR_COLOR_IMAGES,
     inStock: true,
     rating: 4.9,
     bestSeller: true,
@@ -196,12 +209,19 @@ export const VASURA_WIRES_PRODUCTS = [
     cableSize: '6.00 SQMM',
     cableLength: '90 MTR',
     color: 'Red',
+    colorImages: VASURA_FR_COLOR_IMAGES,
     inStock: true,
     rating: 4.8,
     bestSeller: false,
     createdAt: '2026-01-15',
     image: '/images/vasura/fr-red.jpg',
-    images: ['/images/vasura/fr-red.jpg', '/images/vasura/fr-black.jpg', '/images/vasura/fr-blue.jpg'],
+    images: [
+      '/images/vasura/fr-red.jpg',
+      '/images/vasura/fr-yellow.jpg',
+      '/images/vasura/fr-blue.jpg',
+      '/images/vasura/fr-green.jpg',
+      '/images/vasura/fr-black.jpg',
+    ],
     wattage: '1100V',
     wattageOptions: ['100 MTR'],
     powerConsumption: '1100V Grade • 10 sq mm Heavy-Duty Electrolytic Copper',
