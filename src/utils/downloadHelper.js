@@ -1,4 +1,36 @@
 import { CONTACT_INFO, CATEGORIES } from '../data/catalogue';
+import {
+  SINDHU_LOGO_JPEG_BASE64,
+  SINDHU_LOGO_JPEG_WIDTH,
+  SINDHU_LOGO_JPEG_HEIGHT,
+} from './sindhuLogoPdf';
+
+const PAGE_MARGIN_X = 36;
+const PAGE_RIGHT_X = 559;
+const CONTENT_WIDTH = PAGE_RIGHT_X - PAGE_MARGIN_X; // 523pt
+
+// Deep navy (#1B1E5B) matching SINDHU official quotation stationery
+const NAVY_RGB = '0.106 0.118 0.357';
+const SLATE_900_RGB = '0.059 0.090 0.165';
+const SLATE_700_RGB = '0.200 0.255 0.333';
+const SLATE_600_RGB = '0.278 0.333 0.412';
+const SLATE_500_RGB = '0.392 0.455 0.545';
+const TINT_BG_RGB = '0.969 0.976 0.992';
+const CARD_BORDER_RGB = '0.863 0.890 0.949';
+const GRID_BORDER_RGB = '0.886 0.910 0.941';
+
+let cachedLogoBytes = null;
+
+function getLogoJpegBytes() {
+  if (cachedLogoBytes) return cachedLogoBytes;
+  const bin = atob(SINDHU_LOGO_JPEG_BASE64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  cachedLogoBytes = bytes;
+  return bytes;
+}
 
 function normalizePdfText(str) {
   return String(str ?? '')
@@ -27,7 +59,7 @@ function estimateCharFactor(ch) {
   if ('frt()[]{}/-"'.includes(ch)) return 0.37;
   if ('MWmw@%&'.includes(ch)) return 0.90;
   if ('ABCDGHKNOQRUVXYZ'.includes(ch)) return 0.72;
-  if ('EFLPQSSTJ'.includes(ch) || (ch >= '0' && ch <= '9')) return 0.58;
+  if ('EFLPQSTJ'.includes(ch) || (ch >= '0' && ch <= '9')) return 0.58;
   return 0.54;
 }
 
@@ -96,7 +128,6 @@ function wrapTextToWidth(text, maxWidthPt, fontSize, isBold = false) {
       current = tok.text;
       currentJoinNoSpace = tok.joinNoSpace;
     } else {
-      // Hard-break an extra-long unbroken code strictly inside cell width
       let chunk = '';
       for (const ch of tok.text) {
         if (measureTextWidthPt(chunk + ch, fontSize, isBold) > maxWidthPt && chunk) {
@@ -126,50 +157,75 @@ function fitSingleLineToWidth(text, maxWidthPt, fontSize, isBold = false) {
   return out ? `${out}...` : clean.slice(0, 12);
 }
 
-function createPdfBlobFromPages(pageStreams) {
+function createPdfBlobFromPages(pageStreams, includeLogo = true) {
   const pageCount = pageStreams.length;
-  // Object IDs: 1 = Catalog, 2 = Pages, 3 = F1 (Helvetica), 4 = F2 (Helvetica-Bold),
-  // followed by pairs (PageObj, ContentStreamObj) starting at ID 5.
+  const logoBytes = includeLogo ? getLogoJpegBytes() : null;
+  const firstPageObjId = logoBytes ? 6 : 5;
   const pageObjIds = [];
   for (let i = 0; i < pageCount; i++) {
-    pageObjIds.push(5 + i * 2);
+    pageObjIds.push(firstPageObjId + i * 2);
   }
 
-  const objects = [
-    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
-    `2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageCount} >>\nendobj\n`,
-    '3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
-    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
-  ];
+  const totalObjects = (firstPageObjId - 1) + pageCount * 2;
+  const chunks = [];
+  const offsets = new Array(totalObjects + 1).fill(0);
+  let bytePos = 0;
 
+  const pushStr = (s) => {
+    chunks.push(s);
+    bytePos += s.length;
+  };
+  const pushBytes = (u8) => {
+    chunks.push(u8);
+    bytePos += u8.byteLength;
+  };
+  const pushTextObj = (id, body) => {
+    offsets[id] = bytePos;
+    pushStr(`${id} 0 obj\n${body}\nendobj\n`);
+  };
+
+  pushStr('%PDF-1.4\n');
+  pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+  pushTextObj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  pushTextObj(2, `<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageCount} >>`);
+  pushTextObj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  pushTextObj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+
+  if (logoBytes) {
+    offsets[5] = bytePos;
+    pushStr(
+      `5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${SINDHU_LOGO_JPEG_WIDTH} /Height ${SINDHU_LOGO_JPEG_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoBytes.byteLength} >>\nstream\n`
+    );
+    pushBytes(logoBytes);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xObjectDict = logoBytes ? ' /XObject << /Im1 5 0 R >>' : '';
   for (let i = 0; i < pageCount; i++) {
-    const pageId = 5 + i * 2;
+    const pageId = firstPageObjId + i * 2;
     const streamId = pageId + 1;
     const streamContent = pageStreams[i].join('\n');
-    objects.push(
-      `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${streamId} 0 R >>\nendobj\n`
+
+    pushTextObj(
+      pageId,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xObjectDict} >> /Contents ${streamId} 0 R >>`
     );
-    objects.push(
-      `${streamId} 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}\nendstream\nendobj\n`
+    pushTextObj(
+      streamId,
+      `<< /Length ${streamContent.length} >>\nstream\n${streamContent}\nendstream`
     );
   }
 
-  let pdf = '%PDF-1.4\n';
-  const offsets = [0];
-  for (const obj of objects) {
-    offsets.push(pdf.length);
-    pdf += obj;
+  const xrefOffset = bytePos;
+  pushStr(`xref\n0 ${totalObjects + 1}\n`);
+  pushStr('0000000000 65535 f \n');
+  for (let i = 1; i <= totalObjects; i++) {
+    pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
   }
+  pushStr(`trailer\n<< /Size ${totalObjects + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
 
-  const xrefOffset = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n`;
-  pdf += '0000000000 65535 f \n';
-  for (let i = 1; i <= objects.length; i++) {
-    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  }
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
-
-  return new Blob([pdf], { type: 'application/pdf' });
+  return new Blob(chunks, { type: 'application/pdf' });
 }
 
 function triggerBlobDownload(blob, filename) {
@@ -186,155 +242,186 @@ function triggerBlobDownload(blob, filename) {
   }, 10000);
 }
 
-function addSindhuHeader(cmds, rightTitle = 'PRODUCT CATALOGUE') {
-  cmds.push('0.043 0.208 0.431 rg');
-  cmds.push('0 770 595 72 re f');
-  cmds.push('0.961 0.773 0.094 rg');
-  cmds.push('0 765 595 5 re f');
+function addSindhuLetterhead(cmds, rightTitle = 'QUOTATION ENQUIRY') {
+  // Embed crisp SINDHU logo (width ~239pt, height 50pt) on white header
+  const drawH = 48;
+  const drawW = (drawH * SINDHU_LOGO_JPEG_WIDTH) / SINDHU_LOGO_JPEG_HEIGHT;
+  cmds.push(`q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${PAGE_MARGIN_X} 762 cm /Im1 Do Q`);
 
-  cmds.push('BT /F2 22 Tf 1 1 1 rg 40 806 Td (SINDHU ELECTRICALS) Tj ET');
-  cmds.push('BT /F1 9 Tf 1 1 1 rg 40 788 Td (& SMART HOME SOLUTIONS) Tj ET');
-  cmds.push(`BT /F2 11 Tf 1 1 1 rg 370 810 Td (${escapePdfText(rightTitle)}) Tj ET`);
-  cmds.push(`BT /F1 8.5 Tf 1 1 1 rg 370 794 Td (${escapePdfText(`${CONTACT_INFO.phone1} | ${CONTACT_INFO.whatsapp}`)}) Tj ET`);
-  cmds.push(`BT /F1 8.5 Tf 1 1 1 rg 370 781 Td (${escapePdfText(CONTACT_INFO.email)}) Tj ET`);
+  // Categories tagline below logo
+  cmds.push(
+    `BT /F1 8.5 Tf ${SLATE_600_RGB} rg ${PAGE_MARGIN_X + 2} 746 Td (${escapePdfText('Electrical  |  Plumbing  |  Sanitary  |  Agri  |  Home Automation')}) Tj ET`
+  );
+
+  // Subtle vertical separator beside contact block
+  cmds.push('0.835 0.871 0.922 RG 0.7 w 374 758 m 374 810 l S');
+
+  // Right contact info block
+  cmds.push(`BT /F2 10.5 Tf ${NAVY_RGB} rg 388 801 Td (${escapePdfText(rightTitle)}) Tj ET`);
+  cmds.push(`BT /F1 8.8 Tf ${SLATE_700_RGB} rg 388 786 Td (${escapePdfText(CONTACT_INFO.phone1)}) Tj ET`);
+  cmds.push(`BT /F1 8.8 Tf ${SLATE_700_RGB} rg 388 774 Td (${escapePdfText(CONTACT_INFO.whatsapp)}) Tj ET`);
+  cmds.push(`BT /F1 8.5 Tf ${SLATE_700_RGB} rg 388 762 Td (${escapePdfText(CONTACT_INFO.email)}) Tj ET`);
+
+  // Deep navy bottom rule closing the letterhead
+  cmds.push(`${NAVY_RGB} rg`);
+  cmds.push(`${PAGE_MARGIN_X} 731 ${CONTENT_WIDTH} 2.2 re f`);
 }
 
-function addSindhuFooter(cmds, pageNum, totalPages) {
-  cmds.push('0.796 0.835 0.882 RG 0.8 w 40 52 m 555 52 l S');
-  cmds.push(
-    `BT /F1 8.5 Tf 0.392 0.455 0.545 rg 40 36 Td (${escapePdfText(`SINDHU Electricals & Smart Home Solutions - Quotation Enquiry List (No Pricing) - ${CONTACT_INFO.phone1}`)}) Tj ET`
-  );
-  if (totalPages > 1) {
-    const pageLabel = `Page ${pageNum} of ${totalPages}`;
-    const labelW = measureTextWidthPt(pageLabel, 8.5, false);
-    cmds.push(`BT /F1 8.5 Tf 0.392 0.455 0.545 rg ${(555 - labelW).toFixed(1)} 36 Td (${escapePdfText(pageLabel)}) Tj ET`);
-  }
+function addStationeryFooter(cmds, pageNum, totalPages) {
+  cmds.push(`${NAVY_RGB} RG 1 w ${PAGE_MARGIN_X} 48 m ${PAGE_RIGHT_X} 48 l S`);
+  cmds.push(`BT /F2 8.5 Tf ${NAVY_RGB} rg ${PAGE_MARGIN_X} 33 Td (N-SINE GROUP OF INDUSTRIES) Tj ET`);
+  const pageLabel = `${pageNum} / ${totalPages}`;
+  const labelW = measureTextWidthPt(pageLabel, 8.5, false);
+  cmds.push(`BT /F1 8.5 Tf ${SLATE_600_RGB} rg ${(PAGE_RIGHT_X - labelW).toFixed(1)} 33 Td (${escapePdfText(pageLabel)}) Tj ET`);
 }
 
 export function downloadDocument(item) {
   const category = CATEGORIES.find((c) => c.id === item.categoryId);
   const cmds = [];
-  addSindhuHeader(cmds, String(item.type || 'CATALOGUE').toUpperCase());
+  addSindhuLetterhead(cmds, String(item.type || 'CATALOGUE').toUpperCase());
 
-  let y = 732;
+  let y = 702;
   cmds.push('0.906 0.945 0.988 rg');
-  cmds.push(`40 ${y - 6} 150 20 re f`);
-  cmds.push(`BT /F2 10 Tf 0.043 0.208 0.431 rg 48 ${y} Td (${escapePdfText(String(item.type || '').toUpperCase())}) Tj ET`);
+  cmds.push(`${PAGE_MARGIN_X} ${y - 6} 150 20 re f`);
+  cmds.push(`BT /F2 10 Tf ${NAVY_RGB} rg ${PAGE_MARGIN_X + 8} ${y} Td (${escapePdfText(String(item.type || '').toUpperCase())}) Tj ET`);
   y -= 30;
 
-  for (const line of wrapTextToWidth(item.title, 515, 18, true)) {
-    cmds.push(`BT /F2 18 Tf 0.043 0.208 0.431 rg 40 ${y} Td (${escapePdfText(line)}) Tj ET`);
+  for (const line of wrapTextToWidth(item.title, CONTENT_WIDTH, 18, true)) {
+    cmds.push(`BT /F2 18 Tf ${NAVY_RGB} rg ${PAGE_MARGIN_X} ${y} Td (${escapePdfText(line)}) Tj ET`);
     y -= 24;
   }
 
   y -= 4;
-  cmds.push(`BT /F1 10 Tf 0.278 0.333 0.412 rg 40 ${y} Td (${escapePdfText(`Brand: ${item.brand} | Category: ${item.category} | Edition: ${item.updated}`)}) Tj ET`);
+  cmds.push(`BT /F1 10 Tf ${SLATE_600_RGB} rg ${PAGE_MARGIN_X} ${y} Td (${escapePdfText(`Brand: ${item.brand} | Category: ${item.category} | Edition: ${item.updated}`)}) Tj ET`);
   y -= 22;
 
-  for (const line of wrapTextToWidth(item.summary, 515, 11, false)) {
-    cmds.push(`BT /F1 11 Tf 0.059 0.090 0.165 rg 40 ${y} Td (${escapePdfText(line)}) Tj ET`);
+  for (const line of wrapTextToWidth(item.summary, CONTENT_WIDTH, 11, false)) {
+    cmds.push(`BT /F1 11 Tf ${SLATE_900_RGB} rg ${PAGE_MARGIN_X} ${y} Td (${escapePdfText(line)}) Tj ET`);
     y -= 16;
   }
 
   y -= 14;
   const highlights = item.highlights || [];
   const boxHeight = Math.max(60, 32 + highlights.length * 16);
-  cmds.push('0.953 0.973 0.996 rg');
-  cmds.push(`40 ${y - boxHeight + 16} 515 ${boxHeight} re f`);
-  cmds.push('0.863 0.906 0.961 RG 1 w');
-  cmds.push(`40 ${y - boxHeight + 16} 515 ${boxHeight} re S`);
-  cmds.push(`BT /F2 12 Tf 0.043 0.208 0.431 rg 54 ${y - 4} Td (Key Specifications & Highlights) Tj ET`);
+  cmds.push(`${TINT_BG_RGB} rg`);
+  cmds.push(`${PAGE_MARGIN_X} ${y - boxHeight + 16} ${CONTENT_WIDTH} ${boxHeight} re f`);
+  cmds.push(`${CARD_BORDER_RGB} RG 1 w`);
+  cmds.push(`${PAGE_MARGIN_X} ${y - boxHeight + 16} ${CONTENT_WIDTH} ${boxHeight} re S`);
+  cmds.push(`BT /F2 12 Tf ${NAVY_RGB} rg ${PAGE_MARGIN_X + 14} ${y - 4} Td (Key Specifications & Highlights) Tj ET`);
   y -= 24;
   for (const h of highlights) {
-    cmds.push(`BT /F1 10.5 Tf 0.059 0.090 0.165 rg 60 ${y} Td (${escapePdfText(`- ${h}`)}) Tj ET`);
+    cmds.push(`BT /F1 10.5 Tf ${SLATE_900_RGB} rg ${PAGE_MARGIN_X + 20} ${y} Td (${escapePdfText(`- ${h}`)}) Tj ET`);
     y -= 16;
   }
 
   if (category && category.subcategories.length > 0) {
     y -= 28;
-    cmds.push(`BT /F2 12 Tf 0.043 0.208 0.431 rg 40 ${y} Td (${escapePdfText(`${category.name} - Product Range (${category.subcategories.length} Types)`)}) Tj ET`);
+    cmds.push(`BT /F2 12 Tf ${NAVY_RGB} rg ${PAGE_MARGIN_X} ${y} Td (${escapePdfText(`${category.name} - Product Range (${category.subcategories.length} Types)`)}) Tj ET`);
     y -= 18;
     for (let i = 0; i < category.subcategories.length; i++) {
       if (y < 70) break;
       const sub = category.subcategories[i];
       const num = String(i + 1).padStart(2, '0');
-      const line = fitSingleLineToWidth(`${num}. ${sub.name}${sub.desc ? ` - ${sub.desc}` : ''}`, 505, 10, false);
-      cmds.push(`BT /F1 10 Tf 0.200 0.255 0.333 rg 44 ${y} Td (${escapePdfText(line)}) Tj ET`);
+      const line = fitSingleLineToWidth(`${num}. ${sub.name}${sub.desc ? ` - ${sub.desc}` : ''}`, CONTENT_WIDTH - 10, 10, false);
+      cmds.push(`BT /F1 10 Tf ${SLATE_700_RGB} rg ${PAGE_MARGIN_X + 4} ${y} Td (${escapePdfText(line)}) Tj ET`);
       y -= 15;
     }
   }
 
-  addSindhuFooter(cmds, 1, 1);
-  triggerBlobDownload(createPdfBlobFromPages([cmds]), `${item.id}.pdf`);
+  addStationeryFooter(cmds, 1, 1);
+  triggerBlobDownload(createPdfBlobFromPages([cmds], true), `${item.id}.pdf`);
 }
 
 function drawTableHeader(cmds, y, cols) {
   const headers = [
-    { label: 'S.No', align: 'center' },
-    { label: 'Model / Code', align: 'left' },
-    { label: 'Product Description', align: 'left' },
-    { label: 'Rating / Variant', align: 'left' },
-    { label: 'Qty', align: 'center' },
+    { label: '#', align: 'center' },
+    { label: 'MODEL / CODE', align: 'left' },
+    { label: 'PRODUCT DESCRIPTION', align: 'left' },
+    { label: 'RATING / VARIANT', align: 'left' },
+    { label: 'QTY', align: 'center' },
   ];
   const headerH = 24;
-  cmds.push('0.043 0.208 0.431 rg');
-  cmds.push(`40 ${y - headerH} 515 ${headerH} re f`);
+  cmds.push(`${NAVY_RGB} rg`);
+  cmds.push(`${PAGE_MARGIN_X} ${y - headerH} ${CONTENT_WIDTH} ${headerH} re f`);
 
   headers.forEach((h, idx) => {
     const colLeft = cols[idx];
     const colWidth = cols[idx + 1] - cols[idx];
     const textX = h.align === 'center'
-      ? colLeft + (colWidth - measureTextWidthPt(h.label, 9, true)) / 2
+      ? colLeft + (colWidth - measureTextWidthPt(h.label, 8.5, true)) / 2
       : colLeft + 6;
-    cmds.push(`BT /F2 9 Tf 1 1 1 rg ${textX.toFixed(1)} ${y - 15.5} Td (${escapePdfText(h.label)}) Tj ET`);
+    cmds.push(`BT /F2 8.5 Tf 1 1 1 rg ${textX.toFixed(1)} ${y - 15.5} Td (${escapePdfText(h.label)}) Tj ET`);
   });
 
   return y - headerH;
 }
 
+function drawInfoCardField(cmds, labelX, valX, maxValWidth, rowBaselineY, dividerY, boxRightX, label, value, fontSize = 8.8) {
+  cmds.push(`BT /F2 7.5 Tf ${SLATE_500_RGB} rg ${labelX} ${rowBaselineY} Td (${escapePdfText(label)}) Tj ET`);
+  if (value && value !== '-') {
+    const fitted = fitSingleLineToWidth(value, maxValWidth, fontSize, false);
+    cmds.push(`BT /F1 ${fontSize} Tf ${SLATE_900_RGB} rg ${valX} ${rowBaselineY} Td (${escapePdfText(fitted)}) Tj ET`);
+  }
+  if (dividerY !== null) {
+    cmds.push(`0.898 0.922 0.961 RG 0.5 w ${labelX} ${dividerY} m ${boxRightX} ${dividerY} l S`);
+  }
+}
+
 export function buildEnquiryListPdf(items, meta = {}) {
-  // Column boundaries (total 515pt from x=40 to x=555):
-  // S.No (32) | Model/Code (122) | Product Description (198) | Rating/Variant (118) | Qty (45)
-  const cols = [40, 72, 194, 392, 510, 555];
+  // Column boundaries (total 523pt from x=36 to x=559):
+  // # (32) | MODEL / CODE (126) | PRODUCT DESCRIPTION (202) | RATING / VARIANT (118) | QTY (45)
+  const cols = [36, 68, 194, 396, 514, 559];
   const pageStreams = [];
   let cmds = [];
-  addSindhuHeader(cmds, 'QUOTATION ENQUIRY');
+  addSindhuLetterhead(cmds, 'QUOTATION ENQUIRY');
 
   const today = new Date().toISOString().slice(0, 10);
   const refId = meta.refId || `ENQ-${today.replace(/-/g, '')}`;
 
-  // Document Title & Reference Row
-  cmds.push('BT /F2 16 Tf 0.043 0.208 0.431 rg 40 734 Td (PRODUCT ENQUIRY / QUOTATION LIST) Tj ET');
-  cmds.push(`BT /F1 9.5 Tf 0.278 0.333 0.412 rg 410 738 Td (${escapePdfText(`Date: ${today}`)}) Tj ET`);
-  cmds.push(`BT /F2 9.5 Tf 0.043 0.208 0.431 rg 410 724 Td (${escapePdfText(`Ref: ${refId}`)}) Tj ET`);
+  // Document Title (left) & Date / RFQ Ref (right)
+  cmds.push(`BT /F2 15.5 Tf ${NAVY_RGB} rg ${PAGE_MARGIN_X} 702 Td (PRODUCT ENQUIRY /) Tj ET`);
+  cmds.push(`BT /F2 15.5 Tf ${NAVY_RGB} rg ${PAGE_MARGIN_X} 683 Td (QUOTATION FORM) Tj ET`);
 
-  let y = 706;
+  cmds.push(`BT /F2 7.8 Tf ${SLATE_500_RGB} rg 398 705 Td (DATE) Tj ET`);
+  cmds.push(`BT /F2 9 Tf ${SLATE_900_RGB} rg 454 705 Td (${escapePdfText(today)}) Tj ET`);
+  cmds.push(`${CARD_BORDER_RGB} RG 0.6 w 398 698 m ${PAGE_RIGHT_X} 698 l S`);
 
-  // Customer & Project Info Boxes (each 252pt wide, text fitted to 236pt)
-  cmds.push('0.969 0.984 1.0 rg');
-  cmds.push(`40 ${y - 62} 252 68 re f`);
-  cmds.push(`303 ${y - 62} 252 68 re f`);
-  cmds.push('0.796 0.835 0.882 RG 0.8 w');
-  cmds.push(`40 ${y - 62} 252 68 re S`);
-  cmds.push(`303 ${y - 62} 252 68 re S`);
+  cmds.push(`BT /F2 7.8 Tf ${SLATE_500_RGB} rg 398 685 Td (RFQ REF.) Tj ET`);
+  cmds.push(`BT /F2 9 Tf ${NAVY_RGB} rg 454 685 Td (${escapePdfText(refId)}) Tj ET`);
+  cmds.push(`${CARD_BORDER_RGB} RG 0.6 w 398 678 m ${PAGE_RIGHT_X} 678 l S`);
 
-  cmds.push(`BT /F2 9 Tf 0.043 0.208 0.431 rg 48 ${y - 8} Td (CUSTOMER / ENQUIRY DETAILS) Tj ET`);
-  cmds.push(`BT /F1 9 Tf 0.059 0.090 0.165 rg 48 ${y - 23} Td (${escapePdfText(fitSingleLineToWidth(`Name: ${meta.fullName || 'Customer Enquiry'}`, 236, 9, false))}) Tj ET`);
-  cmds.push(`BT /F1 9 Tf 0.059 0.090 0.165 rg 48 ${y - 37} Td (${escapePdfText(fitSingleLineToWidth(`Phone: ${meta.phone || '-'}`, 236, 9, false))}) Tj ET`);
-  cmds.push(`BT /F1 9 Tf 0.059 0.090 0.165 rg 48 ${y - 51} Td (${escapePdfText(fitSingleLineToWidth(`Email: ${meta.email || '-'}`, 236, 9, false))}) Tj ET`);
+  // Customer Details & Project Delivery Info Cards (254pt wide each)
+  const cardTopY = 662;
+  const cardH = 86;
+  const cardBottomY = cardTopY - cardH;
+  const leftCardX = PAGE_MARGIN_X;
+  const rightCardX = PAGE_MARGIN_X + 254 + 15; // 305
 
-  cmds.push(`BT /F2 9 Tf 0.043 0.208 0.431 rg 311 ${y - 8} Td (PROJECT / DELIVERY INFO) Tj ET`);
-  cmds.push(`BT /F1 9 Tf 0.059 0.090 0.165 rg 311 ${y - 23} Td (${escapePdfText(fitSingleLineToWidth(`Company: ${meta.company || '-'}`, 236, 9, false))}) Tj ET`);
-  cmds.push(`BT /F1 9 Tf 0.059 0.090 0.165 rg 311 ${y - 37} Td (${escapePdfText(fitSingleLineToWidth(`Segment: ${meta.projectType || 'Residential / Commercial'}`, 236, 9, false))}) Tj ET`);
-  cmds.push(`BT /F1 9 Tf 0.059 0.090 0.165 rg 311 ${y - 51} Td (${escapePdfText(fitSingleLineToWidth(`City: ${meta.city || '-'}`, 236, 9, false))}) Tj ET`);
+  cmds.push(`${TINT_BG_RGB} rg`);
+  cmds.push(`${leftCardX} ${cardBottomY} 254 ${cardH} re f`);
+  cmds.push(`${rightCardX} ${cardBottomY} 254 ${cardH} re f`);
+  cmds.push(`${CARD_BORDER_RGB} RG 0.8 w`);
+  cmds.push(`${leftCardX} ${cardBottomY} 254 ${cardH} re S`);
+  cmds.push(`${rightCardX} ${cardBottomY} 254 ${cardH} re S`);
 
-  y -= 84;
+  cmds.push(`BT /F2 8.8 Tf ${NAVY_RGB} rg ${leftCardX + 10} 646 Td (CUSTOMER / ENQUIRY DETAILS) Tj ET`);
+  drawInfoCardField(cmds, leftCardX + 10, leftCardX + 62, 182, 628, 621, leftCardX + 244, 'NAME', meta.fullName || '');
+  drawInfoCardField(cmds, leftCardX + 10, leftCardX + 62, 182, 608, 601, leftCardX + 244, 'PHONE', meta.phone || '');
+  drawInfoCardField(cmds, leftCardX + 10, leftCardX + 62, 182, 588, null, leftCardX + 244, 'EMAIL', meta.email || '', 8.4);
+
+  cmds.push(`BT /F2 8.8 Tf ${NAVY_RGB} rg ${rightCardX + 10} 646 Td (PROJECT / DELIVERY INFO) Tj ET`);
+  drawInfoCardField(cmds, rightCardX + 10, rightCardX + 70, 174, 628, 621, rightCardX + 244, 'COMPANY', meta.company || '');
+  drawInfoCardField(cmds, rightCardX + 10, rightCardX + 70, 174, 608, 601, rightCardX + 244, 'SEGMENT', meta.projectType || '');
+  drawInfoCardField(cmds, rightCardX + 10, rightCardX + 70, 174, 588, null, rightCardX + 244, 'CITY', meta.city || '');
+
+  let y = 558;
   y = drawTableHeader(cmds, y, cols);
 
-  const lineLeading = 11;
-  const bottomLimit = 110;
+  const lineLeading = 10.5;
+  const bottomLimit = 122;
   let totalUnits = 0;
 
+  // Render actual items cleanly across 1 or more pages
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const prod = item.product || item;
@@ -351,25 +438,25 @@ export function buildEnquiryListPdf(items, meta = {}) {
     const specLines = wrapTextToWidth(formattedSpec, cols[4] - cols[3] - 12, 8, false);
 
     const maxLines = Math.max(modelLines.length, nameLines.length, specLines.length, 1);
-    const rowH = Math.max(24, maxLines * lineLeading + 12);
+    const rowH = Math.max(22, maxLines * lineLeading + 11);
 
     if (y - rowH < bottomLimit) {
       pageStreams.push(cmds);
       cmds = [];
-      addSindhuHeader(cmds, 'QUOTATION ENQUIRY (CONT.)');
-      y = 742;
+      addSindhuLetterhead(cmds, 'QUOTATION ENQUIRY (CONT.)');
+      y = 716;
       y = drawTableHeader(cmds, y, cols);
     }
 
     const rowY = y - rowH;
 
     if (i % 2 === 1) {
-      cmds.push('0.973 0.984 1.0 rg');
-      cmds.push(`40 ${rowY} 515 ${rowH} re f`);
+      cmds.push(`${TINT_BG_RGB} rg`);
+      cmds.push(`${PAGE_MARGIN_X} ${rowY} ${CONTENT_WIDTH} ${rowH} re f`);
     }
 
-    cmds.push('0.796 0.835 0.882 RG 0.6 w');
-    cmds.push(`40 ${rowY} 515 ${rowH} re S`);
+    cmds.push(`${GRID_BORDER_RGB} RG 0.6 w`);
+    cmds.push(`${PAGE_MARGIN_X} ${rowY} ${CONTENT_WIDTH} ${rowH} re S`);
     for (let c = 1; c < cols.length - 1; c++) {
       cmds.push(`${cols[c]} ${rowY} m ${cols[c]} ${rowY + rowH} l S`);
     }
@@ -377,63 +464,97 @@ export function buildEnquiryListPdf(items, meta = {}) {
     const snoText = String(i + 1);
     const qtyText = String(qty);
     const centerBaselineY = rowY + rowH / 2 - 3;
+    const singleOrTopY = maxLines === 1 ? centerBaselineY : y - 13.5;
 
     const snoX = cols[0] + (cols[1] - cols[0] - measureTextWidthPt(snoText, 8.5, false)) / 2;
     const qtyX = cols[4] + (cols[5] - cols[4] - measureTextWidthPt(qtyText, 9, true)) / 2;
-    const singleOrTopY = maxLines === 1 ? centerBaselineY : y - 14;
 
-    cmds.push(`BT /F1 8.5 Tf 0.059 0.090 0.165 rg ${snoX.toFixed(1)} ${singleOrTopY.toFixed(1)} Td (${escapePdfText(snoText)}) Tj ET`);
+    cmds.push(`BT /F1 8.5 Tf ${SLATE_600_RGB} rg ${snoX.toFixed(1)} ${singleOrTopY.toFixed(1)} Td (${escapePdfText(snoText)}) Tj ET`);
 
     modelLines.forEach((line, li) => {
       const ly = singleOrTopY - li * lineLeading;
-      cmds.push(`BT /F1 8 Tf 0.278 0.333 0.412 rg ${cols[1] + 6} ${ly.toFixed(1)} Td (${escapePdfText(line)}) Tj ET`);
+      cmds.push(`BT /F1 8 Tf ${SLATE_600_RGB} rg ${cols[1] + 6} ${ly.toFixed(1)} Td (${escapePdfText(line)}) Tj ET`);
     });
 
     nameLines.forEach((line, li) => {
       const ly = singleOrTopY - li * lineLeading;
-      cmds.push(`BT /F2 8.5 Tf 0.059 0.090 0.165 rg ${cols[2] + 6} ${ly.toFixed(1)} Td (${escapePdfText(line)}) Tj ET`);
+      cmds.push(`BT /F2 8.5 Tf ${SLATE_900_RGB} rg ${cols[2] + 6} ${ly.toFixed(1)} Td (${escapePdfText(line)}) Tj ET`);
     });
 
     specLines.forEach((line, li) => {
       const ly = singleOrTopY - li * lineLeading;
-      cmds.push(`BT /F1 8 Tf 0.200 0.255 0.333 rg ${cols[3] + 6} ${ly.toFixed(1)} Td (${escapePdfText(line)}) Tj ET`);
+      cmds.push(`BT /F1 8 Tf ${SLATE_700_RGB} rg ${cols[3] + 6} ${ly.toFixed(1)} Td (${escapePdfText(line)}) Tj ET`);
     });
 
-    cmds.push(`BT /F2 9 Tf 0.043 0.208 0.431 rg ${qtyX.toFixed(1)} ${singleOrTopY.toFixed(1)} Td (${escapePdfText(qtyText)}) Tj ET`);
+    cmds.push(`BT /F2 9 Tf ${NAVY_RGB} rg ${qtyX.toFixed(1)} ${singleOrTopY.toFixed(1)} Td (${escapePdfText(qtyText)}) Tj ET`);
 
     y -= rowH;
   }
 
-  // Ensure summary & notes fit cleanly above footer
-  const noteLines = meta.notes ? wrapTextToWidth(meta.notes, 285, 8.5, false).slice(0, 3) : [];
-  const summaryNeeded = Math.max(48, noteLines.length * 12 + 24);
-  if (y - summaryNeeded < 64) {
+  // Pad remaining grid rows cleanly up to 12 on Page 1 while leaving room for Totals box
+  const blankRowH = 22;
+  for (let i = items.length; i < 12; i++) {
+    if (y - blankRowH < bottomLimit) break;
+    const rowY = y - blankRowH;
+    if (i % 2 === 1) {
+      cmds.push(`${TINT_BG_RGB} rg`);
+      cmds.push(`${PAGE_MARGIN_X} ${rowY} ${CONTENT_WIDTH} ${blankRowH} re f`);
+    }
+    cmds.push(`${GRID_BORDER_RGB} RG 0.6 w`);
+    cmds.push(`${PAGE_MARGIN_X} ${rowY} ${CONTENT_WIDTH} ${blankRowH} re S`);
+    for (let c = 1; c < cols.length - 1; c++) {
+      cmds.push(`${cols[c]} ${rowY} m ${cols[c]} ${rowY + blankRowH} l S`);
+    }
+    const snoText = String(i + 1);
+    const snoX = cols[0] + (cols[1] - cols[0] - measureTextWidthPt(snoText, 8.5, false)) / 2;
+    cmds.push(`BT /F1 8.5 Tf ${SLATE_500_RGB} rg ${snoX.toFixed(1)} ${(rowY + blankRowH / 2 - 3).toFixed(1)} Td (${escapePdfText(snoText)}) Tj ET`);
+    y -= blankRowH;
+  }
+
+  // Summary box + Additional Notes above footer
+  const noteLines = meta.notes ? wrapTextToWidth(meta.notes, 290, 8.5, false).slice(0, 3) : [];
+  const summaryNeeded = Math.max(58, noteLines.length * 12 + 26);
+  if (y - summaryNeeded < 58) {
     pageStreams.push(cmds);
     cmds = [];
-    addSindhuHeader(cmds, 'QUOTATION SUMMARY');
-    y = 742;
+    addSindhuLetterhead(cmds, 'QUOTATION SUMMARY');
+    y = 716;
   }
 
   y -= 14;
-  cmds.push('0.906 0.945 0.988 rg');
-  cmds.push(`340 ${y - 30} 215 34 re f`);
-  cmds.push('0.796 0.835 0.882 RG 0.8 w');
-  cmds.push(`340 ${y - 30} 215 34 re S`);
-  cmds.push(`BT /F2 9.5 Tf 0.043 0.208 0.431 rg 352 ${y - 10} Td (${escapePdfText(`Total Line Items: ${items.length}`)}) Tj ET`);
-  cmds.push(`BT /F2 9.5 Tf 0.043 0.208 0.431 rg 352 ${y - 24} Td (${escapePdfText(`Total Units: ${totalUnits}`)}) Tj ET`);
+  const totalsBoxX = 355;
+  const totalsBoxW = PAGE_RIGHT_X - totalsBoxX; // 204pt
+  const totalsBoxH = 44;
+  const totalsBottomY = y - totalsBoxH;
+
+  cmds.push(`${TINT_BG_RGB} rg`);
+  cmds.push(`${totalsBoxX} ${totalsBottomY} ${totalsBoxW} ${totalsBoxH} re f`);
+  cmds.push(`${CARD_BORDER_RGB} RG 0.8 w`);
+  cmds.push(`${totalsBoxX} ${totalsBottomY} ${totalsBoxW} ${totalsBoxH} re S`);
+  cmds.push(`0.898 0.922 0.961 RG 0.5 w ${totalsBoxX + 10} ${y - 22} m ${PAGE_RIGHT_X - 10} ${y - 22} l S`);
+
+  cmds.push(`BT /F2 8 Tf ${SLATE_600_RGB} rg ${totalsBoxX + 12} ${y - 14} Td (TOTAL LINE ITEMS) Tj ET`);
+  const lineCountStr = String(items.length);
+  const lineCountX = PAGE_RIGHT_X - 12 - measureTextWidthPt(lineCountStr, 9.5, true);
+  cmds.push(`BT /F2 9.5 Tf ${NAVY_RGB} rg ${lineCountX.toFixed(1)} ${y - 14} Td (${escapePdfText(lineCountStr)}) Tj ET`);
+
+  cmds.push(`BT /F2 8 Tf ${SLATE_600_RGB} rg ${totalsBoxX + 12} ${y - 34} Td (TOTAL UNITS) Tj ET`);
+  const totalUnitsStr = String(totalUnits);
+  const totalUnitsX = PAGE_RIGHT_X - 12 - measureTextWidthPt(totalUnitsStr, 9.5, true);
+  cmds.push(`BT /F2 9.5 Tf ${NAVY_RGB} rg ${totalUnitsX.toFixed(1)} ${y - 34} Td (${escapePdfText(totalUnitsStr)}) Tj ET`);
 
   if (noteLines.length > 0) {
-    cmds.push(`BT /F2 9 Tf 0.043 0.208 0.431 rg 40 ${y - 8} Td (Additional Notes:) Tj ET`);
+    cmds.push(`BT /F2 8.5 Tf ${NAVY_RGB} rg ${PAGE_MARGIN_X} ${y - 10} Td (ADDITIONAL NOTES:) Tj ET`);
     noteLines.forEach((nl, idx) => {
-      cmds.push(`BT /F1 8.5 Tf 0.200 0.255 0.333 rg 40 ${y - 21 - idx * 11} Td (${escapePdfText(nl)}) Tj ET`);
+      cmds.push(`BT /F1 8.5 Tf ${SLATE_700_RGB} rg ${PAGE_MARGIN_X} ${y - 23 - idx * 11} Td (${escapePdfText(nl)}) Tj ET`);
     });
   }
 
   pageStreams.push(cmds);
-  pageStreams.forEach((pageCmds, idx) => addSindhuFooter(pageCmds, idx + 1, pageStreams.length));
+  pageStreams.forEach((pageCmds, idx) => addStationeryFooter(pageCmds, idx + 1, pageStreams.length));
 
   return {
-    blob: createPdfBlobFromPages(pageStreams),
+    blob: createPdfBlobFromPages(pageStreams, true),
     filename: `${refId.toLowerCase()}.pdf`,
     refId,
   };
