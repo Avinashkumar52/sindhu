@@ -29,10 +29,16 @@ import { ResilientImage } from '../components/ResilientImage';
 const FILTER_OPTIONS = {
   color: ['Black', 'Blue', 'Gray', 'Green', 'Grey', 'Red', 'White', 'Yellow'],
   category: ['Fans', 'Lights', 'Home Wires', 'Switch Gears', 'Water Heater'],
-  cableSize: ['1.00 SQMM', '1.50 SQMM', '2.50 SQMM', '4.00 SQMM', '6.00 SQMM'],
-  cableLength: ['45 MTR', '90 MTR', '180 MTR'],
-  productType: ['Fire Zero+', 'Eco Green+', 'Fire Zero', 'Eco Green'],
+  cableSize: ['0.50 SQMM', '0.75 SQMM', '1.00 SQMM', '1.50 SQMM', '2.50 SQMM', '4.00 SQMM', '6.00 SQMM', '10.00 SQMM', '16.00 SQMM'],
+  cableLength: ['45 MTR', '90 MTR', '180 MTR', '200 MTR', '300 MTR'],
+  productType: ['Banfire HFFR', 'Conflame FR-LSH', 'Conflame Green+', 'Homecab-FR', 'Fire Zero+', 'Eco Green+', 'Fire Zero', 'Eco Green'],
 };
+
+const matchesColorOption = (p, val) =>
+  Array.isArray(p.availableColors) ? p.availableColors.includes(val) : p.color === val;
+
+const matchesSizeOption = (p, val) =>
+  Array.isArray(p.availableSizes) ? p.availableSizes.includes(val) : p.cableSize === val;
 
 const COLOR_SWATCHES = {
   Black: '#111827',
@@ -251,9 +257,9 @@ export function ProductListingPage({ forcedCategoryId = null }) {
         const bName = BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
         if (!selectedBrands.includes(bName)) return false;
       }
-      if (selectedColors.length && !selectedColors.includes(p.color)) return false;
+      if (selectedColors.length && !selectedColors.some((val) => matchesColorOption(p, val))) return false;
       if (selectedCategories.length && !selectedCategories.includes(p.collectionCategory)) return false;
-      if (selectedSizes.length && !selectedSizes.includes(p.cableSize)) return false;
+      if (selectedSizes.length && !selectedSizes.some((val) => matchesSizeOption(p, val))) return false;
       if (selectedLengths.length && !selectedLengths.includes(p.cableLength)) return false;
       if (selectedTypes.length && !selectedTypes.includes(p.wireType)) return false;
       return true;
@@ -328,8 +334,8 @@ export function ProductListingPage({ forcedCategoryId = null }) {
   const categoryCountFor = (cat) => scopedBaseProducts.filter((p) => p.collectionCategory === cat).length;
 
   const availableCategories = FILTER_OPTIONS.category.filter((val) => categoryCountFor(val) > 0);
-  const availableColors = FILTER_OPTIONS.color.filter((val) => countFor((p) => p.color === val) > 0);
-  const availableSizes = FILTER_OPTIONS.cableSize.filter((val) => countFor((p) => p.cableSize === val) > 0);
+  const availableColors = FILTER_OPTIONS.color.filter((val) => countFor((p) => matchesColorOption(p, val)) > 0);
+  const availableSizes = FILTER_OPTIONS.cableSize.filter((val) => countFor((p) => matchesSizeOption(p, val)) > 0);
   const availableLengths = FILTER_OPTIONS.cableLength.filter((val) => countFor((p) => p.cableLength === val) > 0);
   const availableTypes = FILTER_OPTIONS.productType.filter((val) => countFor((p) => p.wireType === val) > 0);
 
@@ -517,7 +523,7 @@ export function ProductListingPage({ forcedCategoryId = null }) {
                 </button>
                 {openSections.color &&
                   availableColors.map((val) => {
-                    const cnt = countFor((p) => p.color === val);
+                    const cnt = countFor((p) => matchesColorOption(p, val));
                     return (
                       <label key={val} className="filter-option">
                         <input
@@ -571,7 +577,7 @@ export function ProductListingPage({ forcedCategoryId = null }) {
                 </button>
                 {openSections.cableSize &&
                   availableSizes.map((val) => {
-                    const cnt = countFor((p) => p.cableSize === val);
+                    const cnt = countFor((p) => matchesSizeOption(p, val));
                     return (
                       <label key={val} className="filter-option">
                         <input

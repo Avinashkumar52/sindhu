@@ -9,6 +9,7 @@ const BRAND_ALIASES = {
   luker: 'luker jv luker usa led lighting decorative',
   sturlite: 'sturlite led outdoor decorative solar street flood',
   vasura: 'vasura wires cables fr wptc submersible multicore copper',
+  kei: 'kei wires cables banfire hffr zhfr conflame frlsh fr-lsh green+ homecab-fr copper',
 };
 
 export const POPULAR_SEARCHES = [
@@ -19,6 +20,7 @@ export const POPULAR_SEARCHES = [
   'Schneider MCB',
   'Lauritz Knudsen',
   'Vasura Wires',
+  'KEI Wires',
   'Chandeliers',
 ];
 

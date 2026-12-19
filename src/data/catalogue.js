@@ -4,6 +4,7 @@ import { LUKER_DECO_PRODUCTS } from './lukerDeco';
 import { SCHNEIDER_SWITCHGEAR_PRODUCTS, SCHNEIDER_SWITCHES_PRODUCTS } from './schneiderData';
 import { LAURITZ_KNUDSEN_PRODUCTS } from './lauritzKnudsen';
 import { VASURA_WIRES_PRODUCTS } from './vasuraWires';
+import { KEI_WIRES_PRODUCTS } from './keiWires';
 import { STURLITE_OUTDOOR_PRODUCTS, STURLITE_LED_PRODUCTS } from './sturliteLights';
 import { STURLITE_DECORATIVE_PRODUCTS } from './sturliteDecorative';
 
@@ -63,8 +64,10 @@ const SUB_IMAGE_MAP = {
   'bulkhead-lights': '/images/cat-outdoor.jpg',
   'flameproof-lights': '/images/cat-outdoor.jpg',
 
-  // Wires & Cables (Vasura + Industrial)
-  'fr-wires': '/images/vasura/fr-red.jpg',
+  // Wires & Cables (Vasura + KEI)
+  'fr-wires': '/images/kei/homecab-90m.jpg',
+  'frls-wires': '/images/kei/conflame-45m.jpg',
+  'hffr-wires': '/images/kei/banfire-90m.jpg',
   'house-wires': '/images/vasura/fr-blue.jpg',
   'single-core-wires': '/images/vasura/fr-yellow.jpg',
   'multi-core-wires': '/images/vasura/multicore-flexible.jpg',
@@ -354,6 +357,7 @@ export const BRANDS = [
   { id: 'luker', name: 'LUKER', code: 'LUK', logo: '/images/brands/luker.png', accent: '#0F4C81', tagline: 'Commercial, Decorative & Architectural LED Lighting', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
   { id: 'sturlite', name: 'Sturlite', code: 'STU', logo: '/images/brands/sturlite.png', accent: '#1E293B', tagline: 'LED, Decorative, Architectural, Flood, Street & Solar Lighting', description: 'August 2026 Sturlite range of LED Bulbs, Battens, Decorative COB & Track Lights, Profile/Rope/Strip Lights, Magnetic Track, Wall & Gate Lights, Solar Lights, Floodlights, Street Lights & High Bay.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
   { id: 'vasura', name: 'Vasura', code: 'VAS', logo: '/images/brands/vasura.png', accent: '#005A8D', tagline: 'FR Single-Core Wires, Submersible Flat, Multicore Flexible & WPTC Cables', description: 'IS-694:1990 bright annealed electrolytic bare copper FR wires, submersible flat cables, multicore flexible cables, and WPTC service cables.', categories: ['wires-cables'] },
+  { id: 'kei', name: 'KEI Wires & Cables', code: 'KEI', logo: '/images/brands/kei.png', accent: '#0D6EB8', tagline: 'Banfire HFFR, Conflame FR-LSH, Conflame Green+ & Homecab-FR Wires', description: 'Up to 1100V bright annealed electrolytic bare copper single-core multistrand wires conforming to IS-694:2010 & IS-17048 across 45m, 90m, 180m, 200m & 300m packs.', categories: ['wires-cables'] },
 ];
 
 // Products are sourced exclusively from uploaded manufacturer PDF catalogues.
@@ -625,7 +629,7 @@ export const SWITCHGEAR_VOLTAGES = ['240V AC', '415V AC'];
 export const SWITCHGEAR_CURRENTS = ['63–100A', '100A', '100 A'];
 export const SWITCHGEAR_SHORT_CIRCUIT = ['6 kA', '10 kA', '15 kA', '25 kA'];
 
-export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...STURLITE_OUTDOOR_PRODUCTS, ...STURLITE_LED_PRODUCTS, ...STURLITE_DECORATIVE_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS].map(
+export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...STURLITE_OUTDOOR_PRODUCTS, ...STURLITE_LED_PRODUCTS, ...STURLITE_DECORATIVE_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS, ...KEI_WIRES_PRODUCTS].map(
   (prod, idx) => {
     const cat = CATEGORIES.find((c) => c.id === prod.categoryId);
     const collectionCategory =

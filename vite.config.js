@@ -27,7 +27,8 @@ export default defineConfig({
           if (
             id.includes('/src/data/schneider') ||
             id.includes('/src/data/lauritz') ||
-            id.includes('/src/data/vasura')
+            id.includes('/src/data/vasura') ||
+            id.includes('/src/data/kei')
           ) {
             return 'data-electrical';
           }

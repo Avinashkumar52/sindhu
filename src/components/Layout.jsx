@@ -325,11 +325,12 @@ export function Layout({ children }) {
                     Home Wires &amp; Cables
                   </Link>
                   <ul className="mega-col-list">
+                    <li><Link to="/brands/kei" onClick={closeMega}>KEI Banfire, Conflame &amp; Homecab</Link></li>
                     <li><Link to="/categories/wires/fr-wires" onClick={closeMega}>FR Single-Core Wires</Link></li>
                     <li><Link to="/categories/cables/submersible-cables" onClick={closeMega}>Submersible Flat Cables</Link></li>
                     <li><Link to="/categories/cables/multi-core-wires" onClick={closeMega}>Multicore Flexible Cables</Link></li>
                     <li><Link to="/categories/cables/power-cables" onClick={closeMega}>WPTC Service Cables</Link></li>
-                    <li><Link to="/collection?category=Home+Wires" onClick={closeMega}>All Vasura Wires &amp; Cables</Link></li>
+                    <li><Link to="/collection?category=Home+Wires" onClick={closeMega}>All KEI &amp; Vasura Wires</Link></li>
                   </ul>
                 </div>
 
@@ -357,6 +358,7 @@ export function Layout({ children }) {
                     <li><Link to="/brands/schneider" onClick={closeMega}>Schneider Electric</Link></li>
                     <li><Link to="/brands/lauritz-knudsen" onClick={closeMega}>Lauritz Knudsen</Link></li>
                     <li><Link to="/brands/vasura" onClick={closeMega}>Vasura (Wires &amp; Cables)</Link></li>
+                    <li><Link to="/brands/kei" onClick={closeMega}>KEI (Banfire / Conflame / Homecab)</Link></li>
                   </ul>
                   <Link
                     to="/collection"
