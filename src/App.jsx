@@ -20,7 +20,7 @@ const SearchResultsPage = lazy(() => import('./pages/SearchResultsPage').then((m
 const MobilePreviewPage = lazy(() => import('./pages/MobilePreviewPage').then((m) => ({ default: m.MobilePreviewPage })));
 const ComparePage = lazy(() => import('./pages/ComparePage').then((m) => ({ default: m.ComparePage })));
 const DownloadCentrePage = lazy(() => import('./pages/DownloadCentrePage').then((m) => ({ default: m.DownloadCentrePage })));
-const RfqPage = lazy(() => import('./pages/RfqPage').then((m) => ({ default: m.RfqPage })));
+const CartPage = lazy(() => import('./pages/CartPage').then((m) => ({ default: m.CartPage })));
 const FansCollectionPage = lazy(() => import('./pages/FansCollectionPage').then((m) => ({ default: m.FansCollectionPage })));
 const LightsCollectionPage = lazy(() => import('./pages/LightsCollectionPage').then((m) => ({ default: m.LightsCollectionPage })));
 const SwitchGearsCollectionPage = lazy(() => import('./pages/SwitchGearsCollectionPage').then((m) => ({ default: m.SwitchGearsCollectionPage })));
@@ -110,7 +110,8 @@ export default function App() {
                           <Route path="/brands/:brandId" element={<BrandDetailPage />} />
                           <Route path="/compare" element={<ComparePage />} />
                           <Route path="/downloads" element={<DownloadCentrePage />} />
-                          <Route path="/rfq" element={<RfqPage />} />
+                          <Route path="/cart" element={<CartPage />} />
+                          <Route path="/rfq" element={<CartPage />} />
                           <Route path="/about" element={<AboutPage mode="about" />} />
                           <Route path="/company" element={<AboutPage mode="company" />} />
                           <Route path="/contact" element={<ContactPage />} />

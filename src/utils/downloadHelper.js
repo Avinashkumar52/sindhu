@@ -210,7 +210,9 @@ export function buildEnquiryListPdf(items, meta = {}) {
       totalUnits += qty;
       const model = prod.modelNumber || '-';
       const name = String(prod.name || '').slice(0, 38);
-      const spec = String(item.specNote || prod.wattage || prod.wattageOptions || '-').slice(0, 22);
+      const rawSpec = item.specNote || prod.wattage || prod.wattageOptions || '-';
+      const formattedSpec = Array.isArray(rawSpec) ? rawSpec.join(', ') : rawSpec;
+      const spec = String(formattedSpec).slice(0, 22);
 
       cmds.push(`BT /F1 9 Tf 0.059 0.090 0.165 rg ${cols[0] + 7} ${rowY + 7} Td (${i + 1}) Tj ET`);
       cmds.push(`BT /F1 8.5 Tf 0.278 0.333 0.412 rg ${cols[1] + 6} ${rowY + 7} Td (${escapePdfText(model)}) Tj ET`);
@@ -274,15 +276,20 @@ export function sendEnquiryPdfViaWhatsApp(items, meta = {}) {
     .map((i, idx) => {
       const prod = i.product || i;
       const qty = Number(i.quantity) || 1;
-      const spec = i.specNote || prod.wattage || 'Standard';
+      const rawSpec = i.specNote || prod.wattage || prod.wattageOptions || 'Standard';
+      const spec = Array.isArray(rawSpec) ? rawSpec.join(', ') : rawSpec;
       return `${idx + 1}. ${prod.name} (${spec}) - Qty: ${qty}`;
     })
     .join('\n');
 
   const customerBlock = [
     meta.fullName ? `Customer Name: ${meta.fullName}` : null,
-    meta.phone ? `Phone: ${meta.phone}` : null,
+    meta.phone ? `Phone / WhatsApp: ${meta.phone}` : null,
+    meta.email ? `Email: ${meta.email}` : null,
     meta.company ? `Company: ${meta.company}` : null,
+    meta.projectType ? `Requirement Type: ${meta.projectType}` : null,
+    meta.city ? `Delivery City: ${meta.city}` : null,
+    meta.notes ? `Notes: ${meta.notes}` : null,
   ]
     .filter(Boolean)
     .join('\n');

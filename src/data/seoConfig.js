@@ -120,6 +120,15 @@ export function resolveSeoForPath(pathname, search = '') {
       url: '/about',
     };
   }
+  if (clean === '/cart' || clean === '/rfq') {
+    return {
+      ...DEFAULT_SEO,
+      title: 'Enquiry Cart & Quotation Details | Sindhu Electricals',
+      description:
+        'Review selected electrical products in your enquiry cart, enter your customer contact details, download the quotation PDF, or send directly via WhatsApp.',
+      url: '/cart',
+    };
+  }
   if (clean.startsWith('/policies')) {
     return {
       ...DEFAULT_SEO,

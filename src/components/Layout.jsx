@@ -133,7 +133,7 @@ export function Layout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const { compareIds } = useCompare();
-  const { totalUnits, openDrawer, addRfqItem } = useRfq();
+  const { totalUnits, addRfqItem } = useRfq();
   const { wishlistIds, wishlistProducts, isWishlistOpen, openWishlist, closeWishlist, removeWishlist } = useWishlist();
   const navigate = useNavigate();
   const headerRef = useRef(null);
@@ -260,7 +260,11 @@ export function Layout({ children }) {
               <button
                 type="button"
                 className="mobile-icon-btn"
-                onClick={openDrawer}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setMobileSearchOpen(false);
+                  navigate('/cart');
+                }}
                 aria-label="Cart"
                 style={{ position: 'relative' }}
               >
