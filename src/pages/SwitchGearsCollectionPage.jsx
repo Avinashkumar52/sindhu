@@ -194,8 +194,8 @@ export function SwitchGearsCollectionPage() {
           <div className="service-benefit-card">
             <Truck size={24} className="service-benefit-icon" />
             <div>
-              <div className="service-benefit-title">Free Delivery</div>
-              <div className="service-benefit-sub">On qualifying project &amp; bulk enquiries</div>
+              <div className="service-benefit-title">Free Delivery (&le; 100 km)</div>
+              <div className="service-benefit-sub">Within 100 km of Khammam; transport charges after 100 km</div>
             </div>
           </div>
           <div className="service-benefit-card">

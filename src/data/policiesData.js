@@ -14,10 +14,11 @@ export const POLICIES = [
     partDescription:
       'Applicable to standard product sales, deliveries and agreed installation services.',
     bullets: [
+      'Free Delivery is provided exclusively within a 100 km radius of our showroom at 5-19/1, ANASURYA COMPLEX, WARANGAL X ROAD, near Central Bank, Khammam, Telangana 507003.',
+      'After 100 km from our Khammam store, orders are not eligible for free delivery; applicable transportation and courier charges will be communicated before order confirmation.',
       'Delivery is subject to stock availability, order confirmation, agreed payment terms and serviceable location.',
-      'Estimated delivery dates and transportation charges will be communicated before order confirmation.',
       'Customers must provide accurate delivery addresses, contact details and suitable site access.',
-      'Transportation, unloading and floor-level shifting charges are additional unless included in the quotation.',
+      'Transportation beyond 100 km, unloading and floor-level shifting charges are additional unless included in the quotation.',
       'Bulk orders may be delivered in multiple shipments as mutually agreed.',
       'Please check quantity, model and visible condition at delivery. Shortages, incorrect items or transit damage should preferably be reported within 24 hours; statutory rights are not restricted.',
       'Installation and commissioning are separate unless expressly included. Dispatches will be supported by applicable invoices or delivery documentation.',

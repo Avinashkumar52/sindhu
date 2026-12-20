@@ -10,11 +10,21 @@ import { STURLITE_DECORATIVE_PRODUCTS } from './sturliteDecorative';
 
 export const CONTACT_INFO = {
   company: 'SINDHU ELECTRICALS',
+  fullCompanyName: 'Sindhu Electricals and Smart Home Solutions',
   tagline: '& SMART HOME SOLUTIONS',
   phone1: '+91 7386669513',
   whatsapp: '+91 7386014400',
   email: 'sindhuelectricals.5@gmail.com',
-  address: 'Shop No. 14, Main Electrical Market, Hyderabad, Telangana',
+  address:
+    '5-19/1, ANASURYA COMPLEX, WARANGAL X ROAD, near Central Bank, Khammam, Telangana 507003',
+  shortLocation: 'Warangal X Road, Khammam, Telangana 507003',
+  mapUrl:
+    'https://www.google.com/maps/search/?api=1&query=5-19%2F1%2C+Anasurya+Complex%2C+Warangal+X+Road%2C+near+Central+Bank%2C+Khammam%2C+Telangana+507003',
+  mapEmbedUrl:
+    'https://maps.google.com/maps?q=5-19%2F1%2C+Anasurya+Complex%2C+Warangal+X+Road%2C+near+Central+Bank%2C+Khammam%2C+Telangana+507003&output=embed',
+  freeDeliveryRadiusKm: 100,
+  deliveryRuleSummary:
+    'Free delivery within 100 km range from our Khammam showroom. After 100 km, free delivery is not available (standard transport charges apply).',
   hours: 'Mon – Sat: 9:30 AM – 8:30 PM',
 };
 

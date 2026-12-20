@@ -9,6 +9,8 @@ import {
   Heart,
   ShoppingCart,
   Trash2,
+  MapPin,
+  Truck,
 } from 'lucide-react';
 import { BrandLogo } from './Logo';
 import { SmartSearchBar } from './SmartSearchBar';
@@ -542,10 +544,23 @@ export function Layout({ children }) {
           <div className="footer-grid">
             <div>
               <BrandLogo light />
-              <p style={{ marginTop: 14, fontSize: 13.5, lineHeight: 1.6, color: '#cbd5e1', maxWidth: 340 }}>
+              <p style={{ marginTop: 14, fontSize: 13.5, lineHeight: 1.6, color: '#cbd5e1', maxWidth: 360 }}>
                 Your trusted partner for residential, commercial, and industrial electrical products,
                 lighting systems, wires, cables, and switchgear solutions.
               </p>
+              <a
+                href={CONTACT_INFO.mapUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="footer-address-row"
+              >
+                <MapPin size={15} style={{ flexShrink: 0, marginTop: 2, color: '#FFCF25' }} />
+                <span>{CONTACT_INFO.address}</span>
+              </a>
+              <div className="footer-delivery-note">
+                <Truck size={14} style={{ flexShrink: 0, marginTop: 2, color: '#FFCF25' }} />
+                <span>Free delivery within 100 km of Khammam • Standard transport charges beyond 100 km.</span>
+              </div>
             </div>
 
             <div>

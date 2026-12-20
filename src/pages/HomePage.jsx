@@ -14,8 +14,11 @@ import {
   Building2,
   Lightbulb,
   Wrench,
+  MapPin,
+  Truck,
+  ExternalLink,
 } from 'lucide-react';
-import { BRANDS, CATEGORIES, PRODUCTS } from '../data/catalogue';
+import { BRANDS, CATEGORIES, CONTACT_INFO, PRODUCTS } from '../data/catalogue';
 import { ResilientImage } from '../components/ResilientImage';
 
 const WHY_SHOP_ITEMS = [
@@ -390,6 +393,45 @@ export function HomePage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        {/* Store Location & 100 km Free Delivery Spotlight */}
+        <div className="surface-panel home-location-spotlight" style={{ marginBottom: 24 }}>
+          <div className="home-location-left">
+            <div className="store-location-eyebrow">Showroom Location &amp; Delivery Policy</div>
+            <h3 style={{ fontSize: 20, fontWeight: 800, color: '#0B356E', margin: '4px 0 8px' }}>
+              {CONTACT_INFO.fullCompanyName}
+            </h3>
+            <p className="home-location-addr">
+              <MapPin size={16} color="#DC2626" style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{CONTACT_INFO.address}</span>
+            </p>
+            <div className="home-delivery-pills">
+              <span className="delivery-zone-pill is-free">
+                <Truck size={14} />
+                <span>Free Delivery: Within 100 km</span>
+              </span>
+              <span className="delivery-zone-pill is-paid">
+                <span>Beyond 100 km: Standard Transport Charges Apply</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="home-location-actions">
+            <a
+              href={CONTACT_INFO.mapUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-primary"
+            >
+              <MapPin size={16} />
+              <span>Open Location Map</span>
+              <ExternalLink size={14} />
+            </a>
+            <Link to="/contact#store-location" className="btn-outline">
+              <span>View Store &amp; Map</span>
+            </Link>
           </div>
         </div>
 

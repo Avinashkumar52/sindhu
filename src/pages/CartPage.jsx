@@ -14,6 +14,8 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
+  MapPin,
+  Truck,
 } from 'lucide-react';
 import { PRODUCTS, BRANDS, CONTACT_INFO } from '../data/catalogue';
 import { useRfq } from '../context/RfqContext';
@@ -21,6 +23,47 @@ import { downloadEnquiryListPdf, sendEnquiryPdfViaWhatsApp } from '../utils/down
 import { TermsConsentBox } from '../components/TermsConsentBox';
 import { ResilientImage } from '../components/ResilientImage';
 import { ProductVariantSelector, useProductVariantState } from '../components/ProductVariantSelector';
+
+const WITHIN_100KM_CITIES = [
+  'khammam', 'wyra', 'madhira', 'yellandu', 'kusumanchi', 'nelakondapalli',
+  'tallada', 'konijerla', 'enkoor', 'julurpadu', 'kothagudem', 'palvancha',
+  'sathupalli', 'kodad', 'suryapet', 'thorrur', 'mahabubabad', 'tiruvuru',
+  'huzurnagar', 'jaggayyapeta', 'garidepally', 'kalluru', 'aswaraopeta',
+  'dornakal', 'garla', 'chintakani', 'bonakal', 'penuballi', 'vemsoor',
+];
+
+const OVER_100KM_CITIES = [
+  'hyderabad', 'secunderabad', 'warangal', 'hanamkonda', 'hanumakonda',
+  'vijayawada', 'bhadrachalam', 'nalgonda', 'miryalaguda', 'karimnagar',
+  'guntur', 'rajahmundry', 'visakhapatnam', 'vizag', 'nizamabad',
+  'bengaluru', 'bangalore', 'chennai', 'mumbai', 'pune', 'delhi',
+];
+
+function evaluateDeliveryCityStatus(cityInput) {
+  const c = String(cityInput || '').trim().toLowerCase();
+  if (!c) {
+    return {
+      tone: 'neutral',
+      text: 'Free delivery within 100 km of Warangal X Road, Khammam. After 100 km, free delivery is not available (transport charges apply).',
+    };
+  }
+  if (WITHIN_100KM_CITIES.some((t) => c.includes(t))) {
+    return {
+      tone: 'free',
+      text: `Eligible for Free Delivery — within 100 km radius of our Khammam showroom.`,
+    };
+  }
+  if (OVER_100KM_CITIES.some((t) => c.includes(t))) {
+    return {
+      tone: 'paid',
+      text: `Beyond 100 km from Khammam — not eligible for free delivery (standard transport charges apply).`,
+    };
+  }
+  return {
+    tone: 'neutral',
+    text: `Within 100 km of Khammam: Free Delivery. Beyond 100 km: standard transport charges apply.`,
+  };
+}
 
 const CUSTOMER_DRAFT_KEY = 'sindhu_cart_customer_v1';
 
@@ -852,10 +895,29 @@ export function CartPage() {
                   <input
                     id="cartCity"
                     type="text"
-                    placeholder="e.g. Khammam, Hyderabad"
+                    placeholder="e.g. Khammam, Wyra, Suryapet, Hyderabad"
                     value={customer.city}
                     onChange={(e) => handleFieldChange('city', e.target.value)}
                   />
+                  {(() => {
+                    const deliveryEval = evaluateDeliveryCityStatus(customer.city);
+                    return (
+                      <div className={`cart-delivery-hint is-${deliveryEval.tone}`}>
+                        <Truck size={13} style={{ flexShrink: 0, marginTop: 2 }} />
+                        <span>{deliveryEval.text}</span>
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              <div className="cart-store-banner">
+                <MapPin size={15} color="#0B356E" style={{ flexShrink: 0, marginTop: 2 }} />
+                <div>
+                  <strong>Showroom:</strong> {CONTACT_INFO.fullCompanyName}, {CONTACT_INFO.address}{' '}
+                  <a href={CONTACT_INFO.mapUrl} target="_blank" rel="noreferrer" style={{ color: '#0B356E', fontWeight: 700, textDecoration: 'underline' }}>
+                    View Map
+                  </a>
                 </div>
               </div>
 
