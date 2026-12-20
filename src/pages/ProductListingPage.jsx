@@ -42,11 +42,11 @@ const COLOR_SWATCHES = {
 };
 
 const CATEGORY_BANNER_IMG = {
-  Fans: '/images/cat-fans.jpg',
-  Lights: '/images/cat-led.jpg',
-  'Home Wires': '/images/cat-wires.jpg',
-  'Switch Gears': '/images/cat-switchgear.jpg',
-  'Water Heater': '/images/cat-appliances.jpg',
+  Fans: '/images/cat-fans.webp',
+  Lights: '/images/cat-led.webp',
+  'Home Wires': '/images/cat-wires.webp',
+  'Switch Gears': '/images/cat-switchgear.webp',
+  'Water Heater': '/images/cat-appliances.webp',
 };
 
 export function ProductListingPage({ forcedCategoryId = null }) {
@@ -215,7 +215,7 @@ export function ProductListingPage({ forcedCategoryId = null }) {
   const bannerImage =
     routeCategory?.image ||
     CATEGORY_BANNER_IMG[selectedCategories[0]] ||
-    '/images/cat-wires.jpg';
+    '/images/cat-wires.webp';
 
   const displayedProducts = filteredProducts.slice(0, visibleCount);
 

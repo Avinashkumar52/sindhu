@@ -71,7 +71,7 @@ const HERO_SLIDES = [
     segments: ['Residential', 'Commercial', 'Industrial'],
     ctaText: 'Explore Products',
     ctaLink: '/collection',
-    image: '/images/hero-products.jpg',
+    image: '/images/hero-products.webp',
     alt: 'SINDHU Complete Range of Electrical Products and Power Solutions',
   },
   {
@@ -80,7 +80,7 @@ const HERO_SLIDES = [
     segments: ['Homes', 'Offices', 'Showrooms'],
     ctaText: 'Browse LED Lighting',
     ctaLink: '/categories/led-lighting',
-    image: '/images/hero-lighting.jpg',
+    image: '/images/hero-lighting.webp',
     alt: 'SINDHU Energy-Efficient LED Lighting and BLDC Ceiling Fans',
   },
   {
@@ -89,7 +89,7 @@ const HERO_SLIDES = [
     segments: ['FR / FRLS Wires', 'Armoured Cables', 'MCBs & DBs'],
     ctaText: 'View Switchgear',
     ctaLink: '/categories/switchgear-protection',
-    image: '/images/hero-switchgear.jpg',
+    image: '/images/hero-switchgear.webp',
     alt: 'SINDHU Wires, Cables and Switchgear Protection',
   },
 ];
@@ -219,7 +219,7 @@ export function HomePage() {
                       className="hero-bg-img"
                       loading={tIdx === 1 ? 'eager' : 'lazy'}
                       fetchPriority={tIdx === 1 ? 'high' : undefined}
-                      fallbackSrc="/images/hero-products.jpg"
+                      fallbackSrc="/images/hero-products.webp"
                     />
                     <div className="hero-overlay" />
 
@@ -302,7 +302,7 @@ export function HomePage() {
                   src={cat.image}
                   alt={cat.name}
                   loading="eager"
-                  fallbackSrc="/images/cat-led.jpg"
+                  fallbackSrc="/images/cat-led.webp"
                 />
               </div>
               <div className="home-cat-title">{cat.name}</div>
@@ -362,7 +362,7 @@ export function HomePage() {
             <div className="featured-mini-grid">
               {featuredProducts.map((prod) => (
                 <Link key={prod.id} to={`/product/${prod.id}`} className="mini-product-card">
-                  <ResilientImage src={prod.image} alt={prod.name} loading="lazy" fallbackSrc="/images/cat-led.jpg" />
+                  <ResilientImage src={prod.image} alt={prod.name} loading="lazy" fallbackSrc="/images/cat-led.webp" />
                   <div className="title">{prod.name}</div>
                 </Link>
               ))}

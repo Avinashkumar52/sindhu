@@ -25,7 +25,7 @@ export function CatalogProductCard({
   eyebrow,
   subtitle,
   specRows,
-  fallbackImg = '/images/cat-led.jpg',
+  fallbackImg = '/images/cat-led.webp',
   onQuickView,
 }) {
   const [sliderIdx, setSliderIdx] = useState(0);

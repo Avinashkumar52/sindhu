@@ -301,7 +301,7 @@ export function FansCollectionPage() {
             </p>
           </div>
           <div className="collection-banner-img-wrap">
-            <img src="/images/fans/p07_1.jpg" alt="SINDHU Orient Electric Fans Collection" />
+            <img src="/images/fans/p07_1.webp" alt="SINDHU Orient Electric Fans Collection" />
           </div>
         </div>
       </div>
@@ -633,7 +633,7 @@ export function FansCollectionPage() {
                       cardIdx={idx}
                       eyebrow={`${fan.fanSeries || fan.motorTech} • ${fan.shape || fan.sweepSize}`}
                       subtitle={fan.subtitle}
-                      fallbackImg="/images/cat-fans.jpg"
+                      fallbackImg="/images/cat-fans.webp"
                       specRows={(specs, prod) =>
                         [
                           prod.airDelivery && `Air: ${prod.airDelivery}`,

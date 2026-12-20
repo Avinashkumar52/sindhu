@@ -7,7 +7,7 @@ export function ResilientImage({
   style,
   loading = 'eager',
   fetchPriority,
-  fallbackSrc = '/images/cat-led.jpg',
+  fallbackSrc = '/images/cat-led.webp',
 }) {
   const [currentSrc, setCurrentSrc] = useState(src);
   const [retryStep, setRetryStep] = useState(0);

@@ -183,7 +183,7 @@ export function SwitchGearsCollectionPage() {
             </p>
           </div>
           <div className="collection-banner-img-wrap">
-            <img src="/images/cat-switchgear.jpg" alt="SINDHU Switch Gears Collection" />
+            <img src="/images/cat-switchgear.webp" alt="SINDHU Switch Gears Collection" />
           </div>
         </div>
       </div>
@@ -545,7 +545,7 @@ export function SwitchGearsCollectionPage() {
                       viewMode={viewMode}
                       cardIdx={idx}
                       eyebrow={`${sg.poleType} • ${sg.wayConfig} Way`}
-                      fallbackImg="/images/cat-switchgear.jpg"
+                      fallbackImg="/images/cat-switchgear.webp"
                       specRows={(specs, prod) =>
                         [
                           prod.phase && `Phase: ${prod.phase}`,

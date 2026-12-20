@@ -168,7 +168,7 @@ export function LightsCollectionPage() {
             </p>
           </div>
           <div className="collection-banner-img-wrap">
-            <img src="/images/led/p03_f1.jpg" alt="SINDHU LUKER USA LED Lights Collection" />
+            <img src="/images/led/p03_f1.webp" alt="SINDHU LUKER USA LED Lights Collection" />
           </div>
         </div>
       </div>
@@ -472,7 +472,7 @@ export function LightsCollectionPage() {
                       viewMode={viewMode}
                       cardIdx={idx}
                       eyebrow={light.brandId === 'luker' ? `LUKER • ${light.lightingType}` : light.lightingType}
-                      fallbackImg="/images/cat-led.jpg"
+                      fallbackImg="/images/cat-led.webp"
                       specRows={(specs, prod) =>
                         [
                           (specs.wattage || prod.wattageValue) &&
