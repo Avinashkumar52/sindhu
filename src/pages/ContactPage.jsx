@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Phone, MessageCircle, Mail, Clock, MapPin, Truck, ExternalLink } from 'lucide-react';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { CONTACT_INFO } from '../data/catalogue';
+import { DeliveryCheckResultBanner, useDeliveryChecker } from '../components/DeliveryLocationChecker';
 
 export function ContactPage() {
+  const [checkAddress, setCheckAddress] = useState('');
+  const deliveryChecker = useDeliveryChecker(checkAddress);
   return (
     <div className="page-container">
       <div className="container">
@@ -148,6 +151,39 @@ export function ContactPage() {
                 <strong>Not Free Delivery</strong> — transport / carrier charges apply beyond 100 km radius.
               </div>
             </div>
+          </div>
+
+          <div className="delivery-checker-box">
+            <label htmlFor="contactDeliveryInput" className="delivery-checker-box-label">
+              Check Free Delivery Availability for Your Address or Pincode
+            </label>
+            <div className="delivery-checker-row">
+              <input
+                id="contactDeliveryInput"
+                type="text"
+                className="delivery-checker-input"
+                placeholder="Enter your village, city, area or 6-digit pincode"
+                value={checkAddress}
+                onChange={(e) => setCheckAddress(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    deliveryChecker.runCheck();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="delivery-check-btn"
+                onClick={() => deliveryChecker.runCheck()}
+              >
+                Check Delivery
+              </button>
+            </div>
+            <DeliveryCheckResultBanner
+              checking={deliveryChecker.checking}
+              result={deliveryChecker.result}
+            />
           </div>
 
           <div className="contact-map-frame">

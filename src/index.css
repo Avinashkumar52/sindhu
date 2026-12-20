@@ -4937,3 +4937,71 @@ select {
     justify-content: center;
   }
 }
+
+.delivery-checker-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.delivery-checker-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.delivery-check-btn {
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1.5px solid #0b356e;
+  background: #0b356e;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.delivery-check-btn:hover {
+  background: #123d79;
+}
+
+.delivery-checker-box {
+  margin-bottom: 16px;
+}
+
+.delivery-checker-box-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0b356e;
+  margin-bottom: 6px;
+}
+
+.delivery-checker-input {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 13.5px;
+  color: #0f172a;
+}
+
+.delivery-checker-input:focus {
+  outline: none;
+  border-color: #0b356e;
+  box-shadow: 0 0 0 3px rgba(11, 53, 110, 0.12);
+}
+
+.spin-icon {
+  animation: spinLoader 0.9s linear infinite;
+}
+
+@keyframes spinLoader {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
