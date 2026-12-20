@@ -352,29 +352,17 @@ export function Layout({ children }) {
                     <li><Link to="/categories/switches-fittings/modular-switches" onClick={closeMega}>Modular &amp; Smart Switches</Link></li>
                   </ul>
                 </div>
+              </div>
 
-                <div className="mega-col">
-                  <Link to="/brands" className="mega-col-title" onClick={closeMega}>
-                    Brands
-                  </Link>
-                  <ul className="mega-col-list">
-                    <li><Link to="/brands/orient" onClick={closeMega}>Orient Electric (Fans)</Link></li>
-                    <li><Link to="/brands/luker" onClick={closeMega}>LUKER (Lighting)</Link></li>
-                    <li><Link to="/brands/sturlite" onClick={closeMega}>Sturlite (LED &amp; Outdoor)</Link></li>
-                    <li><Link to="/brands/schneider" onClick={closeMega}>Schneider Electric</Link></li>
-                    <li><Link to="/brands/lauritz-knudsen" onClick={closeMega}>Lauritz Knudsen</Link></li>
-                    <li><Link to="/brands/vasura" onClick={closeMega}>Vasura (Wires &amp; Cables)</Link></li>
-                    <li><Link to="/brands/kei" onClick={closeMega}>KEI (Banfire / Conflame / Homecab)</Link></li>
-                  </ul>
-                  <Link
-                    to="/collection"
-                    className="btn-primary"
-                    style={{ marginTop: 12, padding: '8px 14px', fontSize: 12.5, width: '100%', justifyContent: 'center' }}
-                    onClick={closeMega}
-                  >
-                    View All Products
-                  </Link>
-                </div>
+              <div className="mega-footer-bar">
+                <Link
+                  to="/collection"
+                  className="btn-primary"
+                  style={{ padding: '8px 20px', fontSize: 13 }}
+                  onClick={closeMega}
+                >
+                  View All Products
+                </Link>
               </div>
             </div>
           </div>

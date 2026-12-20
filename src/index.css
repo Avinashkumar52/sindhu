@@ -2463,8 +2463,16 @@ select {
 
 .mega-wires-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.mega-footer-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e2ebf5;
 }
 
 .mega-standard-grid {
@@ -3036,7 +3044,7 @@ select {
     grid-template-columns: repeat(3, 1fr);
   }
   .mega-wires-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
