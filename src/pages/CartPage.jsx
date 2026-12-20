@@ -481,37 +481,52 @@ export function CartPage() {
                 Add electrical products from our catalogue or select a product below to prepare your quotation.
               </p>
 
-              <form onSubmit={handleAddProduct} className="cart-add-bar" style={{ maxWidth: 640, margin: '0 auto 20px' }}>
-                <select
-                  value={selectedProductId}
-                  onChange={(e) => setSelectedProductId(e.target.value)}
-                  aria-label="Select product to add to cart"
-                  className="cart-select-product"
-                >
-                  <option value="">+ Select a product to add...</option>
-                  {PRODUCTS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.wattage})
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  min="1"
-                  value={addQty}
-                  onChange={(e) => setAddQty(e.target.value)}
-                  aria-label="Quantity"
-                  className="cart-add-qty-input"
-                />
-                <button
-                  type="submit"
-                  className="btn-primary"
-                  disabled={!selectedProductId}
-                  style={{ padding: '9px 16px', fontSize: 13.5, opacity: selectedProductId ? 1 : 0.55 }}
-                >
-                  <Plus size={15} />
-                  <span>Add to Cart</span>
-                </button>
+              <form onSubmit={handleAddProduct} className="cart-add-bar" style={{ maxWidth: 640, margin: '0 auto 20px', textAlign: 'left' }}>
+                <div className="cart-add-row">
+                  <select
+                    value={selectedProductId}
+                    onChange={(e) => setSelectedProductId(e.target.value)}
+                    aria-label="Select product to add to cart"
+                    className="cart-select-product"
+                  >
+                    <option value="">+ Select a product to add...</option>
+                    {PRODUCTS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.wattage})
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    min="1"
+                    value={addQty}
+                    onChange={(e) => setAddQty(e.target.value)}
+                    aria-label="Quantity"
+                    className="cart-add-qty-input"
+                  />
+                  <button
+                    type="submit"
+                    className="btn-primary cart-add-submit-btn"
+                    disabled={!selectedProductId}
+                    style={{ opacity: selectedProductId ? 1 : 0.55 }}
+                  >
+                    <Plus size={15} />
+                    <span>Add to Cart</span>
+                  </button>
+                </div>
+
+                {quickAddProduct && quickAddVariants.schema.groups.length > 0 && (
+                  <div className="cart-quickadd-variants">
+                    <ProductVariantSelector
+                      product={quickAddProduct}
+                      schema={quickAddVariants.schema}
+                      selections={quickAddVariants.selections}
+                      resolved={quickAddVariants.resolved}
+                      onChange={quickAddVariants.handleSelectChange}
+                      showValidation={quickAddVariants.showValidation}
+                    />
+                  </div>
+                )}
               </form>
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -546,8 +561,8 @@ export function CartPage() {
               </div>
 
               {/* Add another product */}
-              <form onSubmit={handleAddProduct} className="cart-add-bar" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <form onSubmit={handleAddProduct} className="cart-add-bar">
+                <div className="cart-add-row">
                   <select
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
@@ -573,9 +588,9 @@ export function CartPage() {
 
                   <button
                     type="submit"
-                    className="btn-primary"
+                    className="btn-primary cart-add-submit-btn"
                     disabled={!selectedProductId}
-                    style={{ padding: '9px 16px', fontSize: 13.5, opacity: selectedProductId ? 1 : 0.55 }}
+                    style={{ opacity: selectedProductId ? 1 : 0.55 }}
                   >
                     <Plus size={15} />
                     <span>Add</span>
@@ -583,11 +598,12 @@ export function CartPage() {
                 </div>
 
                 {quickAddProduct && quickAddVariants.schema.groups.length > 0 && (
-                  <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #DCE7F5' }}>
+                  <div className="cart-quickadd-variants">
                     <ProductVariantSelector
                       product={quickAddProduct}
                       schema={quickAddVariants.schema}
                       selections={quickAddVariants.selections}
+                      resolved={quickAddVariants.resolved}
                       onChange={quickAddVariants.handleSelectChange}
                       showValidation={quickAddVariants.showValidation}
                     />
