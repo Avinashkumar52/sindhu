@@ -31,6 +31,7 @@ export function QuickViewModal({ product, onClose }) {
     showValidation,
     validateAndMark,
   } = useProductVariantState(product, {
+    preferDefaults: true,
     initialSelections: product?._presetSelections || null,
   });
 
@@ -181,11 +182,12 @@ export function QuickViewModal({ product, onClose }) {
             </div>
 
             {schema.groups.length > 0 && (
-              <div style={{ marginTop: 14 }}>
+              <div className="detail-variants-panel" style={{ marginTop: 14 }}>
                 <ProductVariantSelector
                   product={product}
                   schema={schema}
                   selections={selections}
+                  resolved={resolved}
                   onChange={onVariantChange}
                   showValidation={showValidation}
                 />

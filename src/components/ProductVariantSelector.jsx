@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import {
   extractProductVariantSchema,
   getInitialSelections,
@@ -94,6 +94,7 @@ export function ProductVariantSelector({
   product,
   schema: externalSchema,
   selections = {},
+  resolved: externalResolved = null,
   onChange,
   showValidation = false,
   compact = false,
@@ -101,6 +102,11 @@ export function ProductVariantSelector({
   const schema = useMemo(
     () => externalSchema || extractProductVariantSchema(product),
     [externalSchema, product]
+  );
+
+  const resolved = useMemo(
+    () => externalResolved || resolveProductWithSelections(product, schema, selections),
+    [externalResolved, product, schema, selections]
   );
 
   if (!schema.groups.length) return null;
@@ -112,6 +118,8 @@ export function ProductVariantSelector({
         const selectedOpt = group.options.find((o) => o.value === selectedVal);
         const isMissing = showValidation && group.options.length > 1 && !selectedVal;
         const isSingleFixed = group.options.length === 1;
+        const useDropdown =
+          (compact && group.displayType === 'select') || group.options.length > 24;
 
         return (
           <div
@@ -120,21 +128,21 @@ export function ProductVariantSelector({
           >
             <div className="variant-group-header">
               <span className="variant-group-label">
-                {group.label}
-                {group.options.length > 1 && <span className="variant-req-star"> *</span>}
+                {compact ? group.label : `Select ${group.label}`}
+                {compact && group.options.length > 1 && <span className="variant-req-star"> *</span>}
               </span>
-              {selectedOpt ? (
-                <span className="variant-selected-readout">{selectedOpt.label}</span>
+              {compact && selectedOpt ? (
+                <span className="variant-selected-readout">{selectedOpt.summaryLabel || selectedOpt.label}</span>
               ) : (
-                !isSingleFixed && (
+                !isSingleFixed && !selectedOpt && (
                   <span className={`variant-pending-hint ${isMissing ? 'is-error' : ''}`}>
-                    {isMissing ? 'Required' : 'Select'}
+                    {isMissing ? 'Required' : compact ? 'Select' : ''}
                   </span>
                 )
               )}
             </div>
 
-            {/* Swatch Buttons (Cable colours, Fan finishes, Modular frames, LED CCT dots) */}
+            {/* Swatch Buttons (Cable colours, Fan finishes, Modular frames) */}
             {group.displayType === 'swatch' ? (
               <div className="variant-swatch-row" role="radiogroup" aria-label={group.label}>
                 {group.options.map((opt) => {
@@ -153,7 +161,7 @@ export function ProductVariantSelector({
                         role="radio"
                         aria-checked={isSelected}
                         disabled={isDisabled}
-                        title={disabledReason || `${group.label}: ${opt.label}`}
+                        title={disabledReason || opt.tooltip || `${group.label}: ${opt.label}`}
                         aria-label={`${opt.label}${isDisabled ? ` (${disabledReason})` : ''}`}
                         className={`variant-swatch-dot ${isSelected ? 'active' : ''} ${
                           isDisabled ? 'disabled' : ''
@@ -171,7 +179,7 @@ export function ProductVariantSelector({
                       role="radio"
                       aria-checked={isSelected}
                       disabled={isDisabled}
-                      title={disabledReason || opt.sublabel || opt.label}
+                      title={disabledReason || opt.sublabel || opt.tooltip || opt.label}
                       className={`variant-pill-btn has-swatch ${isSelected ? 'active' : ''} ${
                         isDisabled ? 'disabled' : ''
                       }`}
@@ -185,13 +193,12 @@ export function ProductVariantSelector({
                         />
                       )}
                       <span>{opt.label}</span>
-                      {isSelected && <Check size={12} strokeWidth={2.7} aria-hidden="true" />}
                     </button>
                   );
                 })}
               </div>
-            ) : group.displayType === 'select' || (compact && group.options.length > 4) ? (
-              /* Interactive Dropdown for long/compact specification lists */
+            ) : useDropdown ? (
+              /* Compact Dropdown ONLY on dense grid cards or >24 option sets */
               <select
                 value={selectedVal}
                 aria-label={`Select ${group.label}`}
@@ -219,7 +226,7 @@ export function ProductVariantSelector({
                 })}
               </select>
             ) : (
-              /* Selectable Pill Buttons */
+              /* Sleek Wrapped Pill Buttons */
               <div className="variant-pills-row" role="radiogroup" aria-label={group.label}>
                 {group.options.map((opt) => {
                   const disabledReason = schema.checkDisabled
@@ -235,7 +242,7 @@ export function ProductVariantSelector({
                       role="radio"
                       aria-checked={isSelected}
                       disabled={isDisabled}
-                      title={disabledReason || opt.sublabel || opt.label}
+                      title={disabledReason || opt.sublabel || opt.tooltip || opt.label}
                       className={`variant-pill-btn ${isSelected ? 'active' : ''} ${
                         isDisabled ? 'disabled' : ''
                       }`}
@@ -262,6 +269,18 @@ export function ProductVariantSelector({
           </div>
         );
       })}
+
+      {!compact && (
+        <>
+          <div className="variant-summary-divider" />
+          <div className="variant-summary-footer">
+            <span className="variant-summary-label">Selected variant</span>
+            <span className="variant-summary-value">
+              {resolved.compactSummary || 'Please select options above'}
+            </span>
+          </div>
+        </>
+      )}
     </div>
   );
 }

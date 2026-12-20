@@ -74,6 +74,15 @@ const SWATCH_HEX_MAP = {
   'truffle wood': '#6B4423',
   'honeymaple wood': '#B4763E',
   'black honeymaple wood': '#3E2723',
+  rosewood: '#7F1D1D',
+  oakwood: '#9C6B3B',
+  teakwood: '#9A5B25',
+  'sand silver': '#CBD5E1',
+  'coffee brown': '#4E342E',
+  amber: '#D97706',
+  'smoke grey': '#64748B',
+  'smoke gray': '#64748B',
+  clear: '#F1F5F9',
   'aqua glass': '#67E8F9',
 
   // Colour Temperature (CCT) Indicators
@@ -88,13 +97,15 @@ const SWATCH_HEX_MAP = {
   '3000k': '#FDE68A',
 };
 
-const CCT_LABELS = {
-  WH: 'WH (Cool Daylight)',
-  WW: 'WW (Warm White)',
-  NW: 'NW (Neutral White)',
-  '6K': '6000K / 6500K (Cool)',
-  '4K': '4000K (Neutral)',
-  '3K': '3000K (Warm)',
+const CCT_SUMMARY_LABELS = {
+  WH: 'White',
+  WW: 'Warm White',
+  NW: 'Neutral White',
+  '6K': 'Cool White (6000K)',
+  '4K': 'Neutral White (4000K)',
+  '3K': 'Warm White (3000K)',
+  '3-IN-1': '3-in-1 CCT',
+  RGB: 'RGB',
   BL: 'Blue LED',
   GR: 'Green LED',
   YL: 'Yellow LED',
@@ -114,9 +125,12 @@ export function getColorSwatchStyle(label) {
 }
 
 export function formatOptionDisplayLabel(label) {
+  return String(label || '').trim();
+}
+
+export function formatSummaryValueLabel(label) {
   const s = String(label || '').trim();
-  if (CCT_LABELS[s.toUpperCase()]) return CCT_LABELS[s.toUpperCase()];
-  return s;
+  return CCT_SUMMARY_LABELS[s.toUpperCase()] || s;
 }
 
 const VASURA_COLOR_CODE_MAP = {
@@ -275,17 +289,24 @@ function extractRatingsFromString(sourceStr, product) {
     };
   });
 
+  const canonicalWatt = String(product.wattage || '').trim().toLowerCase();
+  const matchedWattDefault = options.find((o) => o.value.toLowerCase() === canonicalWatt)?.value;
+
   return {
     key,
     label,
+    defaultValue: matchedWattDefault,
     displayType: options.length > 7 ? 'select' : 'buttons',
     options,
   };
 }
 
 function parseDelimitedWattageOrRating(product) {
+  const rawOpts = Array.isArray(product.wattageOptions)
+    ? product.wattageOptions.join(' / ')
+    : product.wattageOptions;
   return (
-    extractRatingsFromString(product.wattageOptions, product) ||
+    extractRatingsFromString(rawOpts, product) ||
     extractRatingsFromString(product.wattage, product)
   );
 }
@@ -599,22 +620,36 @@ export function extractProductVariantSchema(product) {
     Array.isArray(product.variants) &&
     product.variants.length > 0
   ) {
-    const cleanVariants = product.variants.map((v) => String(v).trim()).filter(Boolean);
+    let cleanVariants = product.variants.map((v) => String(v).trim()).filter(Boolean);
+    if (cleanVariants.length === 1 && cleanVariants[0].includes('/')) {
+      const slashParts = cleanVariants[0].split('/').map((s) => s.trim()).filter(Boolean);
+      const isCleanVariantList =
+        slashParts.length >= 2 &&
+        slashParts.every(
+          (p) =>
+            p.length <= 28 &&
+            (Boolean(CCT_SUMMARY_LABELS[p.toUpperCase()]) || Boolean(getColorSwatchStyle(p)))
+        );
+      if (isCleanVariantList) {
+        cleanVariants = slashParts;
+      }
+    }
+
     // Avoid duplicating single non-variant defaults like 'White RAL 9003' or single combined '6K+3K+4K' if only 1
     if (cleanVariants.length > 1) {
       const images = Array.isArray(product.images) ? product.images : [];
       const hasColorSwatches = cleanVariants.some((v) => Boolean(getColorSwatchStyle(v)));
       const isProtection = cleanVariants.every((v) => /IP\d{2}/i.test(v));
-      const isCct = cleanVariants.every((v) => Boolean(CCT_LABELS[v.toUpperCase()]));
+      const isCct = cleanVariants.every((v) => Boolean(CCT_SUMMARY_LABELS[v.toUpperCase()]));
       const isCoreSize = cleanVariants.some((v) => /\d+C\s*[×x]/i.test(v));
 
-      let label = 'Variant / Option';
+      let label = 'Variant';
       let key = 'variant';
       if (product.collectionCategory === 'Fans') {
         label = 'Finish';
         key = 'finish';
       } else if (isCct) {
-        label = 'Colour Temperature';
+        label = 'Colour';
         key = 'cct';
       } else if (isProtection) {
         label = 'Protection Rating';
@@ -623,7 +658,7 @@ export function extractProductVariantSchema(product) {
         label = 'Cores & Size';
         key = 'cableSpec';
       } else if (hasColorSwatches) {
-        label = 'Finish / Colour';
+        label = product.collectionCategory === 'Lights' ? 'Colour' : 'Finish / Colour';
         key = 'finish';
       } else if (product.subcategoryId === 'submersible-cables') {
         label = 'Grade & Packing';
@@ -633,9 +668,17 @@ export function extractProductVariantSchema(product) {
       groups.push({
         key,
         label,
-        displayType: hasColorSwatches ? 'swatch' : cleanVariants.length > 7 ? 'select' : 'buttons',
+        isCctGroup: isCct,
+        displayType: isCct
+          ? 'buttons'
+          : hasColorSwatches
+          ? 'swatch'
+          : cleanVariants.length > 7
+          ? 'select'
+          : 'buttons',
         options: cleanVariants.map((val, idx) => {
           const swatchHex = hasColorSwatches ? getColorSwatchStyle(val) : null;
+          const summaryName = formatSummaryValueLabel(val);
           // Link Fan / Switch finish index to gallery photo when images array aligns cleanly
           const linkGallery =
             (product.collectionCategory === 'Fans' || product.categoryId === 'switches-fittings') &&
@@ -643,18 +686,29 @@ export function extractProductVariantSchema(product) {
           return {
             value: val,
             label: formatOptionDisplayLabel(val),
+            summaryLabel: summaryName,
+            tooltip: summaryName !== val ? `${val} — ${summaryName}` : val,
             swatchHex,
             imageIndex: linkGallery ? idx : undefined,
             imageUrl: linkGallery ? images[idx] : undefined,
-            specsOverride: swatchHex && !isCct ? { finish: val } : undefined,
+            specsOverride: swatchHex && !isCct ? { finish: val } : { color: summaryName },
           };
         }),
       });
     }
   }
 
+  // Place Colour / CCT / Finish options before Wattage on Lighting & Fans (matches Select Colour -> Select Wattage UX)
+  const sortedGroups =
+    product.collectionCategory === 'Lights' || product.collectionCategory === 'Fans'
+      ? [
+          ...groups.filter((g) => ['cct', 'color', 'finish'].includes(g.key)),
+          ...groups.filter((g) => !['cct', 'color', 'finish'].includes(g.key)),
+        ]
+      : groups;
+
   return {
-    groups,
+    groups: sortedGroups,
     checkDisabled: buildCompatibilityChecker(product),
   };
 }
@@ -728,6 +782,7 @@ export function resolveProductWithSelections(product, schema, selections = {}) {
       label: group.label,
       value: val,
       displayLabel: opt.label || val,
+      summaryLabel: opt.summaryLabel || opt.label || val,
     });
 
     if (opt.imageUrl) resolvedImage = opt.imageUrl;
@@ -747,8 +802,16 @@ export function resolveProductWithSelections(product, schema, selections = {}) {
   }
 
   const variantSummary = selectedItemsList
-    .map((item) => `${item.label}: ${item.displayLabel}`)
+    .map((item) => `${item.label}: ${item.summaryLabel || item.displayLabel}`)
     .join(' • ');
+
+  const compactOrderedItems = [
+    ...selectedItemsList.filter((item) => !['color', 'cct', 'finish'].includes(item.key)),
+    ...selectedItemsList.filter((item) => ['color', 'cct', 'finish'].includes(item.key)),
+  ];
+  const compactSummary = compactOrderedItems
+    .map((item) => item.summaryLabel || item.displayLabel || item.value)
+    .join(' · ');
 
   const variantKey =
     selectedItemsList.length > 0
@@ -765,6 +828,7 @@ export function resolveProductWithSelections(product, schema, selections = {}) {
     resolvedModelNumber,
     resolvedSpecs,
     variantSummary,
+    compactSummary,
     variantKey,
     selectedItemsList,
   };

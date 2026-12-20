@@ -4378,6 +4378,12 @@ select {
   gap: 4px 8px;
 }
 
+.variant-selector-stack:not(.is-compact) .variant-group-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
 .variant-group-label {
   font-size: 12.5px;
   font-weight: 700;
@@ -4417,6 +4423,10 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
+}
+
+.variant-selector-stack.is-compact .variant-swatch-row {
   gap: 6px;
 }
 
@@ -4457,7 +4467,7 @@ select {
 .variant-pills-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .variant-selector-stack.is-compact .variant-pills-row {
@@ -4467,13 +4477,15 @@ select {
 .variant-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
-  border-radius: 7px;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 15px;
+  min-height: 34px;
+  border-radius: 999px;
   border: 1.5px solid #cbd5e1;
   background: #ffffff;
   color: #1e293b;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -4482,9 +4494,10 @@ select {
 }
 
 .variant-selector-stack.is-compact .variant-pill-btn {
-  padding: 4px 8px;
+  padding: 4px 10px;
+  min-height: auto;
   font-size: 11px;
-  border-radius: 6px;
+  border-radius: 999px;
 }
 
 .variant-pill-btn:hover:not(:disabled) {
@@ -4590,11 +4603,42 @@ select {
 }
 
 .detail-variants-panel {
-  margin-top: 16px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  margin-top: 14px;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.variant-summary-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 2px 0 0;
+  width: 100%;
+}
+
+.variant-summary-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  flex-wrap: wrap;
+}
+
+.variant-summary-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.variant-summary-value {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0b356e;
+  text-align: right;
 }
 
 .detail-variants-heading {

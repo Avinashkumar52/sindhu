@@ -62,7 +62,7 @@ export function ProductDetailPage() {
     isSelectionComplete,
     showValidation,
     validateAndMark,
-  } = useProductVariantState(product);
+  } = useProductVariantState(product, { preferDefaults: true });
 
   useEffect(() => {
     setActiveThumb(0);
@@ -186,11 +186,11 @@ export function ProductDetailPage() {
             {/* Universal Dynamic Variant Selector */}
             {schema.groups.length > 0 && (
               <div className="detail-variants-panel">
-                <div className="detail-variants-heading">Configure Product Variant</div>
                 <ProductVariantSelector
                   product={product}
                   schema={schema}
                   selections={selections}
+                  resolved={resolved}
                   onChange={onVariantChange}
                   showValidation={showValidation}
                 />
