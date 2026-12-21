@@ -14,6 +14,7 @@ import { computeCartItemKey, useRfq } from '../context/RfqContext';
 import { useWishlist } from '../context/WishlistContext';
 import { BRANDS } from '../data/catalogue';
 import { ProductVariantSelector, useProductVariantState } from './ProductVariantSelector';
+import { ZoomableImage } from './ZoomableImage';
 
 export function QuickViewModal({ product, onClose }) {
   const [imgIdx, setImgIdx] = useState(0);
@@ -112,7 +113,12 @@ export function QuickViewModal({ product, onClose }) {
 
         <div className="qv-grid">
           <div className="qv-gallery">
-            <img src={activeImageSrc} alt={product.name} />
+            <ZoomableImage
+              src={activeImageSrc}
+              alt={product.name}
+              loading="eager"
+              fetchPriority="high"
+            />
             {images.length > 1 && (
               <>
                 <button

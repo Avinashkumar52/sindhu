@@ -82,7 +82,7 @@ export const LUKER_LED_PRODUCTS = [
     overview: 'High-efficiency SPARK DOB LED bulb range from 3W to 50W with B22/E27 base for domestic lighting.',
     highlights: ['Wide wattage range: 3W to 50W', 'B22 & E27 base options', 'Suitable for 10–12 hrs/day domestic usage'],
     image: '/images/led/p01_f1.webp',
-    images: ['/images/led/p01_f1.webp', '/images/led/p01_1.webp'],
+    images: ['/images/led/p01_f1.webp'],
     bestSeller: true,
     featured: true,
   }),
@@ -97,7 +97,7 @@ export const LUKER_LED_PRODUCTS = [
     colorTemp: 'WH, WW',
     dimensions: 'B22 / E27 / E14 Base',
     overview: 'Compact 5W SPARK DOB decorative candle bulb compatible with B22, E27, and E14 holders.',
-    image: '/images/led/p01_f1.webp',
+    image: '/images/led/p01_candle.webp',
   }),
   makeLed({
     id: 'luker-foco-high-glow',
@@ -111,7 +111,8 @@ export const LUKER_LED_PRODUCTS = [
     colorTemp: 'WH, WW, BL, GR, YL, RD, PK',
     dimensions: 'B22 / E27 Base',
     overview: 'FOCO High Glow bulbs including 0.5W color bulbs and high-wattage 26W–36W B22/E27 lamps.',
-    image: '/images/led/p01_1.webp',
+    image: '/images/led/p01_foco.webp',
+    images: ['/images/led/p01_foco.webp', '/images/led/p01_foco_color.webp'],
   }),
   makeLed({
     id: 'luker-foco-emergency-bulb',
@@ -125,7 +126,7 @@ export const LUKER_LED_PRODUCTS = [
     colorTemp: 'WH',
     dimensions: 'B22 / E27 Automatic Backup',
     overview: 'Automatic AC/DC rechargeable emergency LED bulb providing reliable backup illumination during outages.',
-    image: '/images/led/p01_1.webp',
+    image: '/images/led/p01_emergency.webp',
     bestSeller: true,
   }),
   makeLed({
@@ -140,7 +141,8 @@ export const LUKER_LED_PRODUCTS = [
     colorTemp: 'WH, WW',
     dimensions: 'B22 / E27 Base',
     overview: 'STELLO Highglow (12W–18W) and Moon Glow high-lumen (20W / 50W) LED bulbs.',
-    image: '/images/led/p01_2.webp',
+    image: '/images/led/p01_stello.webp',
+    images: ['/images/led/p01_stello.webp', '/images/led/p01_moonglow.webp'],
   }),
   makeLed({
     id: 'luker-giallo-filament-candle',
@@ -154,7 +156,8 @@ export const LUKER_LED_PRODUCTS = [
     colorTemp: 'WH, WW, Amber (2200K/2700K), Clear',
     dimensions: 'B22 / E27 / E14 Vintage Filament',
     overview: 'Warm vintage-style GIALLO LED filament and candle bulbs in A60, G95, ST64, and T225 glass silhouettes.',
-    image: '/images/led/p01_f1.webp',
+    image: '/images/led/p01_giallo_filament.webp',
+    images: ['/images/led/p01_giallo_filament.webp', '/images/led/p01_giallo_candle.webp', '/images/led/p01_2.webp'],
     featured: true,
   }),
   makeLed({
@@ -168,7 +171,7 @@ export const LUKER_LED_PRODUCTS = [
     colorTemp: 'WH',
     dimensions: 'B22 Motion Sensing',
     overview: '100% brightness when motion is detected and turns OFF automatically afterwards for energy savings.',
-    image: '/images/led/p01_1.webp',
+    image: '/images/led/p01_radar.webp',
   }),
   makeLed({
     id: 'luker-ip65-led-bulb',
@@ -184,7 +187,7 @@ export const LUKER_LED_PRODUCTS = [
     ipRating: 'IP65',
     lightingApp: 'Outdoor',
     overview: 'Weatherproof IP65-rated 20W and 40W LED bulbs built for semi-outdoor and damp locations.',
-    image: '/images/led/p01_2.webp',
+    image: '/images/led/p01_ip65.webp',
   }),
 
   // =========================================================================
@@ -203,7 +206,7 @@ export const LUKER_LED_PRODUCTS = [
     dimensions: '280 mm / 560 mm / 1100 mm T5 PC Batten',
     overview: 'Sleek polycarbonate LUMOS ECCO T5 tube battens from 1 ft to 4 ft, including 3-IN-1 CCT tunable option.',
     image: '/images/led/p01_f2.webp',
-    images: ['/images/led/p01_f2.webp', '/images/led/p02_f1.webp'],
+    images: ['/images/led/p01_f2.webp', '/images/led/p01_1.webp', '/images/led/p02_f1.webp'],
     bestSeller: true,
   }),
   makeLed({

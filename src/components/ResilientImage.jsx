@@ -5,7 +5,7 @@ export function ResilientImage({
   alt,
   className,
   style,
-  loading = 'eager',
+  loading = 'lazy',
   fetchPriority,
   fallbackSrc = '/images/cat-led.webp',
 }) {

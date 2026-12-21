@@ -2809,7 +2809,8 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 18px 14px 12px;
+  overflow: hidden;
 }
 
 .collection-card-img-link {
@@ -5059,4 +5060,118 @@ select {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* =========================================================
+   HIGH-RESOLUTION IMAGE ZOOM & LIGHTBOX
+   ========================================================= */
+.zoomable-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: zoom-in;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.zoomable-stage .zoomable-img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.16s ease-out;
+  will-change: transform;
+}
+
+.zoom-hint-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.zoomable-stage.is-zooming .zoom-hint-badge {
+  opacity: 0;
+}
+
+.img-zoom-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.img-zoom-toolbar {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 1205;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.img-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.85);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.img-zoom-btn:hover {
+  background: #0b356e;
+}
+
+.img-zoom-canvas {
+  width: min(92vw, 960px);
+  height: min(86vh, 780px);
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: zoom-in;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.img-zoom-canvas.zoomed {
+  cursor: zoom-out;
+}
+
+.img-zoom-canvas img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.18s ease-out;
 }

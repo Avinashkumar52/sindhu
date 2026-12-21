@@ -25,7 +25,7 @@ import { useCompare } from '../context/CompareContext';
 import { computeCartItemKey, useRfq } from '../context/RfqContext';
 import { downloadDocument } from '../utils/downloadHelper';
 import { ProductVariantSelector, useProductVariantState } from '../components/ProductVariantSelector';
-import { ResilientImage } from '../components/ResilientImage';
+import { ZoomableImage } from '../components/ZoomableImage';
 
 export function ProductDetailPage() {
   const { productId } = useParams();
@@ -139,7 +139,13 @@ export function ProductDetailPage() {
         <div className="product-detail-card">
           <div>
             <div className="product-gallery-main">
-              <ResilientImage src={activeImageSrc} alt={product.name} fallbackSrc={category.image} />
+              <ZoomableImage
+                src={activeImageSrc}
+                alt={product.name}
+                fallbackSrc={category.image}
+                loading="eager"
+                fetchPriority="high"
+              />
             </div>
 
             <div className="product-thumbs">
