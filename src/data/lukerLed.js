@@ -156,8 +156,8 @@ export const LUKER_LED_PRODUCTS = [
     colorTemp: 'WH, WW, Amber (2200K/2700K), Clear',
     dimensions: 'B22 / E27 / E14 Vintage Filament',
     overview: 'Warm vintage-style GIALLO LED filament and candle bulbs in A60, G95, ST64, and T225 glass silhouettes.',
-    image: '/images/led/p01_giallo_filament.webp',
-    images: ['/images/led/p01_giallo_filament.webp', '/images/led/p01_giallo_candle.webp', '/images/led/p01_2.webp'],
+    image: '/images/led/p01_giallo_candle.webp',
+    images: ['/images/led/p01_giallo_candle.webp', '/images/led/p01_2.webp'],
     featured: true,
   }),
   makeLed({
