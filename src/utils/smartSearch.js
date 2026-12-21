@@ -10,18 +10,20 @@ const BRAND_ALIASES = {
   sturlite: 'sturlite led outdoor decorative solar street flood',
   vasura: 'vasura wires cables fr wptc submersible multicore copper',
   kei: 'kei wires cables banfire hffr zhfr conflame frlsh fr-lsh green+ homecab-fr copper',
+  goldmedal:
+    'goldmedal curve air aero arc aura artio arcos bella cristallo quorra grazia glassio wega a3 a5 a6 a7 switches sockets cover plates dimmer regulator usb charger',
 };
 
 export const POPULAR_SEARCHES = [
   'BLDC Fans',
   'Orient',
+  'Goldmedal Switches',
+  'Goldmedal Cover Plate',
   'LUKER LED',
   'Sturlite Flood Light',
   'Schneider MCB',
   'Lauritz Knudsen',
-  'Vasura Wires',
   'KEI Wires',
-  'Chandeliers',
 ];
 
 function normalizeText(value) {
@@ -101,6 +103,11 @@ function getSearchIndexes() {
       sub?.name,
       p.collectionCategory,
       p.productType,
+      p.goldmedalFamily,
+      p.seriesName,
+      p.switchProductType,
+      p.moduleSize,
+      p.specLine,
       p.lightingType,
       p.sgProductType,
       p.wireType,

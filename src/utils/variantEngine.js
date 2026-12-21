@@ -525,6 +525,7 @@ function getSpecialModelGroups(product) {
  */
 export function extractProductVariantSchema(product) {
   if (!product) return { groups: [], checkDisabled: null };
+  if (product.isSingleSku) return { groups: [], checkDisabled: null };
   const groups = [];
 
   // 1. Cable / Wire Colour Swatches (Vasura colourImages OR KEI availableColors)

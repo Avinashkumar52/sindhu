@@ -173,6 +173,9 @@ export function QuickViewModal({ product, onClose }) {
             </p>
 
             <div className="qv-specs">
+              {product.seriesName && (
+                <div><strong>Series:</strong> {product.seriesName}</div>
+              )}
               {product.cableSize && (
                 <div><strong>Cable Size:</strong> {selections.wireSize || product.cableSize}</div>
               )}
@@ -182,7 +185,9 @@ export function QuickViewModal({ product, onClose }) {
               {resolved.resolvedSpecs.dimensions && (
                 <div><strong>Dimensions:</strong> {resolved.resolvedSpecs.dimensions}</div>
               )}
-              <div><strong>Color / Finish:</strong> {resolved.resolvedSpecs.finish || resolved.resolvedSpecs.color}</div>
+              {(resolved.resolvedSpecs.finish || resolved.resolvedSpecs.color) && (
+                <div><strong>Color / Finish:</strong> {resolved.resolvedSpecs.finish || resolved.resolvedSpecs.color}</div>
+              )}
               <div><strong>Type:</strong> {product.wireType || product.productType}</div>
               <div><strong>Warranty:</strong> {product.warranty}</div>
             </div>

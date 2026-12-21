@@ -148,22 +148,24 @@ export function ProductDetailPage() {
               />
             </div>
 
-            <div className="product-thumbs">
-              {galleryImages.map((src, idx) => (
-                <button
-                  key={`${src}-${idx}`}
-                  type="button"
-                  className={`product-thumb-btn ${activeThumb === idx ? 'active' : ''}`}
-                  onClick={() => {
-                    setUsingVariantImg(false);
-                    setActiveThumb(idx);
-                  }}
-                  aria-label={`View angle ${idx + 1}`}
-                >
-                  <img src={src} alt={`${product.name} view ${idx + 1}`} />
-                </button>
-              ))}
-            </div>
+            {galleryImages.length > 1 && (
+              <div className="product-thumbs">
+                {galleryImages.map((src, idx) => (
+                  <button
+                    key={`${src}-${idx}`}
+                    type="button"
+                    className={`product-thumb-btn ${activeThumb === idx ? 'active' : ''}`}
+                    onClick={() => {
+                      setUsingVariantImg(false);
+                      setActiveThumb(idx);
+                    }}
+                    aria-label={`View angle ${idx + 1}`}
+                  >
+                    <img src={src} alt={`${product.name} view ${idx + 1}`} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
@@ -224,10 +226,18 @@ export function ProductDetailPage() {
                   <th>Product Type</th>
                   <td>{product.productType || product.lightingType}</td>
                 </tr>
-                <tr>
-                  <th>Power / Rating</th>
-                  <td>{resolved.resolvedSpecs.powerConsumption}</td>
-                </tr>
+                {product.seriesName && (
+                  <tr>
+                    <th>Series</th>
+                    <td>{product.seriesName}</td>
+                  </tr>
+                )}
+                {resolved.resolvedSpecs.powerConsumption && (
+                  <tr>
+                    <th>Power / Rating</th>
+                    <td>{resolved.resolvedSpecs.powerConsumption}</td>
+                  </tr>
+                )}
                 <tr>
                   <th>Dimensions / Packing</th>
                   <td>{resolved.resolvedSpecs.dimensions}</td>
@@ -237,7 +247,7 @@ export function ProductDetailPage() {
                   <td>{product.warranty}</td>
                 </tr>
                 <tr>
-                  <th>Wattage / Rating Spec</th>
+                  <th>{product.brandId === 'goldmedal' ? 'Module / Specification' : 'Wattage / Rating Spec'}</th>
                   <td>
                     {Array.isArray(product.wattageOptions)
                       ? product.wattageOptions.join(' • ')

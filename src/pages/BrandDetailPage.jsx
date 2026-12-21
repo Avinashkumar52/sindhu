@@ -14,6 +14,8 @@ export function BrandDetailPage() {
   const brand = BRANDS.find((b) => b.id === brandId) || BRANDS[0];
 
   const [selectedCat, setSelectedCat] = useState('all');
+  const [selectedSeries, setSelectedSeries] = useState('all');
+  const [selectedType, setSelectedType] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
   const [viewCols, setViewCols] = useState(3);
   const [viewMode, setViewMode] = useState('grid');
@@ -22,6 +24,8 @@ export function BrandDetailPage() {
 
   useEffect(() => {
     setSelectedCat('all');
+    setSelectedSeries('all');
+    setSelectedType('all');
     setVisibleCount(12);
   }, [brandId]);
 
@@ -29,6 +33,22 @@ export function BrandDetailPage() {
     () => PRODUCTS.filter((p) => p.brandId === brand.id),
     [brand.id]
   );
+
+  const brandSeries = useMemo(() => {
+    const counts = new Map();
+    for (const p of brandProducts) {
+      if (p.seriesName) counts.set(p.seriesName, (counts.get(p.seriesName) || 0) + 1);
+    }
+    return [...counts.entries()].map(([name, count]) => ({ name, count }));
+  }, [brandProducts]);
+
+  const brandTypes = useMemo(() => {
+    const counts = new Map();
+    for (const p of brandProducts) {
+      if (p.switchProductType) counts.set(p.switchProductType, (counts.get(p.switchProductType) || 0) + 1);
+    }
+    return [...counts.entries()].map(([name, count]) => ({ name, count }));
+  }, [brandProducts]);
 
   const brandCategories = useMemo(
     () =>
@@ -44,6 +64,13 @@ export function BrandDetailPage() {
       selectedCat === 'all'
         ? brandProducts
         : brandProducts.filter((p) => productMatchesCategory(p, selectedCat));
+
+    if (selectedType !== 'all') {
+      list = list.filter((p) => p.switchProductType === selectedType);
+    }
+    if (selectedSeries !== 'all') {
+      list = list.filter((p) => p.seriesName === selectedSeries);
+    }
 
     if (sortBy === 'best-selling') {
       list = [...list].sort((a, b) => Number(b.bestSeller) - Number(a.bestSeller));
@@ -135,6 +162,68 @@ export function BrandDetailPage() {
                 {cat.name} ({cat.count})
               </button>
             ))}
+          </div>
+        )}
+
+        {/* Switch & Plate type + series filter bar when browsing multi-series brands (e.g. Goldmedal) */}
+        {(brandTypes.length > 1 || brandSeries.length > 1) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 18 }}>
+            {brandTypes.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className={selectedType === 'all' ? 'btn-primary' : 'btn-outline'}
+                  style={{ padding: '7px 13px', fontSize: 12.5 }}
+                  onClick={() => {
+                    setSelectedType('all');
+                    setVisibleCount(12);
+                  }}
+                >
+                  All ({brandProducts.length})
+                </button>
+                {brandTypes.map((t) => (
+                  <button
+                    key={t.name}
+                    type="button"
+                    className={selectedType === t.name ? 'btn-primary' : 'btn-outline'}
+                    style={{ padding: '7px 13px', fontSize: 12.5 }}
+                    onClick={() => {
+                      setSelectedType(t.name);
+                      setVisibleCount(12);
+                    }}
+                  >
+                    {t.name} ({t.count})
+                  </button>
+                ))}
+              </>
+            )}
+
+            {brandSeries.length > 1 && (
+              <select
+                aria-label="Filter by series"
+                value={selectedSeries}
+                onChange={(e) => {
+                  setSelectedSeries(e.target.value);
+                  setVisibleCount(12);
+                }}
+                style={{
+                  marginLeft: 'auto',
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  border: '1px solid #CBD5E1',
+                  background: '#FFFFFF',
+                  fontSize: 13,
+                  color: '#0F172A',
+                }}
+              >
+                <option value="all">All Series ({brandSeries.length})</option>
+                {brandSeries.map((s) => (
+                  <option key={s.name} value={s.name}>
+                    {s.name} ({s.count})
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         )}
 

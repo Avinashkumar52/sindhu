@@ -22,6 +22,9 @@ import {
   SWITCHGEAR_VOLTAGES,
   SWITCHGEAR_CURRENTS,
   SWITCHGEAR_SHORT_CIRCUIT,
+  GOLDMEDAL_SERIES_LIST,
+  GOLDMEDAL_SWITCH_TYPES,
+  GOLDMEDAL_MODULE_SIZES,
 } from '../data/catalogue';
 import { CatalogProductCard } from '../components/CatalogProductCard';
 import { QuickViewModal } from '../components/QuickViewModal';
@@ -50,9 +53,15 @@ export function SwitchGearsCollectionPage() {
   const [selectedVoltages, setSelectedVoltages] = useState([]);
   const [selectedCurrents, setSelectedCurrents] = useState([]);
   const [selectedSc, setSelectedSc] = useState([]);
+  const [selectedSeries, setSelectedSeries] = useState([]);
+  const [selectedSwitchTypes, setSelectedSwitchTypes] = useState([]);
+  const [selectedModules, setSelectedModules] = useState([]);
 
   const [openSections, setOpenSections] = useState({
     brands: true,
+    series: true,
+    switchType: true,
+    moduleSize: true,
     productType: true,
     wayConfig: true,
     poleType: true,
@@ -64,6 +73,8 @@ export function SwitchGearsCollectionPage() {
 
   const [showMoreWays, setShowMoreWays] = useState(false);
   const [showMorePoles, setShowMorePoles] = useState(false);
+  const [showMoreSeries, setShowMoreSeries] = useState(false);
+  const [showMoreModules, setShowMoreModules] = useState(false);
 
   const [viewCols, setViewCols] = useState(3);
   const [viewMode, setViewMode] = useState('grid');
@@ -92,6 +103,9 @@ export function SwitchGearsCollectionPage() {
       if (selectedVoltages.length && !selectedVoltages.includes(p.ratedVoltage)) return false;
       if (selectedCurrents.length && !selectedCurrents.includes(p.ratedCurrent)) return false;
       if (selectedSc.length && !selectedSc.includes(p.shortCircuitCapacity)) return false;
+      if (selectedSeries.length && !selectedSeries.includes(p.seriesName)) return false;
+      if (selectedSwitchTypes.length && !selectedSwitchTypes.includes(p.switchProductType)) return false;
+      if (selectedModules.length && !selectedModules.includes(p.moduleSize)) return false;
       return true;
     });
 
@@ -117,11 +131,17 @@ export function SwitchGearsCollectionPage() {
     selectedVoltages,
     selectedCurrents,
     selectedSc,
+    selectedSeries,
+    selectedSwitchTypes,
+    selectedModules,
     sortBy,
   ]);
 
   const activeChips = [
     ...selectedBrands.map((v) => ({ label: v, clear: () => toggleValue(setSelectedBrands, v) })),
+    ...selectedSeries.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSeries, v) })),
+    ...selectedSwitchTypes.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSwitchTypes, v) })),
+    ...selectedModules.map((v) => ({ label: `Module: ${v}`, clear: () => toggleValue(setSelectedModules, v) })),
     ...selectedTypes.map((v) => ({ label: v, clear: () => toggleValue(setSelectedTypes, v) })),
     ...selectedWays.map((v) => ({ label: `${v} Way`, clear: () => toggleValue(setSelectedWays, v) })),
     ...selectedPoles.map((v) => ({ label: v, clear: () => toggleValue(setSelectedPoles, v) })),
@@ -133,6 +153,9 @@ export function SwitchGearsCollectionPage() {
 
   const clearAllFilters = () => {
     setSelectedBrands([]);
+    setSelectedSeries([]);
+    setSelectedSwitchTypes([]);
+    setSelectedModules([]);
     setSelectedTypes([]);
     setSelectedWays([]);
     setSelectedPoles([]);
@@ -153,6 +176,10 @@ export function SwitchGearsCollectionPage() {
   const countFor = (predicate) => companyScopedSg.filter(predicate).length;
   const brandCountFor = (brandName) => sgBaseProducts.filter((p) => getBrandName(p) === brandName).length;
 
+  const availableSeries = GOLDMEDAL_SERIES_LIST.filter((val) => countFor((p) => p.seriesName === val) > 0);
+  const availableSwitchTypes = GOLDMEDAL_SWITCH_TYPES.filter((val) => countFor((p) => p.switchProductType === val) > 0);
+  const availableModules = GOLDMEDAL_MODULE_SIZES.filter((val) => countFor((p) => p.moduleSize === val) > 0);
+
   const availableTypes = SWITCHGEAR_PRODUCT_TYPES.filter((val) => countFor((p) => p.sgProductType === val) > 0);
   const availableWays = SWITCHGEAR_WAYS.filter((val) => countFor((p) => p.wayConfig === val) > 0);
   const availablePoles = SWITCHGEAR_POLES.filter((val) => countFor((p) => p.poleType === val) > 0);
@@ -164,6 +191,8 @@ export function SwitchGearsCollectionPage() {
   const displayedItems = filteredSwitchGears.slice(0, visibleCount);
   const visibleWays = showMoreWays ? availableWays : availableWays.slice(0, 3);
   const visiblePoles = showMorePoles ? availablePoles : availablePoles.slice(0, 3);
+  const visibleSeries = showMoreSeries ? availableSeries : availableSeries.slice(0, 5);
+  const visibleModules = showMoreModules ? availableModules : availableModules.slice(0, 6);
 
   return (
     <div className="page-container" style={{ paddingTop: 0 }}>
@@ -310,6 +339,88 @@ export function SwitchGearsCollectionPage() {
                       <span className="filter-count">({countFor((p) => p.sgProductType === val)})</span>
                     </label>
                   ))}
+              </div>
+            )}
+
+            {/* Goldmedal Switch & Plate Type */}
+            {availableSwitchTypes.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('switchType')}>
+                  <span>Switches &amp; Plates Type</span>
+                  {openSections.switchType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.switchType &&
+                  availableSwitchTypes.map((val) => (
+                    <label key={val} className="filter-option sg-check-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedSwitchTypes.includes(val)}
+                        onChange={() => toggleValue(setSelectedSwitchTypes, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.switchProductType === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
+
+            {/* Goldmedal Range / Series */}
+            {availableSeries.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('series')}>
+                  <span>Curve &amp; Air Series</span>
+                  {openSections.series ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.series && (
+                  <>
+                    {visibleSeries.map((val) => (
+                      <label key={val} className="filter-option sg-check-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedSeries.includes(val)}
+                          onChange={() => toggleValue(setSelectedSeries, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({countFor((p) => p.seriesName === val)})</span>
+                      </label>
+                    ))}
+                    {availableSeries.length > 5 && (
+                      <button type="button" className="show-more-btn" onClick={() => setShowMoreSeries((v) => !v)}>
+                        {showMoreSeries ? 'Show Less' : `Show More (${availableSeries.length - 5})`}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Module Size (1M - 24M) */}
+            {availableModules.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('moduleSize')}>
+                  <span>Module Size</span>
+                  {openSections.moduleSize ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.moduleSize && (
+                  <>
+                    {visibleModules.map((val) => (
+                      <label key={val} className="filter-option sg-check-option">
+                        <input
+                          type="checkbox"
+                          checked={selectedModules.includes(val)}
+                          onChange={() => toggleValue(setSelectedModules, val)}
+                        />
+                        <span style={{ flex: 1 }}>{val}</span>
+                        <span className="filter-count">({countFor((p) => p.moduleSize === val)})</span>
+                      </label>
+                    ))}
+                    {availableModules.length > 6 && (
+                      <button type="button" className="show-more-btn" onClick={() => setShowMoreModules((v) => !v)}>
+                        {showMoreModules ? 'Show Less' : `Show More (${availableModules.length - 6})`}
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
             )}
 
@@ -544,18 +655,29 @@ export function SwitchGearsCollectionPage() {
                       product={sg}
                       viewMode={viewMode}
                       cardIdx={idx}
-                      eyebrow={`${sg.poleType} • ${sg.wayConfig} Way`}
+                      eyebrow={
+                        sg.brandId === 'goldmedal'
+                          ? `${sg.seriesName}${sg.moduleSize ? ` • ${sg.moduleSize}` : ''}`
+                          : `${sg.poleType} • ${sg.wayConfig} Way`
+                      }
                       fallbackImg="/images/cat-switchgear.webp"
                       specRows={(specs, prod) =>
-                        [
-                          prod.phase && `Phase: ${prod.phase}`,
-                          prod.ratedVoltage && `Voltage: ${prod.ratedVoltage}`,
-                          (specs.ampereRating || prod.ratedCurrent) &&
-                            `Current: ${specs.ampereRating || prod.ratedCurrent}`,
-                          (specs.poles || prod.poles) && `Poles: ${specs.poles || prod.poles}`,
-                          prod.shortCircuitCapacity && `SC: ${prod.shortCircuitCapacity}`,
-                          specs.modelNumber && `Model: ${specs.modelNumber}`,
-                        ].filter(Boolean)
+                        prod.brandId === 'goldmedal'
+                          ? [
+                              prod.specLine && `Spec: ${prod.specLine}`,
+                              prod.moduleSize && `Module: ${prod.moduleSize}`,
+                              prod.ratedVoltage && `Voltage: ${prod.ratedVoltage}`,
+                              specs.modelNumber && `Model: ${specs.modelNumber}`,
+                            ].filter(Boolean)
+                          : [
+                              prod.phase && `Phase: ${prod.phase}`,
+                              prod.ratedVoltage && `Voltage: ${prod.ratedVoltage}`,
+                              (specs.ampereRating || prod.ratedCurrent) &&
+                                `Current: ${specs.ampereRating || prod.ratedCurrent}`,
+                              (specs.poles || prod.poles) && `Poles: ${specs.poles || prod.poles}`,
+                              prod.shortCircuitCapacity && `SC: ${prod.shortCircuitCapacity}`,
+                              specs.modelNumber && `Model: ${specs.modelNumber}`,
+                            ].filter(Boolean)
                       }
                       onQuickView={(prod, sel) =>
                         setQuickViewProduct(

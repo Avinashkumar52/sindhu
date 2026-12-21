@@ -18,6 +18,7 @@ export default defineConfig({
             return 'vendor';
           }
           if (id.includes('/src/data/orientFans')) return 'data-fans';
+          if (id.includes('/src/data/goldmedal')) return 'data-goldmedal';
           if (
             id.includes('/src/data/luker') ||
             id.includes('/src/data/sturlite')

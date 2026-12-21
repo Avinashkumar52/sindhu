@@ -7,6 +7,12 @@ import { VASURA_WIRES_PRODUCTS } from './vasuraWires';
 import { KEI_WIRES_PRODUCTS } from './keiWires';
 import { STURLITE_OUTDOOR_PRODUCTS, STURLITE_LED_PRODUCTS } from './sturliteLights';
 import { STURLITE_DECORATIVE_PRODUCTS } from './sturliteDecorative';
+import {
+  GOLDMEDAL_PRODUCTS,
+  GOLDMEDAL_SERIES_LIST,
+  GOLDMEDAL_SWITCH_TYPES,
+  GOLDMEDAL_MODULE_SIZES,
+} from './goldmedal';
 
 export const CONTACT_INFO = {
   company: 'SINDHU ELECTRICALS',
@@ -108,12 +114,15 @@ const SUB_IMAGE_MAP = {
   'changeover-switches': '/images/schneider_sg/p07_1.webp',
   'industrial-panels': '/images/schneider_sg/p08_3.webp',
 
-  // Switches & Electrical Fittings (Schneider Electric)
-  'modular-switches': '/images/schneider_sw/p09_1.webp',
+  // Switches & Electrical Fittings (Schneider Electric + Goldmedal Curve & Air)
+  'modular-switches': '/images/goldmedal/curve-101001.webp',
   'smart-switches': '/images/schneider_sw/p45_1.webp',
-  'switch-plates': '/images/schneider_sw/p20_1.webp',
+  'switch-plates': '/images/goldmedal/curve-bella-30201.webp',
+  'fan-regulators': '/images/goldmedal/curve-102049.webp',
+  'light-dimmers': '/images/goldmedal/curve-102046.webp',
   'dimmers': '/images/schneider_sw/p46_1.webp',
-  'sockets': '/images/schneider_sw/p06_1.webp',
+  'sockets': '/images/goldmedal/curve-102041.webp',
+  'usb-sockets': '/images/goldmedal/curve-102170.webp',
   'power-sockets': '/images/schneider_sw/p03_1.webp',
   'junction-boxes': '/images/schneider_sw/p40_1.webp',
 };
@@ -363,6 +372,7 @@ export function productMatchesCategory(prod, catId) {
 export const BRANDS = [
   { id: 'orient', name: 'Orient Electric', code: 'ORI', logo: '/images/brands/orient.webp', accent: '#E85A1B', tagline: 'Aero Series, BLDC Pro, Vintage, Decorative & Classic Fans', description: 'Aerodynamic BLDC, IoT voice-enabled, vintage, decorative, classic, TPW, exhaust, and industrial fans.', categories: ['fans'] },
   { id: 'schneider', name: 'Schneider Electric', code: 'SCH', logo: '/images/brands/schneider.webp', accent: '#16A34A', tagline: 'Industrial Switchgear, MCBs & Modular Ranges', description: 'Precision energy management and circuit protection.', categories: ['switchgear-protection', 'switches-fittings'] },
+  { id: 'goldmedal', name: 'Goldmedal', code: 'GM', logo: '/images/brands/goldmedal.webp', accent: '#DC2626', tagline: 'Curve & Air Modular Switches, Sockets, USB Chargers & Cover Plates', description: 'Goldmedal Curve & Air range: modular switches (Aero, Arc, Aura, Artio, Arcos), power & USB fast-charging sockets, rotary fan regulators, dimmers, and cover plates (Bella, Cristallo, Quorra, Grazia, Glassio, Wega, A3, A5, A6 Wooden, A7).', categories: ['switches-fittings'] },
   { id: 'lauritz-knudsen', name: 'Lauritz Knudsen', code: 'LK', logo: '/images/brands/lauritz-knudsen.webp', accent: '#00569C', tagline: 'Tripper MCBs, Tripbox NXT DBs, DY MCCBs & Modular Ranges', description: 'Lauritz Knudsen Electrical & Automation (formerly L&T Switchgear) circuit protection, distribution boards, and wiring accessories.', categories: ['switchgear-protection', 'switches-fittings'] },
   { id: 'luker', name: 'LUKER', code: 'LUK', logo: '/images/brands/luker.webp', accent: '#0F4C81', tagline: 'Commercial, Decorative & Architectural LED Lighting', description: 'Complete range of LED Bulbs, Lumos Tubes, Iris/Elegant Panels, Corvus COBs, Fuoco Track, Strada Street, Alcor Flood, Avior High Bay & Soltero Solar Lights.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
   { id: 'sturlite', name: 'Sturlite', code: 'STU', logo: '/images/brands/sturlite.webp', accent: '#1E293B', tagline: 'LED, Decorative, Architectural, Flood, Street & Solar Lighting', description: 'August 2026 Sturlite range of LED Bulbs, Battens, Decorative COB & Track Lights, Profile/Rope/Strip Lights, Magnetic Track, Wall & Gate Lights, Solar Lights, Floodlights, Street Lights & High Bay.', categories: ['led-lighting', 'decorative-lighting', 'outdoor-industrial-lighting'] },
@@ -639,7 +649,9 @@ export const SWITCHGEAR_VOLTAGES = ['240V AC', '415V AC'];
 export const SWITCHGEAR_CURRENTS = ['63–100A', '100A', '100 A'];
 export const SWITCHGEAR_SHORT_CIRCUIT = ['6 kA', '10 kA', '15 kA', '25 kA'];
 
-export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...STURLITE_OUTDOOR_PRODUCTS, ...STURLITE_LED_PRODUCTS, ...STURLITE_DECORATIVE_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS, ...KEI_WIRES_PRODUCTS].map(
+export { GOLDMEDAL_SERIES_LIST, GOLDMEDAL_SWITCH_TYPES, GOLDMEDAL_MODULE_SIZES };
+
+export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUCTS, ...SCHNEIDER_SWITCHES_PRODUCTS, ...GOLDMEDAL_PRODUCTS, ...EXTRA_LIGHT_PRODUCTS, ...LUKER_DECO_PRODUCTS, ...STURLITE_OUTDOOR_PRODUCTS, ...STURLITE_LED_PRODUCTS, ...STURLITE_DECORATIVE_PRODUCTS, ...EXTRA_FAN_PRODUCTS, ...VASURA_WIRES_PRODUCTS, ...KEI_WIRES_PRODUCTS].map(
   (prod, idx) => {
     const cat = CATEGORIES.find((c) => c.id === prod.categoryId);
     const collectionCategory =
@@ -647,21 +659,21 @@ export const PRODUCTS = [...EXTRA_SWITCHGEAR_PRODUCTS, ...LAURITZ_KNUDSEN_PRODUC
     const isWire = collectionCategory === 'Home Wires';
     const isFan = collectionCategory === 'Fans';
     const isLight = collectionCategory === 'Lights';
-    const isSg = collectionCategory === 'Switch Gears';
+    const isPureSwitchgear = prod.categoryId === 'switchgear-protection';
     const isOutdoor = prod.categoryId === 'outdoor-industrial-lighting';
 
     return {
       ...prod,
       collectionCategory,
       inStock: typeof prod.inStock === 'boolean' ? prod.inStock : idx % 9 !== 8,
-      sgProductType: prod.sgProductType || (isSg ? SWITCHGEAR_PRODUCT_TYPES[idx % SWITCHGEAR_PRODUCT_TYPES.length] : undefined),
-      wayConfig: prod.wayConfig || (isSg ? SWITCHGEAR_WAYS[idx % SWITCHGEAR_WAYS.length] : undefined),
-      poleType: prod.poleType || (isSg ? SWITCHGEAR_POLES[idx % SWITCHGEAR_POLES.length] : undefined),
-      phase: prod.phase || (isSg ? SWITCHGEAR_PHASES[idx % SWITCHGEAR_PHASES.length] : undefined),
-      ratedVoltage: prod.ratedVoltage || (isSg ? SWITCHGEAR_VOLTAGES[idx % SWITCHGEAR_VOLTAGES.length] : undefined),
-      ratedCurrent: prod.ratedCurrent || (isSg ? SWITCHGEAR_CURRENTS[idx % SWITCHGEAR_CURRENTS.length] : undefined),
-      shortCircuitCapacity: prod.shortCircuitCapacity || (isSg ? SWITCHGEAR_SHORT_CIRCUIT[idx % SWITCHGEAR_SHORT_CIRCUIT.length] : undefined),
-      color: prod.color || PALETTE_COLORS[idx % PALETTE_COLORS.length],
+      sgProductType: prod.sgProductType || (isPureSwitchgear ? SWITCHGEAR_PRODUCT_TYPES[idx % SWITCHGEAR_PRODUCT_TYPES.length] : undefined),
+      wayConfig: prod.wayConfig || (isPureSwitchgear ? SWITCHGEAR_WAYS[idx % SWITCHGEAR_WAYS.length] : undefined),
+      poleType: prod.poleType || (isPureSwitchgear ? SWITCHGEAR_POLES[idx % SWITCHGEAR_POLES.length] : undefined),
+      phase: prod.phase || (isPureSwitchgear ? SWITCHGEAR_PHASES[idx % SWITCHGEAR_PHASES.length] : undefined),
+      ratedVoltage: prod.ratedVoltage || (isPureSwitchgear ? SWITCHGEAR_VOLTAGES[idx % SWITCHGEAR_VOLTAGES.length] : undefined),
+      ratedCurrent: prod.ratedCurrent || (isPureSwitchgear ? SWITCHGEAR_CURRENTS[idx % SWITCHGEAR_CURRENTS.length] : undefined),
+      shortCircuitCapacity: prod.shortCircuitCapacity || (isPureSwitchgear ? SWITCHGEAR_SHORT_CIRCUIT[idx % SWITCHGEAR_SHORT_CIRCUIT.length] : undefined),
+      color: prod.color || (isWire ? PALETTE_COLORS[idx % PALETTE_COLORS.length] : undefined),
       cableSize: prod.cableSize || (isWire ? WIRE_SIZES[idx % WIRE_SIZES.length] : undefined),
       cableLength: prod.cableLength || (isWire ? WIRE_LENGTHS[idx % WIRE_LENGTHS.length] : undefined),
       wireType: prod.wireType || (isWire ? WIRE_TYPES[idx % WIRE_TYPES.length] : prod.productType),

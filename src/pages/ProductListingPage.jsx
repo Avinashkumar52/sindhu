@@ -12,7 +12,16 @@ import {
   List,
   X,
 } from 'lucide-react';
-import { CATEGORIES, PRODUCTS, BRANDS, findCategoryById, productMatchesCategory } from '../data/catalogue';
+import {
+  CATEGORIES,
+  PRODUCTS,
+  BRANDS,
+  findCategoryById,
+  productMatchesCategory,
+  GOLDMEDAL_SERIES_LIST,
+  GOLDMEDAL_SWITCH_TYPES,
+  GOLDMEDAL_MODULE_SIZES,
+} from '../data/catalogue';
 import { CatalogProductCard } from '../components/CatalogProductCard';
 import { QuickViewModal } from '../components/QuickViewModal';
 
@@ -71,6 +80,9 @@ export function ProductListingPage({ forcedCategoryId = null }) {
   const [selectedSizes, setSelectedSizes] = useState(urlSize ? [urlSize] : []);
   const [selectedLengths, setSelectedLengths] = useState(urlLength ? [urlLength] : []);
   const [selectedTypes, setSelectedTypes] = useState(urlType ? [urlType] : []);
+  const [selectedSeries, setSelectedSeries] = useState([]);
+  const [selectedSwitchTypes, setSelectedSwitchTypes] = useState([]);
+  const [selectedModules, setSelectedModules] = useState([]);
 
   useEffect(() => {
     setSelectedCategories(urlCat ? [urlCat] : []);
@@ -86,6 +98,9 @@ export function ProductListingPage({ forcedCategoryId = null }) {
     cableSize: true,
     cableLength: true,
     productType: true,
+    series: true,
+    switchType: true,
+    moduleSize: true,
   });
 
   const [viewCols, setViewCols] = useState(3);
@@ -131,6 +146,9 @@ export function ProductListingPage({ forcedCategoryId = null }) {
       if (selectedSizes.length && !selectedSizes.some((val) => matchesSizeOption(p, val))) return false;
       if (selectedLengths.length && !selectedLengths.includes(p.cableLength)) return false;
       if (selectedTypes.length && !selectedTypes.includes(p.wireType)) return false;
+      if (selectedSeries.length && !selectedSeries.includes(p.seriesName)) return false;
+      if (selectedSwitchTypes.length && !selectedSwitchTypes.includes(p.switchProductType)) return false;
+      if (selectedModules.length && !selectedModules.includes(p.moduleSize)) return false;
       return true;
     });
 
@@ -154,11 +172,17 @@ export function ProductListingPage({ forcedCategoryId = null }) {
     selectedSizes,
     selectedLengths,
     selectedTypes,
+    selectedSeries,
+    selectedSwitchTypes,
+    selectedModules,
     sortBy,
   ]);
 
   const activeChips = [
     ...selectedBrands.map((v) => ({ label: v, clear: () => toggleValue(setSelectedBrands, v) })),
+    ...selectedSeries.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSeries, v) })),
+    ...selectedSwitchTypes.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSwitchTypes, v) })),
+    ...selectedModules.map((v) => ({ label: `Module: ${v}`, clear: () => toggleValue(setSelectedModules, v) })),
     ...selectedColors.map((v) => ({ label: `Color: ${v}`, clear: () => toggleValue(setSelectedColors, v) })),
     ...selectedCategories.map((v) => ({ label: v, clear: () => toggleValue(setSelectedCategories, v) })),
     ...selectedSizes.map((v) => ({ label: v, clear: () => toggleValue(setSelectedSizes, v) })),
@@ -168,6 +192,9 @@ export function ProductListingPage({ forcedCategoryId = null }) {
 
   const clearAllFilters = () => {
     setSelectedBrands([]);
+    setSelectedSeries([]);
+    setSelectedSwitchTypes([]);
+    setSelectedModules([]);
     setSelectedColors([]);
     setSelectedCategories([]);
     setSelectedSizes([]);
@@ -207,6 +234,9 @@ export function ProductListingPage({ forcedCategoryId = null }) {
   const availableSizes = FILTER_OPTIONS.cableSize.filter((val) => countFor((p) => matchesSizeOption(p, val)) > 0);
   const availableLengths = FILTER_OPTIONS.cableLength.filter((val) => countFor((p) => p.cableLength === val) > 0);
   const availableTypes = FILTER_OPTIONS.productType.filter((val) => countFor((p) => p.wireType === val) > 0);
+  const availableSeries = GOLDMEDAL_SERIES_LIST.filter((val) => countFor((p) => p.seriesName === val) > 0);
+  const availableSwitchTypes = GOLDMEDAL_SWITCH_TYPES.filter((val) => countFor((p) => p.switchProductType === val) > 0);
+  const availableModules = GOLDMEDAL_MODULE_SIZES.filter((val) => countFor((p) => p.moduleSize === val) > 0);
 
   const bannerTitle =
     routeSubcategory?.name ||
@@ -511,6 +541,72 @@ export function ProductListingPage({ forcedCategoryId = null }) {
                   })}
               </div>
             )}
+
+            {/* Switches & Plates Type */}
+            {availableSwitchTypes.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('switchType')}>
+                  <span>Switches &amp; Plates Type</span>
+                  {openSections.switchType ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.switchType &&
+                  availableSwitchTypes.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedSwitchTypes.includes(val)}
+                        onChange={() => toggleValue(setSelectedSwitchTypes, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.switchProductType === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
+
+            {/* Series */}
+            {availableSeries.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('series')}>
+                  <span>Series</span>
+                  {openSections.series ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.series &&
+                  availableSeries.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedSeries.includes(val)}
+                        onChange={() => toggleValue(setSelectedSeries, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.seriesName === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
+
+            {/* Module Size */}
+            {availableModules.length > 0 && (
+              <div className="filter-group">
+                <button type="button" className="filter-group-toggle" onClick={() => toggleSection('moduleSize')}>
+                  <span>Module Size</span>
+                  {openSections.moduleSize ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {openSections.moduleSize &&
+                  availableModules.map((val) => (
+                    <label key={val} className="filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedModules.includes(val)}
+                        onChange={() => toggleValue(setSelectedModules, val)}
+                      />
+                      <span style={{ flex: 1 }}>{val}</span>
+                      <span className="filter-count">({countFor((p) => p.moduleSize === val)})</span>
+                    </label>
+                  ))}
+              </div>
+            )}
           </aside>
 
           {/* Right Column: Toolbar, Chips, Grid/List, Load More */}
@@ -608,17 +704,24 @@ export function ProductListingPage({ forcedCategoryId = null }) {
                       viewMode={viewMode}
                       cardIdx={idx}
                       specRows={(specs, prod) =>
-                        [
-                          (specs.wireSize || prod.cableSize) &&
-                            `Size: ${specs.wireSize || prod.cableSize}`,
-                          (specs.length || prod.cableLength) &&
-                            `Length: ${specs.length || prod.cableLength}`,
-                          (specs.color || prod.color) && `Color: ${specs.color || prod.color}`,
-                          !(specs.wireSize || prod.cableSize) &&
-                            (specs.wattage || prod.wattageOptions) &&
-                            `${specs.wattage || prod.wattageOptions}`,
-                          specs.modelNumber && `Model: ${specs.modelNumber}`,
-                        ].filter(Boolean)
+                        prod.brandId === 'goldmedal'
+                          ? [
+                              prod.seriesName && `Series: ${prod.seriesName}`,
+                              prod.specLine && `Spec: ${prod.specLine}`,
+                              prod.moduleSize && `Module: ${prod.moduleSize}`,
+                              specs.modelNumber && `Model: ${specs.modelNumber}`,
+                            ].filter(Boolean)
+                          : [
+                              (specs.wireSize || prod.cableSize) &&
+                                `Size: ${specs.wireSize || prod.cableSize}`,
+                              (specs.length || prod.cableLength) &&
+                                `Length: ${specs.length || prod.cableLength}`,
+                              (specs.color || prod.color) && `Color: ${specs.color || prod.color}`,
+                              !(specs.wireSize || prod.cableSize) &&
+                                (specs.wattage || prod.wattageOptions) &&
+                                `${specs.wattage || prod.wattageOptions}`,
+                              specs.modelNumber && `Model: ${specs.modelNumber}`,
+                            ].filter(Boolean)
                       }
                       onQuickView={(prod, sel) =>
                         setQuickViewProduct(
