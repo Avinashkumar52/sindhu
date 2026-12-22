@@ -1,9 +1,10 @@
-import React, { useEffect, Suspense, lazy } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CompareProvider } from './context/CompareContext';
 import { RfqProvider } from './context/RfqContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { Layout } from './components/Layout';
+import { LaunchCountdown } from './components/LaunchCountdown';
 import { HomePage } from './pages/HomePage';
 import { resolveSeoForPath } from './data/seoConfig';
 
@@ -72,12 +73,22 @@ function PageLoader() {
 }
 
 export default function App() {
+  const [showLaunch, setShowLaunch] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('launch') === '0') return false;
+    if (params.get('launch') === '1') return true;
+    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    return cleanPath === '/';
+  });
+
   return (
     <CompareProvider>
       <RfqProvider>
         <WishlistProvider>
           <BrowserRouter>
             <ScrollToTop />
+            {showLaunch && <LaunchCountdown onComplete={() => setShowLaunch(false)} />}
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/mobile" element={<MobilePreviewPage />} />
