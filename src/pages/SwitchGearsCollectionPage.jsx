@@ -39,7 +39,9 @@ export function SwitchGearsCollectionPage() {
     () =>
       Array.from(
         new Set(
-          sgBaseProducts.map((p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU')
+          sgBaseProducts
+            .map((p) => BRANDS.find((b) => b.id === p.brandId)?.name)
+            .filter(Boolean)
         )
       ),
     [sgBaseProducts]
@@ -93,8 +95,8 @@ export function SwitchGearsCollectionPage() {
   const filteredSwitchGears = useMemo(() => {
     let list = sgBaseProducts.filter((p) => {
       if (selectedBrands.length) {
-        const bName = BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
-        if (!selectedBrands.includes(bName)) return false;
+        const bName = BRANDS.find((b) => b.id === p.brandId)?.name || null;
+        if (!bName || !selectedBrands.includes(bName)) return false;
       }
       if (selectedTypes.length && !selectedTypes.includes(p.sgProductType)) return false;
       if (selectedWays.length && !selectedWays.includes(p.wayConfig)) return false;
@@ -166,7 +168,7 @@ export function SwitchGearsCollectionPage() {
     setVisibleCount(12);
   };
 
-  const getBrandName = (p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+  const getBrandName = (p) => BRANDS.find((b) => b.id === p.brandId)?.name || null;
 
   const companyScopedSg = useMemo(() => {
     if (!selectedBrands.length) return sgBaseProducts;

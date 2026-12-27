@@ -138,8 +138,8 @@ export function ProductListingPage({ forcedCategoryId = null }) {
   const filteredProducts = useMemo(() => {
     let list = scopedBaseProducts.filter((p) => {
       if (selectedBrands.length) {
-        const bName = BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
-        if (!selectedBrands.includes(bName)) return false;
+        const bName = BRANDS.find((b) => b.id === p.brandId)?.name || null;
+        if (!bName || !selectedBrands.includes(bName)) return false;
       }
       if (selectedColors.length && !selectedColors.some((val) => matchesColorOption(p, val))) return false;
       if (selectedCategories.length && !selectedCategories.includes(p.collectionCategory)) return false;
@@ -203,7 +203,7 @@ export function ProductListingPage({ forcedCategoryId = null }) {
     setVisibleCount(12);
   };
 
-  const getBrandName = (p) => BRANDS.find((b) => b.id === p.brandId)?.name || 'SINDHU';
+  const getBrandName = (p) => BRANDS.find((b) => b.id === p.brandId)?.name || null;
 
   const categoryScopedProducts = useMemo(() => {
     if (!selectedCategories.length) return scopedBaseProducts;
@@ -212,11 +212,9 @@ export function ProductListingPage({ forcedCategoryId = null }) {
 
   const availableBrands = useMemo(
     () =>
-      Array.from(new Set(categoryScopedProducts.map(getBrandName))).sort((a, b) => {
-        if (a === 'SINDHU') return 1;
-        if (b === 'SINDHU') return -1;
-        return a.localeCompare(b);
-      }),
+      Array.from(new Set(categoryScopedProducts.map(getBrandName).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b)
+      ),
     [categoryScopedProducts]
   );
 

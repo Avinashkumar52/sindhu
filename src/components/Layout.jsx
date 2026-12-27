@@ -348,7 +348,6 @@ export function Layout({ children }) {
                   </Link>
                   <ul className="mega-col-list">
                     <li><Link to="/switch-gears" onClick={closeMega}>All Switch Gears &amp; Switches</Link></li>
-                    <li><Link to="/brands/goldmedal" onClick={closeMega}>Goldmedal Curve &amp; Air (314)</Link></li>
                     <li><Link to="/categories/switchgear-protection/mcb" onClick={closeMega}>MCB &amp; MCCB</Link></li>
                     <li><Link to="/categories/switchgear-protection/rccb" onClick={closeMega}>RCCB &amp; RCBO</Link></li>
                     <li><Link to="/categories/switchgear-protection/distribution-boards" onClick={closeMega}>Distribution Boards (DB)</Link></li>
