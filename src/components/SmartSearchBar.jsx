@@ -280,7 +280,7 @@ export function SmartSearchBar({ onNavigate, autoFocus = false, fullWidth = fals
                   <span>Authorised Brands</span>
                 </div>
                 <div className="smart-search-brand-pills">
-                  {BRANDS.map((b) => (
+                  {BRANDS.filter((b) => Boolean(b.logo)).map((b) => (
                     <button
                       key={b.id}
                       type="button"

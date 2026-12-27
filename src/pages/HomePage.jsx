@@ -320,7 +320,7 @@ export function HomePage() {
           <div className="brand-marquee-track">
             {[0, 1].map((dupIdx) => (
               <div key={dupIdx} className="brand-marquee-group" aria-hidden={dupIdx === 1}>
-                {BRANDS.map((brand) => (
+                {BRANDS.filter((brand) => Boolean(brand.logo)).map((brand) => (
                   <Link
                     key={`${dupIdx}-${brand.id}`}
                     to={`/brands/${brand.id}`}
